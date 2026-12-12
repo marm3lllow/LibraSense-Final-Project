@@ -1,5 +1,10 @@
 import { useState } from 'react';
+
 import LoginPage from './pages/auth/LoginPage';
+
+import AccountApprovalPage from
+    './pages/librarian/AccountApprovalPage';
+
 import type { User } from './types/user';
 
 function App() {
@@ -28,6 +33,11 @@ function App() {
             <p>Access Level: {user.accessLevel}</p>
 
             <p>Account Status: {user.status}</p>
+
+            {user.role === 'librarian' &&
+                user.accessLevel === 2 && (
+                    <AccountApprovalPage user={user} />
+                )}
 
             <button
                 className="login-button"

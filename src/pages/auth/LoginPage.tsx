@@ -7,6 +7,8 @@ import logo from '../../assets/msun-logo.png';
 import { login } from '../../services/auth.service';
 import type { User } from '../../types/user';
 
+import RegisterPage from './RegisterPage';
+
 import '../../styles/login.css';
 
 interface LoginPageProps {
@@ -18,6 +20,8 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [message, setMessage] = useState('');
+    const [showRegistration, setShowRegistration] =
+        useState(false);
 
     function handleLogin(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -26,11 +30,21 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
         const user = login(idNumber, password);
 
         if (!user) {
-            setMessage('Invalid credentials or unavailable account.');
+            setMessage(
+                'Invalid credentials or unavailable account.'
+            );
             return;
         }
 
         onLogin(user);
+    }
+
+    if (showRegistration) {
+        return (
+            <RegisterPage
+                onBack={() => setShowRegistration(false)}
+            />
+        );
     }
 
     return (
@@ -60,7 +74,9 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                                 type="text"
                                 placeholder="Enter your ID number"
                                 value={idNumber}
-                                onChange={(e) => setIdNumber(e.target.value)}
+                                onChange={(e) =>
+                                    setIdNumber(e.target.value)
+                                }
                                 autoComplete="username"
                                 required
                             />
@@ -76,7 +92,9 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                                 type={showPassword ? 'text' : 'password'}
                                 placeholder="Enter your password"
                                 value={password}
-                                onChange={(e) => setPassword(e.target.value)}
+                                onChange={(e) =>
+                                    setPassword(e.target.value)
+                                }
                                 autoComplete="current-password"
                                 required
                             />
@@ -86,7 +104,9 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                             <input
                                 type="checkbox"
                                 checked={showPassword}
-                                onChange={(e) => setShowPassword(e.target.checked)}
+                                onChange={(e) =>
+                                    setShowPassword(e.target.checked)
+                                }
                             />
                             Show password
                         </label>
@@ -99,7 +119,10 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                         </button>
 
                         {message && (
-                            <p className="login-message" role="alert">
+                            <p
+                                className="login-message"
+                                role="alert"
+                            >
                                 {message}
                             </p>
                         )}
@@ -109,7 +132,9 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                         <button
                             type="button"
                             onClick={() =>
-                                setMessage('Password recovery is not yet available.')
+                                setMessage(
+                                    'Password recovery is not yet available.'
+                                )
                             }
                         >
                             Forgot password?
@@ -117,9 +142,10 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
 
                         <button
                             type="button"
-                            onClick={() =>
-                                setMessage('Registration is not yet available.')
-                            }
+                            onClick={() => {
+                                setMessage('');
+                                setShowRegistration(true);
+                            }}
                         >
                             Sign Up
                         </button>
