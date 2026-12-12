@@ -1,0 +1,455 @@
+/* Shared dashboard home */
+
+.home-dashboard {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+}
+
+.home-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.home-stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 100px;
+    min-width: 0;
+    padding: 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+}
+
+.home-stat strong {
+    color: var(--color-text);
+    font-size: 1.65rem;
+    line-height: 1.2;
+}
+
+.home-stat span {
+    color: var(--color-muted);
+    font-size: 0.8rem;
+}
+
+.home-stat-accent {
+    border-bottom: 3px solid #5577e1;
+}
+
+.home-stat-accent:nth-child(2) {
+    border-bottom-color: #3f519d;
+}
+
+.home-stat-accent:nth-child(3) {
+    border-bottom-color: #30b8fa;
+}
+
+.home-stat-accent:nth-child(4) {
+    border-bottom-color: #879aff;
+}
+
+.home-panel {
+    min-width: 0;
+    padding: 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+}
+
+.home-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.home-panel-heading h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--color-text);
+}
+
+.home-panel-heading small {
+    color: var(--color-muted);
+    font-size: 0.75rem;
+}
+
+.home-two-columns,
+.librarian-home-grid,
+.librarian-main-column,
+.librarian-side-column {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    min-width: 0;
+    align-content: start;
+}
+
+/* Library User Dashboard */
+
+.home-welcome {
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(
+        110deg,
+        #e1e7fb,
+        #edf1fc
+    );
+}
+
+.home-welcome h2 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.home-welcome p {
+    margin: 0.25rem 0 0;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+.recommended-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.recommended-book {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.recommended-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.home-book-cover {
+    flex-shrink: 0;
+    width: 3rem;
+    height: 4.5rem;
+    border-radius: 0.25rem;
+    background-image: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.18),
+        transparent 20%,
+        rgba(255, 255, 255, 0.15)
+    );
+}
+
+.recommended-info h4 {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.recommended-info p {
+    margin: 0.25rem 0;
+    font-size: 0.75rem;
+    color: var(--color-muted);
+}
+
+.home-available {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    border-radius: var(--radius-full);
+    background: #e4f5eb;
+    color: var(--color-success);
+    font-size: 0.7rem;
+}
+
+.home-light-button,
+.home-outline-button {
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--radius-md);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--color-brand);
+}
+
+.home-light-button {
+    border: none;
+    background: var(--color-background);
+}
+
+.home-outline-button {
+    border: 1px solid #b8c3e7;
+    background: white;
+}
+
+.home-light-button:hover,
+.home-outline-button:hover {
+    background: var(--color-login-card);
+}
+
+/* Librarian charts */
+
+.usage-chart {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    gap: 0.5rem;
+    height: 190px;
+}
+
+.usage-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    gap: 0.375rem;
+}
+
+.usage-bar-track {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    flex: 1;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.usage-bar {
+    width: 65%;
+    max-width: 24px;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(
+        90deg,
+        #5577e1,
+        #438ee6
+    );
+}
+
+.usage-column span {
+    font-size: 0.7rem;
+    color: var(--color-muted);
+}
+
+.revenue-chart {
+    display: block;
+    width: 100%;
+    height: 190px;
+}
+
+/* Activity table */
+
+.home-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.home-activity-table {
+    width: 100%;
+    min-width: 540px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.75rem;
+}
+
+.home-activity-table th {
+    padding: 0.75rem;
+    background: var(--color-background);
+    color: var(--color-muted);
+}
+
+.home-activity-table td {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.home-status {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.7rem;
+    white-space: nowrap;
+}
+
+.home-status.returned {
+    background: #e4f5eb;
+    color: var(--color-success);
+}
+
+.home-status.issued {
+    background: #fff1d6;
+    color: var(--color-warning);
+}
+
+.home-status.overdue {
+    background: #fce8e8;
+    color: var(--color-error);
+}
+
+/* Issued books and top authors */
+
+.home-list-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.home-list-item:last-child {
+    border-bottom: none;
+}
+
+.home-list-item strong {
+    display: block;
+    font-size: 0.8rem;
+}
+
+.home-list-item small {
+    display: block;
+    color: var(--color-muted);
+    font-size: 0.7rem;
+}
+
+.issued-cover {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 3.75rem;
+    border-radius: 0.25rem;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.author-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--color-brand);
+    color: white;
+    font-weight: 600;
+}
+
+/* Head Librarian Dashboard */
+
+.circulation-snapshot {
+    display: grid;
+    gap: 1.25rem;
+    padding: 0.75rem 0;
+}
+
+.snapshot-row {
+    display: grid;
+    grid-template-columns: 75px minmax(0, 1fr) 28px;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+}
+
+.snapshot-row span,
+.snapshot-row small {
+    color: var(--color-muted);
+}
+
+.snapshot-bar {
+    height: 12px;
+    border-radius: var(--radius-full);
+    background: #5577e1;
+}
+
+.attention-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.875rem;
+}
+
+.attention-row:last-child {
+    border-bottom: none;
+}
+
+.attention-count {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.attention-count.warning {
+    background: #fff1d6;
+    color: var(--color-warning);
+}
+
+.attention-count.danger {
+    background: #fce8e8;
+    color: var(--color-error);
+}
+
+.attention-count.info {
+    background: #e1e7fb;
+    color: var(--color-brand);
+}
+
+/* Page heading actions */
+
+.home-page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+/* Responsive layout */
+
+@media (min-width: 768px) {
+    .stats-three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .stats-four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .stats-five {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .home-two-columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .recommended-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1280px) {
+    .stats-five {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .librarian-home-grid {
+        grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+    }
+}
