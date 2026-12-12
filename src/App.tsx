@@ -2,8 +2,10 @@ import { useState, useCallback } from 'react';
 
 import LoginPage from './pages/auth/LoginPage';
 
-import AccountApprovalPage from
-    './pages/librarian/AccountApprovalPage';
+import MemberManagementPage from './pages/librarian/MemberManagementPage';
+
+import PersonnelManagementPage from
+    './pages/head-librarian/PersonnelManagementPage';
 
 import { useSessionTimeout } from './hooks/useSessionTimeout';
 
@@ -69,7 +71,12 @@ function App() {
 
             {user.role === 'librarian' &&
                 user.accessLevel === 2 && (
-                    <AccountApprovalPage user={user} />
+                    <MemberManagementPage user={user} />
+                )}
+
+            {user.role === 'head_librarian' &&
+                user.accessLevel === 3 && (
+                    <PersonnelManagementPage user={user} />
                 )}
 
             <button
