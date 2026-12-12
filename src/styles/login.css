@@ -1,36 +1,48 @@
-/* Mobile-first layout */
+
+/* ========================================
+   MOBILE-FIRST LAYOUT
+======================================== */
 
 .login-page {
     display: flex;
     min-height: 100vh;
     background: var(--color-login);
     align-items: stretch;
+    position: relative;
+    box-sizing: border-box;
 }
 
 .login-panel {
     position: relative;
     width: 100%;
-    min-height: 100vh;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1rem;
-    padding: 1.5rem;
+    gap: 1.5rem;
+    padding: 2rem 1.5rem;
+    box-sizing: border-box;
     z-index: 2;
 }
 
+/* University logo */
+
 .university-logo {
-    width: 7rem;
-    height: auto;
+    width: 8rem;
+    height: 8rem;
+    max-width: 100%;
+    flex-shrink: 0;
     object-fit: contain;
-    margin: 0 auto;
+    margin: 0;
 }
+
+/* Login card */
 
 .login-card {
     width: 100%;
     max-width: 24rem;
     padding: 1.75rem;
+    box-sizing: border-box;
     border-radius: var(--radius-lg);
     background: var(--color-login-card);
     box-shadow: var(--shadow-card);
@@ -52,7 +64,9 @@
     text-align: center;
 }
 
-/* Form fields */
+/* ========================================
+   FORM FIELDS
+======================================== */
 
 .form-group {
     margin-bottom: 1rem;
@@ -70,6 +84,7 @@
     width: 100%;
     min-height: 48px;
     padding: 0.75rem 1rem;
+    box-sizing: border-box;
     border: none;
     border-radius: var(--radius-full);
     background: var(--color-brand);
@@ -97,7 +112,9 @@
     accent-color: var(--color-brand);
 }
 
-/* Buttons */
+/* ========================================
+   BUTTONS AND NAVIGATION LINKS
+======================================== */
 
 .login-button {
     width: 100%;
@@ -107,6 +124,7 @@
     background: var(--color-primary);
     color: white;
     font-weight: 600;
+    cursor: pointer;
     transition: background 0.2s ease;
 }
 
@@ -116,20 +134,27 @@
 
 .auth-links {
     display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 16px;
 }
 
-.auth-links button {
-    min-height: 44px;
-    padding: 0;
-    border: none;
+.auth-links button,
+.auth-links a {
     background: transparent;
-    color: var(--color-brand);
-    font-size: 0.8rem;
+    border: none;
+    padding: 0;
+    color: #40549b;
+    font-size: 0.875rem;
     text-decoration: underline;
+    cursor: pointer;
+}
+
+.auth-links button:hover,
+.auth-links a:hover {
+    color: #243574;
 }
 
 .login-message {
@@ -140,7 +165,9 @@
     font-size: 0.875rem;
 }
 
-/* Campus background */
+/* ========================================
+   CAMPUS BACKGROUND
+======================================== */
 
 .campus-panel {
     display: none;
@@ -163,74 +190,57 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        to right,
-        var(--color-login) 0%,
-        rgba(99, 121, 192, 0.85) 10%,
-        rgba(99, 121, 192, 0.55) 25%,
-        rgba(99, 121, 192, 0.20) 45%,
-        transparent 65%
-    );
+
+    background:
+        linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.95) 0%,
+            rgba(255, 255, 255, 0.65) 8%,
+            rgba(255, 255, 255, 0.25) 18%,
+            transparent 35%
+        ),
+        linear-gradient(
+            to right,
+            var(--color-login) 0%,
+            rgba(99, 121, 192, 0.85) 10%,
+            rgba(99, 121, 192, 0.55) 25%,
+            rgba(99, 121, 192, 0.20) 45%,
+            transparent 65%
+        );
+
     z-index: 1;
     pointer-events: none;
 }
 
-/* Tablet */
+/* ========================================
+   E-LIBRARY BRANDING
+======================================== */
 
-@media (min-width: 768px) {
-    .login-panel {
-        width: 42%;
-    }
-
-    .campus-panel {
-        display: block;
-        width: 58%;
-    }
+.elibrary-brand {
+    position: absolute;
+    top: 16px;
+    right: 24px;
+    z-index: 3;
+    text-align: right;
+    color: #35468f;
 }
 
-/* Desktop */
-
-@media (min-width: 1024px) {
-    .login-panel {
-        width: 38%;
-        padding: 2rem;
-    }
-
-    .campus-panel {
-        width: 62%;
-    }
+.elibrary-brand h2 {
+    margin: 0;
+    font-size: 2.25rem;
+    font-weight: 700;
+    line-height: 1.2;
 }
 
-/* Smaller screen heights */
-
-@media (max-height: 760px) {
-    .login-panel {
-        gap: 0.75rem;
-        padding: 1rem;
-    }
-
-    .university-logo {
-        width: 6rem;
-    }
-
-    .login-card {
-        padding: 1.5rem;
-    }
-
-    .login-subtitle {
-        margin-bottom: 1rem;
-    }
-
-    .form-group {
-        margin-bottom: 0.75rem;
-    }
-
-    .auth-links {
-        margin-top: 0.5rem;
-    }
+.elibrary-brand p {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    font-weight: 500;
 }
 
-/* Registration page */
+/* ========================================
+   REGISTRATION PAGE
+======================================== */
 
 .register-panel {
     padding-top: 2rem;
@@ -249,6 +259,7 @@
     width: 100%;
     min-height: 48px;
     padding: 0.75rem 2.75rem 0.75rem 1rem;
+    box-sizing: border-box;
     border: none;
     border-radius: var(--radius-full);
     background-color: var(--color-brand);
@@ -256,11 +267,13 @@
     cursor: pointer;
 
     /* Custom dropdown arrow */
+
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;
 
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
     background-repeat: no-repeat;
     background-position: right 1rem center;
     background-size: 1.125rem;
@@ -299,4 +312,127 @@
 
 .registration-success .login-button {
     margin-top: 1rem;
+}
+
+/* ========================================
+   PASSWORD RECOVERY
+======================================== */
+
+.reset-description {
+    color: var(--color-brand);
+    font-size: 0.875rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.reset-email-preview {
+    color: var(--color-brand);
+    font-size: 0.875rem;
+}
+
+.reset-email-preview h2 {
+    font-size: 1.125rem;
+    text-align: center;
+}
+
+.demo-email {
+    padding: 1rem;
+    margin: 1rem 0;
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    overflow-wrap: anywhere;
+}
+
+.demo-email a {
+    display: block;
+    padding: 0.75rem;
+    background: var(--color-primary);
+    color: white;
+    text-align: center;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+}
+
+.demo-email a:hover {
+    background: var(--color-primary-hover);
+}
+
+.demo-note {
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    margin-bottom: 0;
+}
+
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (min-width: 768px) {
+    .login-panel {
+        width: 42%;
+        padding: 2rem 1.5rem;
+    }
+
+    .campus-panel {
+        display: block;
+        width: 58%;
+    }
+}
+
+/* ========================================
+   DESKTOP
+======================================== */
+
+@media (min-width: 1024px) {
+    .login-page {
+        border: 20px solid #35468f;
+    }
+
+    .login-panel {
+        width: 38%;
+        padding: 2rem;
+    }
+
+    .campus-panel {
+        width: 62%;
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 340px;
+        padding: 24px;
+        border-radius: 10px;
+    }
+
+    .register-card {
+        max-width: 28rem;
+    }
+}
+
+/* ========================================
+   SMALLER SCREEN HEIGHTS
+======================================== */
+
+@media (max-height: 760px) {
+    .login-panel {
+        gap: 1.25rem;
+        padding: 1.75rem 1rem;
+    }
+
+    .login-card {
+        padding: 1.25rem 1.5rem;
+    }
+
+    .login-subtitle {
+        margin-bottom: 1rem;
+    }
+
+    .form-group {
+        margin-bottom: 0.75rem;
+    }
+
+    .auth-links {
+        margin-top: 0.5rem;
+    }
 }

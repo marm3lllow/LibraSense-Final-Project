@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 
@@ -8,20 +9,23 @@ import { login } from '../../services/auth.service';
 import type { User } from '../../types/user';
 
 import RegisterPage from './RegisterPage';
+import ForgotPasswordPage from './ForgotPasswordPage';
 
 import '../../styles/login.css';
 
 interface LoginPageProps {
     onLogin: (user: User) => void;
+    initialMessage?: string;
 }
 
-export default function LoginPage({ onLogin }: LoginPageProps) {
+export default function LoginPage({ onLogin, initialMessage = '' }: LoginPageProps) {
     const [idNumber, setIdNumber] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
-    const [message, setMessage] = useState('');
-    const [showRegistration, setShowRegistration] =
-        useState(false);
+    const [message, setMessage] = useState(initialMessage);
+    const [showRegistration, setShowRegistration] = useState(false);
+
+    const [showForgotPassword, setShowForgotPassword] = useState(false);
 
     function handleLogin(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -37,6 +41,14 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
         }
 
         onLogin(user);
+    }
+
+    if (showForgotPassword) {
+        return (
+            <ForgotPasswordPage
+                onBack={() => setShowForgotPassword(false)}
+            />
+        );
     }
 
     if (showRegistration) {
@@ -131,11 +143,11 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                     <div className="auth-links">
                         <button
                             type="button"
-                            onClick={() =>
-                                setMessage(
-                                    'Password recovery is not yet available.'
-                                )
-                            }
+                            onClick={() => {
+                                setMessage('');
+                                setPassword('');
+                                setShowForgotPassword(true);
+                            }}
                         >
                             Forgot password?
                         </button>
@@ -144,6 +156,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                             type="button"
                             onClick={() => {
                                 setMessage('');
+                                setPassword('');
                                 setShowRegistration(true);
                             }}
                         >
@@ -158,6 +171,11 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                     src={campus}
                     alt="Mindanao State University at Naawan entrance"
                 />
+
+                <div className="elibrary-brand">
+                    <h2>E-Library</h2>
+                    <p>Your gateway to campus resources.</p>
+                </div>
             </section>
         </main>
     );

@@ -212,3 +212,93 @@ export function reviewAccount(
 
     return null;
 }
+
+// Password reset requests
+
+interface PasswordResetRequest {
+    userId: number;
+    expiresAt: number;
+    used: boolean;
+}
+
+const RESET_EXPIRATION = 30 * 60 * 1000;
+
+const resetRequests = new Map<
+    string,
+    PasswordResetRequest
+>();
+
+export function requestPasswordReset(
+    email: string
+): string | null {
+    const account = getAccounts().find(
+        (user) =>
+            user.email.toLowerCase() ===
+                email.trim().toLowerCase() &&
+            user.status === 'active'
+    );
+
+    if (!account) {
+        return null;
+    }
+
+    // Invalidate previous reset requests
+    for (const request of resetRequests.values()) {
+        if (request.userId === account.userId) {
+            request.used = true;
+        }
+    }
+
+    const token = crypto.randomUUID();
+
+    resetRequests.set(token, {
+        userId: account.userId,
+        expiresAt: Date.now() + RESET_EXPIRATION,
+        used: false
+    });
+
+    return token;
+}
+
+export function resetPassword(
+    token: string,
+    newPassword: string
+): string | null {
+    const request = resetRequests.get(token);
+
+    if (!request || request.used) {
+        return 'Invalid or already used reset link.';
+    }
+
+    if (Date.now() >= request.expiresAt) {
+        return 'Reset link has expired. Please request a new one.';
+    }
+
+    if (newPassword.length < 8) {
+        return 'Password must contain at least 8 characters.';
+    }
+
+    const accounts = getAccounts();
+
+    const account = accounts.find(
+        (user) =>
+            user.userId === request.userId &&
+            user.status === 'active'
+    );
+
+    if (!account) {
+        return 'Unable to reset this account password.';
+    }
+
+    account.password = newPassword;
+
+    try {
+        saveAccounts(accounts);
+    } catch {
+        return 'Unable to save the new password.';
+    }
+
+    request.used = true;
+
+    return null;
+}

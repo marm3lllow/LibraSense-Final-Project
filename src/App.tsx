@@ -1,17 +1,50 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 
 import LoginPage from './pages/auth/LoginPage';
 
 import AccountApprovalPage from
     './pages/librarian/AccountApprovalPage';
 
+import { useSessionTimeout } from './hooks/useSessionTimeout';
+
 import type { User } from './types/user';
 
 function App() {
     const [user, setUser] = useState<User | null>(null);
 
+    const [sessionMessage, setSessionMessage] =
+        useState('');
+
+    const handleSessionExpiration = useCallback(() => {
+        setUser(null);
+
+        setSessionMessage(
+            'Your session has expired due to inactivity. Please log in again.'
+        );
+    }, []);
+
+    useSessionTimeout(
+        user !== null,
+        handleSessionExpiration
+    );
+
+    function handleLogin(loggedInUser: User) {
+        setSessionMessage('');
+        setUser(loggedInUser);
+    }
+
+    function handleLogout() {
+        setSessionMessage('');
+        setUser(null);
+    }
+
     if (!user) {
-        return <LoginPage onLogin={setUser} />;
+        return (
+            <LoginPage
+                onLogin={handleLogin}
+                initialMessage={sessionMessage}
+            />
+        );
     }
 
     const dashboardNames = {
@@ -42,7 +75,7 @@ function App() {
             <button
                 className="login-button"
                 style={{ maxWidth: '12rem' }}
-                onClick={() => setUser(null)}
+                onClick={handleLogout}
             >
                 Log Out
             </button>
