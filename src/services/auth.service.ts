@@ -678,3 +678,28 @@ export function setLevelOneAccountStatus(
 
     return null;
 }
+
+
+// Retrieve the latest information of an active account
+
+export function getActiveUser(userId: number): User | null {
+    const account = getAccounts().find(
+        (user) =>
+            user.userId === userId &&
+            user.status === 'active'
+    );
+
+    if (!account) {
+        return null;
+    }
+
+    return {
+        userId: account.userId,
+        idNumber: account.idNumber,
+        fullName: account.fullName,
+        email: account.email,
+        role: account.role,
+        accessLevel: account.accessLevel,
+        status: account.status
+    };
+}

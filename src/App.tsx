@@ -1,27 +1,38 @@
+
 import { useState, useCallback } from 'react';
 
 import LoginPage from './pages/auth/LoginPage';
 
-import MemberManagementPage from './pages/librarian/MemberManagementPage';
+import MemberManagementPage from
+    './pages/librarian/MemberManagementPage';
 
 import PersonnelManagementPage from
     './pages/head-librarian/PersonnelManagementPage';
 
 import { useSessionTimeout } from './hooks/useSessionTimeout';
 
+import {
+    createSession,
+    restoreSession,
+    clearSession
+} from './services/session.service';
+
 import type { User } from './types/user';
 
 function App() {
-    const [user, setUser] = useState<User | null>(null);
+    const [user, setUser] = useState<User | null>(
+        () => restoreSession()
+    );
 
     const [sessionMessage, setSessionMessage] =
         useState('');
 
     const handleSessionExpiration = useCallback(() => {
+        clearSession();
         setUser(null);
 
         setSessionMessage(
-            'Your session has expired due to inactivity. Please log in again.'
+            'Your session has expired or is no longer valid. Please log in again.'
         );
     }, []);
 
@@ -31,11 +42,20 @@ function App() {
     );
 
     function handleLogin(loggedInUser: User) {
-        setSessionMessage('');
-        setUser(loggedInUser);
+        try {
+            createSession(loggedInUser);
+
+            setSessionMessage('');
+            setUser(loggedInUser);
+        } catch {
+            setSessionMessage(
+                'Unable to establish a session. Please check your browser settings.'
+            );
+        }
     }
 
     function handleLogout() {
+        clearSession();
         setSessionMessage('');
         setUser(null);
     }

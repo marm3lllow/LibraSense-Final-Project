@@ -1,6 +1,12 @@
+
 import { useEffect } from 'react';
 
-const SESSION_TIMEOUT = 30 * 60 * 1000;
+import {
+    SESSION_TIMEOUT,
+    getLastActivity,
+    updateSessionActivity,
+    restoreSession
+} from '../services/session.service';
 
 export function useSessionTimeout(
     isLoggedIn: boolean,
@@ -9,16 +15,22 @@ export function useSessionTimeout(
     useEffect(() => {
         if (!isLoggedIn) return;
 
-        let lastActivity = Date.now();
         let timer: ReturnType<typeof setTimeout>;
 
         function checkSession() {
             clearTimeout(timer);
 
+            const lastActivity = getLastActivity();
+
+            if (lastActivity === null) {
+                onExpire();
+                return;
+            }
+
             const elapsed = Date.now() - lastActivity;
             const remaining = SESSION_TIMEOUT - elapsed;
 
-            if (remaining <= 0) {
+            if (remaining <= 0 || !restoreSession()) {
                 onExpire();
                 return;
             }
@@ -27,12 +39,12 @@ export function useSessionTimeout(
         }
 
         function resetTimer() {
-            if (Date.now() - lastActivity >= SESSION_TIMEOUT) {
+            if (!restoreSession()) {
                 onExpire();
                 return;
             }
 
-            lastActivity = Date.now();
+            updateSessionActivity();
             checkSession();
         }
 
@@ -48,6 +60,7 @@ export function useSessionTimeout(
         });
 
         window.addEventListener('focus', checkSession);
+        window.addEventListener('storage', checkSession);
 
         document.addEventListener(
             'visibilitychange',
@@ -64,6 +77,7 @@ export function useSessionTimeout(
             });
 
             window.removeEventListener('focus', checkSession);
+            window.removeEventListener('storage', checkSession);
 
             document.removeEventListener(
                 'visibilitychange',
