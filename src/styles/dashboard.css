@@ -1,0 +1,440 @@
+
+/* ========================================
+   SHARED DASHBOARD VARIABLES
+======================================== */
+
+.ls-dashboard {
+    --ls-blue: #3f519d;
+    --ls-primary: #3168e9;
+    --ls-background: #edf1fc;
+    --ls-white: #ffffff;
+    --ls-text: #222939;
+    --ls-muted: #788399;
+    --ls-border: #e5e9f3;
+    --ls-yellow: #f5cc42;
+}
+
+/* ========================================
+   MOBILE-FIRST LAYOUT
+======================================== */
+
+.ls-dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 100vh;
+    width: 100%;
+    background: var(--ls-background);
+    color: var(--ls-text);
+    text-align: left;
+}
+
+.ls-dashboard,
+.ls-dashboard * {
+    box-sizing: border-box;
+}
+
+.ls-dashboard button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.ls-dashboard button:focus-visible {
+    outline: 3px solid var(--ls-primary);
+    outline-offset: 3px;
+}
+
+/* ========================================
+   SIDEBAR
+======================================== */
+
+.ls-sidebar {
+    background: var(--ls-blue);
+    color: white;
+    padding: 1rem;
+}
+
+.ls-sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.ls-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: white;
+}
+
+.ls-brand svg {
+    flex-shrink: 0;
+}
+
+.ls-mobile-toggle {
+    display: block;
+    min-width: 44px;
+    min-height: 44px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.ls-navigation {
+    display: none;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+.ls-navigation.is-open {
+    display: flex;
+}
+
+/* ========================================
+   NAVIGATION BUTTONS
+======================================== */
+
+.ls-nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.8rem 1rem;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #eaf0ff;
+    text-align: left;
+    font-size: 0.9rem;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.ls-nav-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: inherit;
+}
+
+.ls-nav-item:hover {
+    background: rgba(255, 255, 255, 0.13);
+    color: white;
+}
+
+.ls-nav-item.is-active {
+    background: white;
+    color: var(--ls-blue);
+    font-weight: 700;
+}
+
+.ls-sidebar button:focus-visible {
+    outline-color: white;
+}
+
+/* ========================================
+   MAIN AREA
+======================================== */
+
+.ls-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* ========================================
+   TOP NAVIGATION BAR
+======================================== */
+
+.ls-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.ls-global-search {
+    flex: 1;
+    min-width: 0;
+    max-width: 320px;
+}
+
+.ls-global-search input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.75rem 1rem;
+    border: 1px solid #dce2ee;
+    border-radius: 10px;
+    background: white;
+    color: var(--ls-text);
+    font-size: 0.875rem;
+}
+
+.ls-global-search input:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   USER PROFILE
+======================================== */
+
+.ls-profile {
+    position: relative;
+}
+
+.ls-profile-button {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 48px;
+    padding: 0.4rem;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    color: var(--ls-text);
+    text-align: left;
+}
+
+.ls-profile-button:hover {
+    background: #e1e7f8;
+}
+
+.ls-avatar {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    background: #12664e;
+    color: white;
+    border-radius: 50%;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.ls-profile-name {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.ls-profile-name strong {
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.ls-profile-name small {
+    color: var(--ls-muted);
+    font-size: 0.75rem;
+}
+
+/* Profile action menu */
+
+.ls-profile-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 200px;
+    padding: 0.5rem;
+    border: 1px solid var(--ls-border);
+    border-radius: 10px;
+    background: white;
+    box-shadow: 0 8px 24px rgba(27, 42, 73, 0.15);
+    z-index: 100;
+}
+
+.ls-profile-menu button {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 0.75rem;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ls-text);
+    text-align: left;
+    font-size: 0.875rem;
+}
+
+.ls-profile-menu button:hover {
+    background: #edf1fc;
+    color: var(--ls-blue);
+}
+
+.ls-profile-menu .ls-logout {
+    color: #c33d47;
+    border-top: 1px solid var(--ls-border);
+}
+
+/* ========================================
+   PAGE CONTENT
+======================================== */
+
+.ls-content {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 1rem 2rem;
+}
+
+.ls-page-heading {
+    margin-bottom: 1.5rem;
+}
+
+.ls-page-heading h1 {
+    margin: 0 0 0.4rem;
+    font-size: 1.75rem;
+    color: var(--ls-text);
+    letter-spacing: -0.5px;
+}
+
+.ls-page-heading p {
+    margin: 0;
+    color: var(--ls-muted);
+    font-size: 0.85rem;
+}
+
+/* White content card */
+
+.ls-card {
+    min-width: 0;
+    padding: 1.5rem;
+    background: white;
+    border: 1px solid var(--ls-border);
+    border-radius: 12px;
+}
+
+.ls-card h2 {
+    margin-top: 0;
+    font-size: 1.2rem;
+    color: var(--ls-blue);
+}
+
+.ls-card p {
+    color: #526587;
+    line-height: 1.6;
+}
+
+/* Dashboard welcome banner */
+
+.ls-welcome {
+    padding: 1.75rem;
+    border-radius: 12px;
+    background: linear-gradient(
+        110deg,
+        #dfe7ff,
+        #f7f9ff
+    );
+}
+
+.ls-welcome h2 {
+    margin: 0 0 0.5rem;
+    color: var(--ls-blue);
+    font-size: 1.5rem;
+}
+
+.ls-welcome p {
+    margin: 0 0 1rem;
+    color: #526587;
+}
+
+.ls-welcome span {
+    font-size: 0.8rem;
+    color: var(--ls-muted);
+}
+
+.ls-profile-details p {
+    padding: 0.75rem 0;
+    margin: 0;
+    border-bottom: 1px solid var(--ls-border);
+    overflow-wrap: anywhere;
+}
+
+/* ========================================
+   TABLET — 768px and above
+======================================== */
+
+@media (min-width: 768px) {
+
+    .ls-dashboard {
+        grid-template-columns: 210px minmax(0, 1fr);
+    }
+
+    .ls-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        height: 100dvh;
+        overflow-y: auto;
+        padding: 1.5rem 0.75rem;
+    }
+
+    .ls-brand {
+        padding-left: 0.5rem;
+        font-size: 1.35rem;
+    }
+
+    .ls-mobile-toggle {
+        display: none;
+    }
+
+    .ls-navigation {
+        display: flex;
+        margin-top: 2rem;
+    }
+
+    .ls-topbar {
+        padding: 1rem 1.5rem;
+    }
+
+    .ls-content {
+        padding: 1rem 1.5rem 2rem;
+    }
+}
+
+/* ========================================
+   DESKTOP — 1024px and above
+======================================== */
+
+@media (min-width: 1024px) {
+
+    .ls-dashboard {
+        grid-template-columns: 240px minmax(0, 1fr);
+    }
+
+    .ls-sidebar {
+        padding: 1.75rem 1rem;
+    }
+
+    .ls-brand {
+        font-size: 1.5rem;
+    }
+
+    .ls-topbar {
+        padding: 1rem 2rem;
+    }
+
+    .ls-content {
+        padding: 1rem 2rem 2rem;
+    }
+
+    .ls-page-heading h1 {
+        font-size: 2rem;
+    }
+
+    .ls-welcome {
+        padding: 2rem;
+    }
+}
