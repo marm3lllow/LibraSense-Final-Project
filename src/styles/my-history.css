@@ -1,0 +1,767 @@
+
+/* ========================================
+   LIBRASENSE MY HISTORY
+   MOBILE-FIRST RESPONSIVE DESIGN
+======================================== */
+
+.mh-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+/* ========================================
+   PAGE ACTIONS
+======================================== */
+
+.mh-page-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+
+    min-width: 0;
+}
+
+.mh-clear-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+
+    min-height: 44px;
+    max-width: 100%;
+
+    padding: 0.65rem 1rem;
+
+    border: 1px solid #efc5ca;
+    border-radius: 6px;
+
+    background: #fff0f0;
+    color: #b73543;
+
+    font-size: 0.8rem;
+    font-weight: 600;
+
+    transition: background-color 0.2s;
+}
+
+.mh-clear-button:hover:not(:disabled) {
+    background: #fbe0e3;
+}
+
+.mh-clear-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   HISTORY SECTIONS
+======================================== */
+
+.mh-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+
+    width: 100%;
+    min-width: 0;
+
+    align-items: start;
+}
+
+.mh-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.mh-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+
+    min-width: 0;
+    padding-bottom: 0.85rem;
+
+    border-bottom: 1px solid #e5e9f3;
+}
+
+.mh-section-heading svg {
+    color: #3f519d;
+    flex-shrink: 0;
+}
+
+.mh-section-heading h2 {
+    flex: 1;
+    min-width: 0;
+
+    margin: 0;
+
+    color: #222939;
+    font-size: 0.95rem;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+}
+
+.mh-count {
+    flex-shrink: 0;
+
+    padding: 0.25rem 0.6rem;
+
+    border-radius: 6px;
+    background: #edf1fc;
+    color: #3f519d;
+
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* ========================================
+   EMPTY HISTORY
+======================================== */
+
+.mh-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 0.75rem;
+    min-height: 220px;
+    padding: 1.5rem 0.5rem;
+
+    color: #8796b8;
+    text-align: center;
+}
+
+.mh-empty-state h3 {
+    margin: 0;
+
+    color: #222939;
+    font-size: 0.95rem;
+}
+
+.mh-empty-state p {
+    margin: 0;
+
+    color: #68758d;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.mh-empty-state button {
+    min-height: 44px;
+    max-width: 100%;
+    margin-top: 0.5rem;
+}
+
+/* ========================================
+   SEARCH HISTORY
+======================================== */
+
+.mh-search-list {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.mh-search-record {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+
+    min-width: 0;
+    padding: 0.85rem 0;
+
+    border-bottom: 1px solid #e5e9f3;
+}
+
+.mh-search-record:last-child {
+    border-bottom: none;
+}
+
+.mh-record-icon {
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 38px;
+    height: 38px;
+
+    background: #edf1fc;
+    color: #3f519d;
+
+    border-radius: 6px;
+}
+
+.mh-search-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+
+    flex: 1;
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.mh-search-info h3,
+.mh-reading-info h3 {
+    margin: 0;
+
+    color: #222939;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.mh-search-info p,
+.mh-reading-info p {
+    margin: 0;
+
+    color: #68758d;
+    font-size: 0.75rem;
+}
+
+.mh-search-info time,
+.mh-reading-info time {
+    color: #788399;
+    font-size: 0.7rem;
+
+    overflow-wrap: anywhere;
+}
+
+/* ========================================
+   READING HISTORY
+======================================== */
+
+.mh-reading-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.mh-reading-record {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+
+    min-width: 0;
+    padding: 0.85rem;
+
+    border: 1px solid #e5e9f3;
+    border-radius: 8px;
+}
+
+.mh-reading-main {
+    display: grid;
+    grid-template-columns:
+        65px minmax(0, 1fr);
+
+    align-items: start;
+    gap: 0.85rem;
+}
+
+.mh-reading-main .mh-book-cover {
+    display: grid;
+    place-items: center;
+
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+
+    border-radius: 6px;
+}
+
+.mh-reading-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* ========================================
+   READING STATUS
+======================================== */
+
+.mh-reading-status {
+    display: inline-flex;
+
+    max-width: 100%;
+    padding: 0.25rem 0.5rem;
+
+    border-radius: 6px;
+
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.mh-reading-status.is-progress {
+    background: #edf1fc;
+    color: #3f519d;
+}
+
+.mh-reading-status.is-completed {
+    background: #e6f4ed;
+    color: #168453;
+}
+
+/* ========================================
+   READING PROGRESS
+======================================== */
+
+.mh-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.mh-progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 0.5rem;
+
+    color: #68758d;
+    font-size: 0.75rem;
+}
+
+.mh-progress-label strong {
+    color: #3f519d;
+}
+
+.mh-progress-track {
+    appearance: none;
+
+    width: 100%;
+    height: 6px;
+
+    border: none;
+    border-radius: 999px;
+
+    background: #e5e9f3;
+    overflow: hidden;
+}
+
+.mh-progress-track::-webkit-progress-bar {
+    background: #e5e9f3;
+    border-radius: 999px;
+}
+
+.mh-progress-track::-webkit-progress-value {
+    background: #3f519d;
+    border-radius: 999px;
+}
+
+.mh-progress-track::-moz-progress-bar {
+    background: #3f519d;
+    border-radius: 999px;
+}
+
+.mh-read-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+
+    width: 100%;
+    min-height: 44px;
+
+    white-space: normal;
+}
+
+.mh-read-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   CLEAR HISTORY CONFIRMATION
+======================================== */
+
+.mh-confirmation {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+
+    border: 1px solid #efc5ca;
+}
+
+.mh-confirmation h2 {
+    margin: 0;
+
+    color: #222939;
+    font-size: 1rem;
+}
+
+.mh-confirmation p {
+    margin: 0;
+
+    color: #68758d;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.mh-confirm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.65rem;
+}
+
+.mh-confirm-actions button {
+    min-height: 44px;
+    max-width: 100%;
+}
+
+/* ========================================
+   FEEDBACK MESSAGES
+======================================== */
+
+.mh-feedback {
+    padding: 0.85rem;
+
+    border-radius: 6px;
+
+    font-size: 0.8rem;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+.mh-feedback.success {
+    background: #e6f4ed;
+    color: #168453;
+}
+
+.mh-feedback.error {
+    background: #fff0f0;
+    color: #b73543;
+}
+
+/* ========================================
+   PRIVACY NOTICE
+======================================== */
+
+.mh-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+
+    padding: 0.85rem;
+
+    border-radius: 6px;
+    background: #e1e8fc;
+    color: #3f519d;
+}
+
+.mh-notice svg {
+    flex-shrink: 0;
+}
+
+.mh-notice p {
+    margin: 0;
+
+    font-size: 0.75rem;
+    line-height: 1.6;
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (min-width: 768px) {
+
+    .mh-section-heading h2 {
+        font-size: 1.05rem;
+    }
+
+    .mh-empty-state {
+        min-height: 250px;
+    }
+
+    .mh-reading-record {
+        padding: 1rem;
+    }
+
+    .mh-reading-main {
+        grid-template-columns:
+            80px minmax(0, 1fr);
+    }
+}
+
+/* ========================================
+   DESKTOP
+======================================== */
+
+@media (min-width: 1024px) {
+
+    .mh-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .mh-section {
+        padding: 1.25rem;
+    }
+}
+
+/* ========================================
+   SMALL MOBILE DEVICES
+======================================== */
+
+@media (max-width: 359px) {
+
+    .mh-reading-main {
+        grid-template-columns:
+            52px minmax(0, 1fr);
+
+        gap: 0.65rem;
+    }
+
+    .mh-reading-record {
+        padding: 0.65rem;
+    }
+
+    .mh-section-heading {
+        gap: 0.45rem;
+    }
+
+    .mh-section-heading h2 {
+        font-size: 0.85rem;
+    }
+
+    .mh-confirm-actions {
+        flex-direction: column;
+    }
+
+    .mh-confirm-actions button {
+        width: 100%;
+    }
+}
+
+
+/* ========================================
+   CLEAR HISTORY CONFIRMATION MODAL
+======================================== */
+
+.mh-confirm-modal {
+    position: fixed;
+    inset: 0;
+
+    width: calc(100% - 2rem);
+    max-width: 420px;
+    max-height: calc(100dvh - 2rem);
+
+    margin: auto;
+    padding: 0;
+
+    border: none;
+    border-radius: 12px;
+
+    background: #ffffff;
+    color: #222939;
+
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.22);
+
+    overflow-y: auto;
+}
+
+/* Dimmed background */
+
+.mh-confirm-modal::backdrop {
+    background: rgba(20, 28, 48, 0.48);
+    backdrop-filter: blur(3px);
+}
+
+/* Prevent background scrolling */
+
+body:has(.mh-confirm-modal[open]) {
+    overflow: hidden;
+}
+
+/* ========================================
+   MODAL CONTAINER
+======================================== */
+
+.mh-modal-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 0.85rem;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 1.75rem;
+
+    text-align: center;
+}
+
+/* ========================================
+   MODAL ICON
+======================================== */
+
+.mh-modal-icon {
+    display: grid;
+    place-items: center;
+
+    width: 60px;
+    height: 60px;
+
+    background: #fff0f0;
+    color: #b73543;
+
+    border-radius: 50%;
+}
+
+/* ========================================
+   MODAL TEXT
+======================================== */
+
+.mh-modal-container h2 {
+    margin: 0.25rem 0 0;
+
+    color: #222939;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.mh-modal-container p {
+    margin: 0;
+
+    color: #68758d;
+    font-size: 0.85rem;
+    line-height: 1.7;
+
+    overflow-wrap: anywhere;
+}
+
+.mh-modal-container .mh-modal-note {
+    color: #788399;
+    font-size: 0.75rem;
+}
+
+/* ========================================
+   MODAL ACTIONS
+======================================== */
+
+.mh-modal-actions {
+    display: grid;
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 0.75rem;
+
+    width: 100%;
+    margin-top: 0.75rem;
+}
+
+.mh-modal-actions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+
+    padding: 0.7rem 0.5rem;
+
+    font-size: 0.85rem;
+    font-weight: 600;
+
+    border-radius: 6px;
+    white-space: normal;
+}
+
+.mh-modal-cancel {
+    justify-content: center;
+}
+
+/* Confirm deletion button */
+
+.mh-modal-delete {
+    border: 1px solid #b73543;
+
+    background: #b73543;
+    color: #ffffff;
+
+    transition: background-color 0.2s;
+}
+
+.mh-modal-delete:hover {
+    background: #982b37;
+}
+
+/* ========================================
+   OPENING ANIMATION
+======================================== */
+
+.mh-confirm-modal[open] {
+    animation: mh-modal-appear 0.2s ease-out;
+}
+
+@keyframes mh-modal-appear {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ========================================
+   SMALL MOBILE DEVICES
+======================================== */
+
+@media (max-width: 479px) {
+
+    .mh-confirm-modal {
+        max-width: 360px;
+    }
+
+    .mh-modal-container {
+        padding: 1.25rem;
+    }
+
+    .mh-modal-container h2 {
+        font-size: 1.05rem;
+    }
+
+    .mh-modal-container p {
+        font-size: 0.8rem;
+    }
+
+    .mh-modal-actions {
+        gap: 0.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .mh-confirm-modal[open] {
+        animation: none;
+    }
+}

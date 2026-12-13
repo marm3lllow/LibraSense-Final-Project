@@ -1,0 +1,576 @@
+
+/* ========================================
+   LIBRASENSE ONLINE READER
+   MOBILE-FIRST RESPONSIVE DESIGN
+======================================== */
+
+.or-page,
+.or-reader {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+/* ========================================
+   INFORMATION NOTICE
+======================================== */
+
+.or-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+
+    padding: 1rem;
+
+    background: #e1e8fc;
+    color: #3f519d;
+
+    border-radius: 6px;
+}
+
+.or-notice svg {
+    flex-shrink: 0;
+}
+
+.or-notice p {
+    margin: 0;
+
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+/* ========================================
+   E-BOOK SELECTION
+======================================== */
+
+.or-book-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 1rem;
+    width: 100%;
+    min-width: 0;
+}
+
+.or-book-card {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.or-book-card .lu-book-details {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.or-book-card .lu-book-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 0.5rem;
+    min-height: 44px;
+}
+
+/* ========================================
+   EMPTY STATE
+======================================== */
+
+.or-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 0.75rem;
+    padding: 2rem 1rem;
+    min-height: 220px;
+
+    color: #8796b8;
+    text-align: center;
+}
+
+.or-empty-state h3 {
+    margin: 0;
+
+    color: #222939;
+    font-size: 1rem;
+}
+
+.or-empty-state p {
+    margin: 0;
+
+    color: #68758d;
+    font-size: 0.8rem;
+}
+
+/* ========================================
+   READER HEADING
+======================================== */
+
+.or-reader-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 0.75rem;
+    width: 100%;
+    min-width: 0;
+}
+
+.or-reader-heading > div {
+    flex: 1 1 180px;
+    min-width: 0;
+}
+
+.or-reader-heading h2 {
+    margin: 0;
+
+    color: #222939;
+    font-size: 1.15rem;
+    overflow-wrap: anywhere;
+}
+
+.or-reader-heading p {
+    margin: 0.25rem 0 0;
+
+    color: #68758d;
+    font-size: 0.8rem;
+}
+
+.or-reader-heading button {
+    min-height: 44px;
+    max-width: 100%;
+}
+
+/* ========================================
+   READER PANEL
+======================================== */
+
+.or-reader-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    padding: 0.85rem;
+}
+
+/* ========================================
+   PAGE TOOLBAR
+======================================== */
+
+.or-page-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 0.5rem;
+
+    color: #68758d;
+    font-size: 0.75rem;
+}
+
+.or-page-toolbar strong {
+    color: #3f519d;
+    font-weight: 600;
+}
+
+/* ========================================
+   E-BOOK PAPER
+======================================== */
+
+.or-paper {
+    position: relative;
+    isolation: isolate;
+
+    width: 100%;
+    max-width: 780px;
+    min-width: 0;
+    min-height: 480px;
+
+    margin-inline: auto;
+    padding: clamp(1rem, 4vw, 3rem);
+
+    background: #fdfcf9;
+    border: 1px solid #dfe3ec;
+    border-radius: 6px;
+
+    overflow: hidden;
+}
+
+/* ========================================
+   MSUN LIBRASENSE WATERMARK
+======================================== */
+
+.or-watermark {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    height: 100%;
+
+    container-type: inline-size;
+
+    pointer-events: none;
+    user-select: none;
+    overflow: hidden;
+}
+
+.or-watermark-text {
+    display: block;
+    flex-shrink: 0;
+
+    font-size: clamp(1.5rem, 8.5cqw, 5.5rem);
+    font-weight: 900;
+    font-family: Arial, sans-serif;
+
+    letter-spacing: 0.015em;
+    line-height: 1;
+
+    color: rgba(63, 81, 157, 0.16);
+
+    text-align: center;
+    white-space: nowrap;
+
+    transform: rotate(-28deg);
+    transform-origin: center;
+}
+
+/* ========================================
+   READING CONTENT
+======================================== */
+
+.or-paper-content {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    min-height: 420px;
+
+    color: #293447;
+}
+
+.or-paper-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+
+    border-bottom: 1px solid #e3e6ec;
+}
+
+.or-paper-header > span {
+    color: #68758d;
+
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.06rem;
+}
+
+.or-paper-header h2 {
+    margin: 0.75rem 0 0;
+
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.1rem, 3vw, 1.65rem);
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+}
+
+.or-paper-text {
+    flex: 1;
+
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(0.9rem, 2.4vw, 1.05rem);
+    line-height: 1.9;
+
+    overflow-wrap: anywhere;
+}
+
+.or-paper-text p {
+    margin: 0 0 1.25rem;
+}
+
+.or-paper-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 0.35rem;
+    margin-top: 2rem;
+    padding-top: 1rem;
+
+    border-top: 1px solid #e3e6ec;
+
+    color: #68758d;
+    text-align: center;
+}
+
+.or-paper-footer small {
+    font-size: 0.65rem;
+}
+
+.or-paper-footer span {
+    font-family: Georgia, serif;
+    font-size: 0.85rem;
+}
+
+/* ========================================
+   PREVIOUS AND NEXT PAGE CONTROLS
+======================================== */
+
+.or-page-controls {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        auto
+        minmax(0, 1fr);
+
+    align-items: center;
+    gap: 0.5rem;
+
+    width: 100%;
+    max-width: 780px;
+
+    margin-inline: auto;
+}
+
+.or-page-controls button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 0.35rem;
+
+    min-width: 0;
+    min-height: 44px;
+    max-width: 100%;
+
+    padding: 0.6rem;
+
+    font-size: 0.75rem;
+}
+
+.or-page-controls button svg {
+    flex-shrink: 0;
+}
+
+.or-page-controls button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.or-page-number {
+    color: #68758d;
+
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-align: center;
+}
+
+/* ========================================
+   READING PROGRESS
+======================================== */
+
+.or-progress {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.5rem;
+
+    width: 100%;
+    max-width: 780px;
+
+    margin-inline: auto;
+}
+
+.or-progress-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 0.5rem;
+
+    color: #68758d;
+    font-size: 0.8rem;
+}
+
+.or-progress-heading strong {
+    color: #3f519d;
+}
+
+.or-progress-track {
+    appearance: none;
+
+    display: block;
+
+    width: 100%;
+    height: 6px;
+
+    border: none;
+    border-radius: 999px;
+
+    background: #e5e9f3;
+    overflow: hidden;
+}
+
+.or-progress-track::-webkit-progress-bar {
+    background: #e5e9f3;
+    border-radius: 999px;
+}
+
+.or-progress-track::-webkit-progress-value {
+    background: #3f519d;
+    border-radius: 999px;
+}
+
+.or-progress-track::-moz-progress-bar {
+    background: #3f519d;
+    border-radius: 999px;
+}
+
+.or-progress p {
+    margin: 0;
+
+    color: #788399;
+    font-size: 0.7rem;
+}
+
+.or-progress .or-save-error {
+    padding: 0.75rem;
+
+    background: #fff0f0;
+    color: #b73543;
+
+    border-radius: 6px;
+}
+
+/* ========================================
+   READING COMPLETION
+======================================== */
+
+.or-completion {
+    display: flex;
+    align-items: center;
+
+    gap: 0.65rem;
+
+    width: 100%;
+    max-width: 780px;
+
+    margin-inline: auto;
+    padding: 0.85rem;
+
+    background: #e6f4ed;
+    color: #168453;
+
+    border-radius: 6px;
+
+    font-size: 0.8rem;
+}
+
+.or-completion svg {
+    flex-shrink: 0;
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (min-width: 768px) {
+
+    .or-book-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .or-reader-panel {
+        padding: 1.5rem;
+    }
+
+    .or-reader-heading h2 {
+        font-size: 1.3rem;
+    }
+
+    .or-paper {
+        min-height: 650px;
+    }
+
+    .or-paper-content {
+        min-height: 550px;
+    }
+
+    .or-page-controls button {
+        font-size: 0.85rem;
+    }
+}
+
+/* ========================================
+   DESKTOP
+======================================== */
+
+@media (min-width: 1200px) {
+
+    .or-book-grid {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+
+    .or-paper {
+        min-height: 720px;
+    }
+
+    .or-paper-content {
+        min-height: 620px;
+    }
+
+    .or-reader-panel {
+        padding: 2rem;
+    }
+}
+
+/* ========================================
+   SMALL MOBILE DEVICES
+======================================== */
+
+@media (max-width: 359px) {
+
+    .or-reader-panel {
+        padding: 0.65rem;
+    }
+
+    .or-paper {
+        padding: 0.85rem;
+    }
+
+    .or-page-controls {
+        gap: 0.3rem;
+    }
+
+    .or-page-controls button {
+        padding: 0.5rem 0.3rem;
+        font-size: 0.7rem;
+    }
+
+    .or-page-controls button svg {
+        width: 13px;
+        height: 13px;
+    }
+}

@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
     LayoutDashboard,
@@ -21,11 +21,22 @@ import {
     ChartNoAxesCombined,
     FileText,
     ShieldCheck,
-    Settings
+    Settings,
+    ChevronDown,
+    PanelLeftClose,
+    ArrowLeft
 } from 'lucide-react';
 
-
 import type { User } from '../../types/user';
+import type { Loan } from '../../types/loan';
+
+import type {
+    Reservation,
+    CreateReservationInput,
+    ReservationResult
+} from '../../types/reservation';
+
+import { bookCategories } from '../../data/books';
 
 import MemberManagementPage from
     '../../pages/librarian/MemberManagementPage';
@@ -33,14 +44,87 @@ import MemberManagementPage from
 import PersonnelManagementPage from
     '../../pages/head-librarian/PersonnelManagementPage';
 
+import LibraryUserDashboard from
+    '../../pages/library-user/LibraryUserDashboard';
+
+import SearchBooksPage from
+    '../../pages/library-user/SearchBooksPage';
+
+import BookCategoriesPage from
+    '../../pages/library-user/BookCategoriesPage';
+
+import BookDetailsPage from
+    '../../pages/library-user/BookDetailsPage';
+
+import FavoritesPage from
+    '../../pages/library-user/FavoritesPage';
+
+import BookReservationPage from
+    '../../pages/library-user/BookReservationPage';
+
+import MyLibraryPage from
+    '../../pages/library-user/MyLibraryPage';
+
+import {
+    getUserReservations,
+    getReservedBookIds,
+    createReservation,
+    cancelReservation,
+    isActiveReservation
+} from '../../services/reservation.service';
+
+import {
+    getFavoriteBookIds,
+    saveFavoriteBookIds
+} from '../../services/favorites.service';
+
+import {
+    getUserLoans,
+    getActiveLoanCount,
+    getOutstandingFine,
+    getBorrowedBookIds
+} from '../../services/loan.service';
+
+import OnlineReaderPage from
+    '../../pages/library-user/OnlineReaderPage';
+
+import MyHistoryPage from
+    '../../pages/library-user/MyHistoryPage';
+
+import {
+    saveSearchHistory
+} from '../../services/search-history.service';
+
+import { getEBookById } from '../../data/ebooks';
+
+import NotificationsPage from
+    '../../pages/library-user/NotificationsPage';
+
+import type {
+    LibraryNotification
+} from '../../types/notification';
+
+import {
+    getUserNotifications,
+    getUnreadNotificationCount,
+    markNotificationAsRead,
+    markAllNotificationsAsRead
+} from '../../services/notification.service';
+
 import '../../styles/dashboard.css';
+
+/* ========================================
+   DASHBOARD PROPERTIES
+======================================== */
 
 interface DashboardLayoutProps {
     user: User;
     onLogout: () => void;
 }
 
-/* Level 1 navigation */
+/* ========================================
+   LEVEL 1 NAVIGATION
+======================================== */
 
 const libraryUserNavigation = [
     'Dashboard',
@@ -54,7 +138,9 @@ const libraryUserNavigation = [
     'Notifications'
 ];
 
-/* Level 2 navigation */
+/* ========================================
+   LEVEL 2 NAVIGATION
+======================================== */
 
 const librarianNavigation = [
     'Dashboard',
@@ -67,7 +153,9 @@ const librarianNavigation = [
     'Penalties'
 ];
 
-/* Level 3 navigation */
+/* ========================================
+   LEVEL 3 NAVIGATION
+======================================== */
 
 const headLibrarianNavigation = [
     'Executive Dashboard',
@@ -84,12 +172,14 @@ const headLibrarianNavigation = [
     'Notifications'
 ];
 
+/* ========================================
+   NAVIGATION ICONS
+======================================== */
 
-/* Navigation icons */
-
-const navigationIcons: Record<string, typeof LayoutDashboard> = {
-    // Shared and Level 1
-
+const navigationIcons: Record<
+    string,
+    typeof LayoutDashboard
+> = {
     'Dashboard': LayoutDashboard,
     'Search Books': Search,
     'Book Categories': LibraryBig,
@@ -100,8 +190,6 @@ const navigationIcons: Record<string, typeof LayoutDashboard> = {
     'My History': History,
     'Notifications': Bell,
 
-    // Level 2
-
     'Books': Book,
     'Books Circulation': ArrowLeftRight,
     'Books Reservation': CalendarCheck,
@@ -109,8 +197,6 @@ const navigationIcons: Record<string, typeof LayoutDashboard> = {
     'Cataloging': ClipboardList,
     'Archiving': Archive,
     'Penalties': Receipt,
-
-    // Level 3
 
     'Executive Dashboard': LayoutDashboard,
     'Collection Oversight': LibraryBig,
@@ -125,11 +211,77 @@ const navigationIcons: Record<string, typeof LayoutDashboard> = {
     'Policy Settings': Settings
 };
 
+/* ========================================
+   LOAD RESERVATION DATA
+======================================== */
 
-export default function DashboardLayout({
+function loadReservationData(userId: string): {
+    reservations: Reservation[];
+    reservedBookIds: string[];
+    loadError: boolean;
+} {
+    try {
+        return {
+            reservations: getUserReservations(userId),
+            reservedBookIds: getReservedBookIds(),
+            loadError: false
+        };
+    } catch {
+        return {
+            reservations: [],
+            reservedBookIds: [],
+            loadError: true
+        };
+    }
+}
+
+/* ========================================
+   LOAD LOAN DATA
+======================================== */
+
+function loadLoanData(userId: string): {
+    loans: Loan[];
+    borrowedBookIds: string[];
+    loadError: boolean;
+} {
+    try {
+        return {
+            loans: getUserLoans(userId),
+            borrowedBookIds: getBorrowedBookIds(),
+            loadError: false
+        };
+    } catch {
+        return {
+            loans: [],
+            borrowedBookIds: [],
+            loadError: true
+        };
+    }
+}
+
+/* ========================================
+   SHARED DASHBOARD LAYOUT
+======================================== */
+
+export default function DashboardLayout(
+    props: DashboardLayoutProps
+) {
+    return (
+        <DashboardLayoutContent
+            key={props.user.idNumber}
+            {...props}
+        />
+    );
+}
+
+function DashboardLayoutContent({
     user,
     onLogout
 }: DashboardLayoutProps) {
+
+    /* ========================================
+       ROLE-BASED NAVIGATION
+    ======================================== */
 
     const isLibrarian =
         user.role === 'librarian' &&
@@ -152,14 +304,168 @@ export default function DashboardLayout({
         ? 'Executive Dashboard'
         : 'Dashboard';
 
+    /* ========================================
+       DASHBOARD STATES
+    ======================================== */
+
     const [activePage, setActivePage] =
         useState(homePage);
+
+    const [searchQuery, setSearchQuery] =
+        useState('');
+    
+    /* ========================================
+    SEARCH HISTORY REFERENCE
+    ======================================== */
+
+    const pendingSearchRef = useRef<{
+        query: string;
+        timer: number;
+    } | null>(null);
+
+    useEffect(() => {
+
+        return () => {
+
+            if (pendingSearchRef.current) {
+
+                window.clearTimeout(
+                    pendingSearchRef.current.timer
+                );
+
+                pendingSearchRef.current = null;
+            }
+        };
+
+    }, []);
+
+    const [categoriesOpen, setCategoriesOpen] =
+        useState(false);
+
+    const [selectedCategory, setSelectedCategory] =
+        useState('');
+
+    const [selectedBookId, setSelectedBookId] =
+        useState<string | null>(null);
+
+    const [favoriteBookIds, setFavoriteBookIds] =
+        useState<string[]>(() =>
+            getFavoriteBookIds(user.idNumber)
+        );
+
+    const [searchCategory, setSearchCategory] =
+        useState('');
+
+    const [searchRequestId, setSearchRequestId] =
+        useState(0);
 
     const [profileOpen, setProfileOpen] =
         useState(false);
 
     const [sidebarOpen, setSidebarOpen] =
         useState(false);
+
+    /* ========================================
+       RESERVATION STATES
+    ======================================== */
+
+    const [reservationData, setReservationData] =
+        useState(() =>
+            loadReservationData(user.idNumber)
+        );
+
+    const [reservationBookId, setReservationBookId] =
+        useState('');
+
+    const [reservationRequestId, setReservationRequestId] =
+        useState(0);
+
+    /* ========================================
+    ONLINE READER STATES
+    ======================================== */
+
+    const [readerBookId, setReaderBookId] =
+        useState('');
+
+    const [readerRequestId, setReaderRequestId] =
+        useState(0);
+
+    /* ========================================
+       LOAN STATES
+    ======================================== */
+
+    const [loanData, setLoanData] =
+        useState(() =>
+            loadLoanData(user.idNumber)
+        );
+
+    const [loanClock, setLoanClock] =
+        useState(() => new Date());
+
+    /* ========================================
+       AUTOMATIC LOAN DATA UPDATES
+    ======================================== */
+
+    useEffect(() => {
+
+        function refreshLoans() {
+            setLoanData(
+                loadLoanData(user.idNumber)
+            );
+        }
+
+        function handleStorage(event: StorageEvent) {
+            if (
+                event.key === 'librasense:loans' ||
+                event.key === null
+            ) {
+                refreshLoans();
+            }
+        }
+
+        const timer = window.setInterval(() => {
+            setLoanClock(new Date());
+        }, 60000);
+
+        window.addEventListener(
+            'storage',
+            handleStorage
+        );
+
+        return () => {
+            window.clearInterval(timer);
+
+            window.removeEventListener(
+                'storage',
+                handleStorage
+            );
+        };
+
+    }, [user.idNumber]);
+
+    /* ========================================
+       DYNAMIC LIBRARY STATISTICS
+    ======================================== */
+
+    const unpaidFines = loanData.loadError
+        ? null
+        : loanData.loans.reduce(
+            (total, loan) =>
+                total + getOutstandingFine(
+                    loan,
+                    loanClock
+                ),
+            0
+        );
+
+    const reservationCount =
+        reservationData.reservations.filter(
+            isActiveReservation
+        ).length;
+
+    /* ========================================
+       USER INFORMATION
+    ======================================== */
 
     const roleName = user.role
         .replace(/_/g, ' ')
@@ -175,40 +481,507 @@ export default function DashboardLayout({
         .join('')
         .toUpperCase();
 
-    function navigateTo(page: string) {
+
+    /* ========================================
+    SEARCH HISTORY MANAGEMENT
+    ======================================== */
+
+    function cancelPendingSearch() {
+
+        if (pendingSearchRef.current) {
+
+            window.clearTimeout(
+                pendingSearchRef.current.timer
+            );
+
+            pendingSearchRef.current = null;
+        }
+    }
+
+    function flushPendingSearch() {
+
+        const pending = pendingSearchRef.current;
+
+        if (!pending) return;
+
+        cancelPendingSearch();
+
+        if (
+            user.accessLevel === 1 &&
+            pending.query.trim()
+        ) {
+
+            saveSearchHistory(
+                user.idNumber,
+                pending.query
+            );
+        }
+    }
+
+    /* ========================================
+    AUTOMATIC CATALOG SEARCH RECORDING
+    ======================================== */
+
+    function handleCatalogSearchChange(
+        query: string
+    ) {
+
+        setSearchQuery(query);
+
+        cancelPendingSearch();
+
+        const normalizedQuery = query.trim();
+
+        if (
+            user.accessLevel !== 1 ||
+            !normalizedQuery
+        ) {
+            return;
+        }
+
+        const timer = window.setTimeout(() => {
+
+            pendingSearchRef.current = null;
+
+            saveSearchHistory(
+                user.idNumber,
+                normalizedQuery
+            );
+
+        }, 800);
+
+        pendingSearchRef.current = {
+            query: normalizedQuery,
+            timer
+        };
+    }
+
+    /* ========================================
+       NAVIGATION FUNCTIONS
+    ======================================== */
+
+    function navigateTo(
+        page: string,
+        category = ''
+    ) {
+        flushPendingSearch();
+
+        setSelectedBookId(null);
         setActivePage(page);
         setProfileOpen(false);
         setSidebarOpen(false);
+
+        if (page === 'Book Categories') {
+            setSelectedCategory(category);
+            setCategoriesOpen(true);
+        }
+
+        if (page === 'Book Reservation') {
+            setReservationBookId('');
+
+            setReservationRequestId(
+                (current) => current + 1
+            );
+        }
+
+        if (page === 'Online Reader') {
+            setReaderBookId('');
+
+            setReaderRequestId(
+                (current) => current + 1
+            );
+        }
     }
+
+    /* Select book category */
+
+    function selectCategory(category: string) {
+        navigateTo('Book Categories', category);
+    }
+
+    /* Open Book Details */
+
+    function viewBook(bookId: string) {
+        if (user.accessLevel !== 1) return;
+
+        flushPendingSearch();
+
+        setSelectedBookId(bookId);
+        setSidebarOpen(false);
+        setProfileOpen(false);
+
+        window.scrollTo(0, 0);
+    }
+
+    /* Return to previous page */
+
+    function closeBookDetails() {
+        setSelectedBookId(null);
+    }
+
+    /* ========================================
+       FAVORITES MANAGEMENT
+    ======================================== */
+
+    function toggleFavorite(bookId: string) {
+
+        if (user.accessLevel !== 1) return;
+
+        const isSaved =
+            favoriteBookIds.includes(bookId);
+
+        const updatedFavorites = isSaved
+            ? favoriteBookIds.filter(
+                (id) => id !== bookId
+            )
+            : [...favoriteBookIds, bookId];
+
+        const saved = saveFavoriteBookIds(
+            user.idNumber,
+            updatedFavorites
+        );
+
+        if (!saved) {
+            window.alert(
+                'Unable to update Favorites. Please try again.'
+            );
+
+            return;
+        }
+
+        setFavoriteBookIds(updatedFavorites);
+    }
+
+    /* ========================================
+       RESERVATION MANAGEMENT
+    ======================================== */
+
+    function openReservation(bookId: string) {
+
+        if (user.accessLevel !== 1) return;
+
+        navigateTo('Book Reservation');
+        setReservationBookId(bookId);
+
+        window.scrollTo(0, 0);
+    }
+
+    function refreshReservationData() {
+
+        setReservationData(
+            loadReservationData(user.idNumber)
+        );
+    }
+
+    /* ========================================
+    OPEN ONLINE READER
+    ======================================== */
+
+    function openOnlineReader(bookId: string) {
+
+        if (user.accessLevel !== 1) return;
+
+        const ebook = getEBookById(bookId);
+
+        if (!ebook || ebook.pages.length === 0) {
+            return;
+        }
+
+        navigateTo('Online Reader');
+
+        setReaderBookId(bookId);
+
+        window.scrollTo(0, 0);
+    }
+
+    /* ========================================
+       CREATE RESERVATION
+    ======================================== */
+
+    function handleCreateReservation(
+        input: CreateReservationInput
+    ): ReservationResult {
+
+        try {
+
+            const activeLoanCount =
+                getActiveLoanCount(user.idNumber);
+
+            const borrowedBookIds =
+                getBorrowedBookIds();
+
+            /* Prevent reservation of borrowed books */
+
+            if (borrowedBookIds.includes(input.bookId)) {
+                return {
+                    success: false,
+                    message:
+                        'This book is currently borrowed and cannot be reserved.'
+                };
+            }
+
+            const result = createReservation(
+                user,
+                input,
+                activeLoanCount
+            );
+
+            if (result.success) {
+                refreshReservationData();
+            }
+
+            return result;
+
+        } catch {
+
+            return {
+                success: false,
+                message:
+                    'Unable to verify your borrowing eligibility. Please try again.'
+            };
+        }
+    }
+
+    /* ========================================
+       CANCEL RESERVATION
+    ======================================== */
+
+    function handleCancelReservation(
+        reservationId: string
+    ): ReservationResult {
+
+        const result = cancelReservation(
+            user.idNumber,
+            reservationId
+        );
+
+        if (result.success) {
+            refreshReservationData();
+        }
+
+        return result;
+    }
+
+    /* ========================================
+    NOTIFICATION DATA
+    ======================================== */
+
+    function loadNotificationData(): {
+        notifications: LibraryNotification[];
+        loadError: boolean;
+    } {
+
+        if (user.accessLevel !== 1) {
+
+            return {
+                notifications: [],
+                loadError: false
+            };
+        }
+
+        try {
+
+            return {
+
+                notifications: getUserNotifications(
+                    user.idNumber,
+                    reservationData.reservations,
+                    loanData.loans,
+                    loanClock
+                ),
+
+                loadError:
+                    reservationData.loadError ||
+                    loanData.loadError
+
+            };
+
+        } catch {
+
+            return {
+                notifications: [],
+                loadError: true
+            };
+        }
+    }
+
+    const notificationData =
+        loadNotificationData();
+
+    const unreadNotificationCount =
+        getUnreadNotificationCount(
+            notificationData.notifications
+        );
+
+    /* ========================================
+    MARK NOTIFICATION AS READ
+    ======================================== */
+
+    function handleMarkNotificationRead(
+        notificationId: string
+    ): boolean {
+
+        if (user.accessLevel !== 1) {
+            return false;
+        }
+
+        const exists =
+            notificationData.notifications.some(
+                (notification) =>
+                    notification.id === notificationId
+            );
+
+        if (!exists) {
+            return false;
+        }
+
+        const success = markNotificationAsRead(
+            user.idNumber,
+            notificationId
+        );
+
+        if (success) {
+
+            setLoanClock(new Date());
+        }
+
+        return success;
+    }
+
+    /* ========================================
+    MARK ALL NOTIFICATIONS AS READ
+    ======================================== */
+
+    function handleMarkAllNotificationsRead(): boolean {
+
+        if (user.accessLevel !== 1) {
+            return false;
+        }
+
+        const success = markAllNotificationsAsRead(
+            user.idNumber,
+            notificationData.notifications
+        );
+
+        if (success) {
+
+            setLoanClock(new Date());
+        }
+
+        return success;
+    }
+
+    /* ========================================
+       PAGE CONTENT RENDERING
+    ======================================== */
 
     function renderPage() {
 
-        /* Existing member management */
+        /* ========================================
+        LEVEL 1 NOTIFICATIONS
+        ======================================== */
+
+        if (
+            activePage === 'Notifications' &&
+            user.accessLevel === 1
+        ) {
+
+            return (
+
+                <NotificationsPage
+
+                    notifications={
+                        notificationData.notifications
+                    }
+
+                    loadError={
+                        notificationData.loadError
+                    }
+
+                    onMarkRead={
+                        handleMarkNotificationRead
+                    }
+
+                    onMarkAllRead={
+                        handleMarkAllNotificationsRead
+                    }
+
+                    onNavigate={navigateTo}
+
+                />
+
+            );
+        }
+
+        /* ========================================
+        MY HISTORY
+        ======================================== */
+
+        if (
+            activePage === 'My History' &&
+            user.accessLevel === 1
+        ) {
+            return (
+                <MyHistoryPage
+                    user={user}
+                    onNavigate={navigateTo}
+                    onReadOnline={openOnlineReader}
+                />
+            );
+        }
+
+        /* ========================================
+        ONLINE E-BOOK READER
+        ======================================== */
+
+        if (
+            activePage === 'Online Reader' &&
+            user.accessLevel === 1
+        ) {
+            return (
+                <OnlineReaderPage
+                    key={readerRequestId}
+                    user={user}
+                    initialBookId={readerBookId}
+                    onNavigate={navigateTo}
+                />
+            );
+        }
+
+        /* Level 2 Member Management */
 
         if (
             activePage === 'Members' &&
             isLibrarian
         ) {
-            return <MemberManagementPage user={user} />;
+            return (
+                <MemberManagementPage user={user} />
+            );
         }
 
-        /* Existing personnel management */
+        /* Level 3 Personnel Management */
 
         if (
             activePage === 'Staff & Users' &&
             isHeadLibrarian
         ) {
-            return <PersonnelManagementPage user={user} />;
+            return (
+                <PersonnelManagementPage user={user} />
+            );
         }
 
-        /* Profile information */
+        /* ========================================
+           PROFILE INFORMATION
+        ======================================== */
 
         if (activePage === 'My Profile') {
             return (
                 <section className="ls-card">
+
                     <h2>Personal Information</h2>
 
                     <div className="ls-profile-details">
+
                         <p>
                             <strong>Full Name:</strong>
                             {' '}{user.fullName}
@@ -238,7 +1011,9 @@ export default function DashboardLayout({
                             <strong>Account Status:</strong>
                             {' '}{user.status}
                         </p>
+
                     </div>
+
                 </section>
             );
         }
@@ -248,22 +1023,204 @@ export default function DashboardLayout({
         if (activePage === 'Help & Support') {
             return (
                 <section className="ls-card">
+
                     <h2>How can we help you?</h2>
 
                     <p>
                         For assistance, please contact
                         the university library.
                     </p>
+
                 </section>
             );
         }
 
-        /* Dashboard home */
+        /* ========================================
+           LEVEL 1 DASHBOARD
+        ======================================== */
+
+        if (
+            activePage === homePage &&
+            user.accessLevel === 1
+        ) {
+            return (
+                <LibraryUserDashboard
+                    user={user}
+                    onNavigate={navigateTo}
+                    onViewBook={viewBook}
+                    reservedBookIds={
+                        reservationData.reservedBookIds
+                    }
+                    reservationCount={reservationCount}
+                    unpaidFines={unpaidFines}
+                    borrowedBookIds={loanData.borrowedBookIds}
+                />
+            );
+        }
+
+        /* ========================================
+           SEARCH AND AVAILABILITY
+        ======================================== */
+
+        if (
+            activePage === 'Search Books' &&
+            user.accessLevel === 1
+        ) {
+            return (
+                <SearchBooksPage
+                    key={searchRequestId}
+                    searchQuery={searchQuery}
+                    onSearchChange={handleCatalogSearchChange}
+                    initialCategory={searchCategory}
+                    onCategoryChange={setSearchCategory}
+                    onViewBook={viewBook}
+                    reservedBookIds={
+                        reservationData.reservedBookIds
+                    }
+                    borrowedBookIds={loanData.borrowedBookIds}
+                />
+            );
+        }
+
+        /* ========================================
+           BOOK CATEGORIES
+        ======================================== */
+
+        if (
+            activePage === 'Book Categories' &&
+            user.accessLevel === 1
+        ) {
+            return (
+                <BookCategoriesPage
+                    key={selectedCategory}
+                    category={selectedCategory}
+                    onViewBook={viewBook}
+                    reservedBookIds={
+                        reservationData.reservedBookIds
+                    }
+                    borrowedBookIds={loanData.borrowedBookIds}
+                />
+            );
+        }
+
+        /* ========================================
+           BOOK RESERVATION
+        ======================================== */
+
+        if (
+            activePage === 'Book Reservation' &&
+            user.accessLevel === 1
+        ) {
+
+            if (reservationData.loadError) {
+                return (
+                    <section
+                        className="ls-card"
+                        role="alert"
+                    >
+                        <h2>Reservations unavailable</h2>
+
+                        <p>
+                            Unable to load reservation records.
+                            Please refresh the page and try again.
+                        </p>
+                    </section>
+                );
+            }
+
+            return (
+                <BookReservationPage
+                    key={reservationRequestId}
+                    user={user}
+                    reservations={
+                        reservationData.reservations
+                    }
+                    reservedBookIds={
+                        reservationData.reservedBookIds
+                    }
+                    initialBookId={reservationBookId}
+                    onCreateReservation={
+                        handleCreateReservation
+                    }
+                    onCancelReservation={
+                        handleCancelReservation
+                    }
+                    borrowedBookIds={loanData.borrowedBookIds}
+                />
+            );
+        }
+
+        /* ========================================
+           MY LIBRARY
+        ======================================== */
+
+        if (
+            activePage === 'My Library' &&
+            user.accessLevel === 1
+        ) {
+
+            if (
+                loanData.loadError ||
+                reservationData.loadError
+            ) {
+                return (
+                    <section
+                        className="ls-card"
+                        role="alert"
+                    >
+                        <h2>Library records unavailable</h2>
+
+                        <p>
+                            Unable to load your library records.
+                            Please refresh the page and try again.
+                        </p>
+                    </section>
+                );
+            }
+
+            return (
+                <MyLibraryPage
+                    loans={loanData.loans}
+                    reservations={
+                        reservationData.reservations
+                    }
+                    onNavigate={navigateTo}
+                    onViewBook={viewBook}
+                />
+            );
+        }
+
+        /* ========================================
+           FAVORITES
+        ======================================== */
+
+        if (
+            activePage === 'Favorites' &&
+            user.accessLevel === 1
+        ) {
+            return (
+                <FavoritesPage
+                    favoriteBookIds={favoriteBookIds}
+                    onToggleFavorite={toggleFavorite}
+                    onViewBook={viewBook}
+                    onNavigate={navigateTo}
+                    reservedBookIds={
+                        reservationData.reservedBookIds
+                    }
+                    borrowedBookIds={loanData.borrowedBookIds}
+                />
+            );
+        }
+
+        /* Other role dashboards */
 
         if (activePage === homePage) {
             return (
                 <section className="ls-welcome">
-                    <h2>Welcome, {user.fullName}!</h2>
+
+                    <h2>
+                        Welcome, {user.fullName}!
+                    </h2>
 
                     <p>
                         Your gateway to campus resources.
@@ -273,6 +1230,7 @@ export default function DashboardLayout({
                         {roleName} · Access Level
                         {' '}{user.accessLevel}
                     </span>
+
                 </section>
             );
         }
@@ -281,56 +1239,83 @@ export default function DashboardLayout({
 
         return (
             <section className="ls-card">
+
                 <h2>{activePage}</h2>
 
                 <p>
                     This module is currently under development.
                 </p>
+
             </section>
         );
     }
 
+    /* ========================================
+       DASHBOARD INTERFACE
+    ======================================== */
+
     return (
         <div className="ls-dashboard">
 
-            {/* Sidebar */}
+            {/* Mobile sidebar overlay */}
 
-            <aside className="ls-sidebar">
+            <button
+                type="button"
+                className={`ls-sidebar-overlay ${
+                    sidebarOpen ? 'is-visible' : ''
+                }`}
+                aria-label="Close navigation"
+                aria-hidden={!sidebarOpen}
+                tabIndex={-1}
+                onClick={() => setSidebarOpen(false)}
+            />
+
+            {/* ========================================
+                SIDEBAR
+            ======================================== */}
+
+            <aside
+                id="ls-sidebar-panel"
+                className={`ls-sidebar ${
+                    sidebarOpen ? 'is-expanded' : ''
+                }`}
+            >
 
                 <div className="ls-sidebar-header">
 
                     <div className="ls-brand">
+
+                        <div className="ls-brand-icon">
+                            <BookOpen
+                                size={24}
+                                strokeWidth={1.7}
+                                aria-hidden="true"
+                            />
+                        </div>
+
                         <span>LibraSense</span>
 
-                        <svg
-                            width="25"
-                            height="25"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.7"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            aria-hidden="true"
-                        >
-                            <path d="M12 7C9 4 5 4 2 5v14c4-1 7-1 10 2 3-3 6-3 10-2V5c-3-1-7-1-10 2Z" />
-                            <path d="M12 7v14" />
-                        </svg>
                     </div>
 
                     <button
                         type="button"
                         className="ls-mobile-toggle"
-                        aria-label="Toggle navigation"
-                        aria-expanded={sidebarOpen}
-                        aria-controls="ls-navigation"
+                        aria-label="Close sidebar"
+                        title="Hide sidebar"
                         onClick={() =>
-                            setSidebarOpen(!sidebarOpen)
+                            setSidebarOpen(false)
                         }
                     >
-                        ☰
+                        <PanelLeftClose
+                            size={20}
+                            strokeWidth={1.8}
+                            aria-hidden="true"
+                        />
                     </button>
+
                 </div>
+
+                {/* Role-based navigation */}
 
                 <nav
                     id="ls-navigation"
@@ -339,99 +1324,367 @@ export default function DashboardLayout({
                         sidebarOpen ? 'is-open' : ''
                     }`}
                 >
-                    
-                {navigation.map((page) => {
 
-                    const Icon =
-                        navigationIcons[page] || LayoutDashboard;
+                    {navigation.map((page) => {
 
-                    return (
-                        <button
-                            key={page}
-                            type="button"
-                            className={`ls-nav-item ${
-                                activePage === page
-                                    ? 'is-active'
-                                    : ''
-                            }`}
-                            aria-current={
-                                activePage === page
-                                    ? 'page'
-                                    : undefined
-                            }
-                            onClick={() => navigateTo(page)}
-                        >
-                            <Icon
-                                className="ls-nav-icon"
-                                size={19}
-                                strokeWidth={1.8}
-                                aria-hidden="true"
-                            />
+                        const Icon =
+                            navigationIcons[page] ||
+                            LayoutDashboard;
 
-                            <span>{page}</span>
-                        </button>
-                    );
-                })}
+                        const isCategoryMenu =
+                            page === 'Book Categories' &&
+                            user.accessLevel === 1;
+
+                        return (
+                            <div
+                                className="ls-nav-group"
+                                key={page}
+                            >
+
+                                <button
+                                    type="button"
+                                    className={`ls-nav-item ${
+                                        activePage === page
+                                            ? 'is-active'
+                                            : ''
+                                    }`}
+                                    aria-current={
+                                        activePage === page
+                                            ? 'page'
+                                            : undefined
+                                    }
+                                    aria-expanded={
+                                        isCategoryMenu
+                                            ? categoriesOpen
+                                            : undefined
+                                    }
+                                    aria-controls={
+                                        isCategoryMenu
+                                            ? 'ls-category-submenu'
+                                            : undefined
+                                    }
+                                    onClick={() => {
+
+                                        if (isCategoryMenu) {
+
+                                            setSelectedBookId(null);
+
+                                            if (
+                                                activePage !==
+                                                'Book Categories'
+                                            ) {
+                                                setActivePage(
+                                                    'Book Categories'
+                                                );
+
+                                                setSelectedCategory('');
+                                                setCategoriesOpen(true);
+                                                setProfileOpen(false);
+
+                                            } else {
+
+                                                setCategoriesOpen(
+                                                    (current) => !current
+                                                );
+                                            }
+
+                                        } else {
+
+                                            navigateTo(page);
+                                        }
+                                    }}
+                                >
+
+                                    <Icon
+                                        className="ls-nav-icon"
+                                        size={19}
+                                        strokeWidth={1.8}
+                                        aria-hidden="true"
+                                    />
+
+                                    
+                                <span className="ls-nav-label">
+                                    {page}
+                                </span>
+
+                                {/* Unread notification counter */}
+
+                                {page === 'Notifications' &&
+                                    user.accessLevel === 1 &&
+                                    unreadNotificationCount > 0 && (
+
+                                        <span
+                                            className="ls-notification-count"
+                                            aria-label={
+                                                `${unreadNotificationCount} unread notifications`
+                                            }
+                                        >
+
+                                            {unreadNotificationCount > 99
+                                                ? '99+'
+                                                : unreadNotificationCount}
+
+                                        </span>
+
+                                    )}
+
+
+                                    {isCategoryMenu && (
+                                        <ChevronDown
+                                            size={16}
+                                            className={`ls-category-arrow ${
+                                                categoriesOpen
+                                                    ? 'is-open'
+                                                    : ''
+                                            }`}
+                                            aria-hidden="true"
+                                        />
+                                    )}
+
+                                </button>
+
+                                {/* Book Categories submenu */}
+
+                                {isCategoryMenu && (
+
+                                    <div
+                                        id="ls-category-submenu"
+                                        className="ls-category-submenu"
+                                        hidden={!categoriesOpen}
+                                    >
+
+                                        {/* All Categories */}
+
+                                        <button
+                                            type="button"
+                                            className={`ls-category-item ${
+                                                activePage ===
+                                                'Book Categories' &&
+                                                selectedCategory === ''
+                                                    ? 'is-selected'
+                                                    : ''
+                                            }`}
+                                            onClick={() =>
+                                                selectCategory('')
+                                            }
+                                        >
+                                            All Categories
+                                        </button>
+
+                                        {/* Individual categories */}
+
+                                        {bookCategories.map(
+                                            (category) => (
+
+                                                <button
+                                                    type="button"
+                                                    key={category}
+                                                    className={`ls-category-item ${
+                                                        activePage ===
+                                                        'Book Categories' &&
+                                                        selectedCategory ===
+                                                        category
+                                                            ? 'is-selected'
+                                                            : ''
+                                                    }`}
+                                                    onClick={() =>
+                                                        selectCategory(
+                                                            category
+                                                        )
+                                                    }
+                                                >
+                                                    {category}
+                                                </button>
+
+                                            )
+                                        )}
+
+                                    </div>
+
+                                )}
+
+                            </div>
+                        );
+                    })}
 
                 </nav>
+
             </aside>
 
-            {/* Main dashboard area */}
+            {/* ========================================
+                MAIN DASHBOARD AREA
+            ======================================== */}
 
             <div className="ls-main">
 
+                {/* ========================================
+                    TOP NAVIGATION BAR
+                ======================================== */}
+
                 <header className="ls-topbar">
 
-                    <div className="ls-global-search">
+                    {/* Mobile hamburger menu */}
+
+                    <button
+                        type="button"
+                        className="ls-header-menu"
+                        aria-label="Open navigation"
+                        aria-expanded={sidebarOpen}
+                        aria-controls="ls-sidebar-panel"
+                        onClick={() =>
+                            setSidebarOpen(true)
+                        }
+                    >
+
+                        <svg
+                            width="24"
+                            height="24"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M4 6h16" />
+                            <path d="M4 12h16" />
+                            <path d="M4 18h16" />
+                        </svg>
+
+                    </button>
+
+                    <span className="ls-mobile-brand">
+                        LibraSense
+                    </span>
+
+                    {/* Global search */}
+
+                    <form
+                        className="ls-global-search"                       
+                        onSubmit={(event) => {
+
+                            event.preventDefault();
+
+                            if (user.accessLevel !== 1) return;
+
+                            cancelPendingSearch();
+
+                            if (searchQuery.trim()) {
+
+                                saveSearchHistory(
+                                    user.idNumber,
+                                    searchQuery
+                                );
+                            }
+
+                            if (activePage === 'Search Books') {
+
+                                setSelectedBookId(null);
+
+                                return;
+                            }
+
+                            setSearchCategory('');
+
+                            setSearchRequestId(
+                                (current) => current + 1
+                            );
+
+                            navigateTo('Search Books');
+                        }}
+
+                    >
+
                         <input
                             type="search"
-                            placeholder="What do you want to find?"
+                            placeholder={
+                                activePage === 'Search Books'
+                                    ? 'Search books...'
+                                    : 'What do you want to find?'
+                            }
                             aria-label="Global search"
-                            disabled
-                        />
-                    </div>
+                            value={searchQuery}                    
+                            onChange={(event) => {
 
-                    {/* Profile button */}
+                                const query = event.target.value;
+
+                                if (
+                                    activePage === 'Search Books' &&
+                                    selectedBookId === null
+                                ) {
+
+                                    handleCatalogSearchChange(query);
+
+                                } else {
+
+                                    setSearchQuery(query);
+                                }
+                            }}
+                        />
+                    </form>
+
+                    {/* ========================================
+                        PROFILE MENU
+                    ======================================== */}
 
                     <div
                         className="ls-profile"
                         onKeyDown={(event) => {
+
                             if (event.key === 'Escape') {
                                 setProfileOpen(false);
                             }
+
                         }}
                         onBlur={(event) => {
+
                             if (!event.currentTarget.contains(
                                 event.relatedTarget
                             )) {
                                 setProfileOpen(false);
                             }
+
                         }}
                     >
+
                         <button
                             type="button"
                             className="ls-profile-button"
+                            aria-label={
+                                `Open profile for ${user.fullName}`
+                            }
                             aria-expanded={profileOpen}
                             aria-controls="ls-profile-menu"
                             onClick={() =>
                                 setProfileOpen(!profileOpen)
                             }
                         >
+
                             <span className="ls-avatar">
                                 {initials}
                             </span>
 
                             <span className="ls-profile-name">
-                                <strong>{user.fullName}</strong>
-                                <small>{roleName}</small>
+
+                                <strong>
+                                    {user.fullName}
+                                </strong>
+
+                                <small>
+                                    {roleName}
+                                </small>
+
                             </span>
+
                         </button>
 
                         {profileOpen && (
+
                             <div
                                 id="ls-profile-menu"
                                 className="ls-profile-menu"
                             >
+
                                 <button
                                     type="button"
                                     onClick={() =>
@@ -457,25 +1710,170 @@ export default function DashboardLayout({
                                 >
                                     Log Out
                                 </button>
+
                             </div>
+
                         )}
+
                     </div>
+
                 </header>
 
-                {/* Page content */}
+                {/* ========================================
+                    PAGE CONTENT
+                ======================================== */}
 
                 <main className="ls-content">
 
-                    <div className="ls-page-heading">
-                        <h1>{activePage}</h1>
+                    <div className="ls-page-heading ls-heading-row">
 
-                        <p>Home / {activePage}</p>
+                        <div>
+
+                            <h1>
+                                {selectedBookId !== null
+                                    ? 'Book Details'
+                                    : activePage === 'Search Books'
+                                        ? 'Search & Availability'
+                                        : activePage === 'Book Categories'
+                                            ? selectedCategory ||
+                                                'All Book Categories'
+                                            : activePage}
+                            </h1>
+
+                            <p>
+                                {activePage === 'Book Categories'
+                                    ? `Home / Book Categories${
+                                        selectedCategory
+                                            ? ` / ${selectedCategory}`
+                                            : ''
+                                    }`
+                                    : `Home / ${activePage}`}
+
+                                {selectedBookId !== null &&
+                                    ' / Book Details'}
+                            </p>
+
+                        </div>
+
+                        {/* Book Details Back button */}
+
+                        {selectedBookId !== null && (
+
+                            <button
+                                type="button"
+                                className="lu-outline-button"
+                                onClick={closeBookDetails}
+                            >
+                                <ArrowLeft
+                                    size={16}
+                                    aria-hidden="true"
+                                />
+
+                                Back
+                            </button>
+
+                        )}
+
+                        {/* Search page Categories button */}
+
+                        {selectedBookId === null &&
+                            user.accessLevel === 1 &&
+                            activePage === 'Search Books' && (
+
+                                <button
+                                    type="button"
+                                    className="lu-outline-button"
+                                    onClick={() =>
+                                        navigateTo('Book Categories')
+                                    }
+                                >
+                                    Categories
+                                </button>
+
+                            )}
+
+                        {/* Categories page Search button */}
+
+                        {selectedBookId === null &&
+                            user.accessLevel === 1 &&
+                            activePage === 'Book Categories' && (
+
+                                <button
+                                    type="button"
+                                    className="lu-outline-button"
+                                    onClick={() => {
+
+                                        setSearchQuery('');
+
+                                        setSearchCategory(
+                                            selectedCategory
+                                        );
+
+                                        setSearchRequestId(
+                                            (current) => current + 1
+                                        );
+
+                                        navigateTo('Search Books');
+
+                                    }}
+                                >
+
+                                    <Search
+                                        size={16}
+                                        aria-hidden="true"
+                                    />
+
+                                    Search
+
+                                </button>
+
+                            )}
+
                     </div>
 
-                    {renderPage()}
+                    {/* ========================================
+                        PRESERVE PREVIOUS PAGE STATE
+                    ======================================== */}
+
+                    <div
+                        className="lu-details-source"
+                        hidden={selectedBookId !== null}
+                    >
+
+                        {renderPage()}
+
+                    </div>
+
+                    {/* ========================================
+                        DEDICATED BOOK DETAILS PAGE
+                    ======================================== */}
+
+                    {selectedBookId !== null &&
+                        user.accessLevel === 1 && (
+           
+                            <BookDetailsPage
+                                bookId={selectedBookId}
+                                user={user}
+                                isFavorite={
+                                    favoriteBookIds.includes(selectedBookId)
+                                }
+                                onToggleFavorite={toggleFavorite}
+                                isReserved={
+                                    reservationData.reservedBookIds
+                                        .includes(selectedBookId)
+                                }
+                                borrowedBookIds={
+                                    loanData.borrowedBookIds
+                                }
+                                onReserveBook={openReservation}
+                                onReadOnline={openOnlineReader}
+                            />
+                        )}
 
                 </main>
+
             </div>
+
         </div>
     );
 }

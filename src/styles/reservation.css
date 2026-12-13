@@ -1,0 +1,517 @@
+
+/* ========================================
+   LIBRASENSE BOOK RESERVATION
+   MOBILE-FIRST DESIGN
+======================================== */
+
+.lu-reservation-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+/* ========================================
+   INFORMATION NOTICE
+======================================== */
+
+.lu-reservation-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+
+    padding: 1rem;
+    border-radius: 6px;
+
+    background: #e1e8fc;
+    color: #3f519d;
+}
+
+.lu-reservation-notice svg {
+    flex-shrink: 0;
+}
+
+.lu-reservation-notice p {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+/* ========================================
+   RESERVATION FORM
+======================================== */
+
+.lu-reservation-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.lu-reservation-form h2 {
+    margin: 0;
+
+    color: #222939;
+    font-size: 1.1rem;
+}
+
+.lu-reservation-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+}
+
+.lu-reservation-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+}
+
+.lu-reservation-field label {
+    color: #293447;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.lu-reservation-field input,
+.lu-reservation-field textarea {
+    display: block;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+
+    padding: 0.75rem;
+    border: 1px solid #d6dce8;
+    border-radius: 6px;
+
+    background: #ffffff;
+    color: #293447;
+    font-size: 0.85rem;
+
+    box-sizing: border-box;
+}
+
+.lu-reservation-field textarea {
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.lu-reservation-field input::placeholder,
+.lu-reservation-field textarea::placeholder {
+    color: #8790a1;
+}
+
+.lu-reservation-field input:focus,
+.lu-reservation-field textarea:focus {
+    outline: 2px solid #3168e9;
+    outline-offset: 2px;
+}
+
+.lu-reservation-field input[readonly] {
+    background: #f3f5fa;
+    color: #68758d;
+}
+
+/* ========================================
+   SEARCH BOOK INPUT
+======================================== */
+
+.lu-reservation-search {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.lu-reservation-search > svg {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+
+    transform: translateY(-50%);
+    pointer-events: none;
+
+    color: #788399;
+}
+
+.lu-reservation-search input {
+    padding-left: 2.5rem;
+}
+
+/* ========================================
+   BOOK SEARCH RESULTS
+======================================== */
+
+.lu-reservation-options {
+    width: 100%;
+    min-width: 0;
+    max-height: 230px;
+
+    overflow-y: auto;
+
+    border: 1px solid #e5e9f3;
+    border-radius: 6px;
+    background: #ffffff;
+
+    scrollbar-width: thin;
+    scrollbar-color: #aab7e4 transparent;
+}
+
+.lu-reservation-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 60px;
+
+    padding: 0.75rem;
+    border: none;
+    border-bottom: 1px solid #e5e9f3;
+
+    background: #ffffff;
+    color: #293447;
+
+    text-align: left;
+    cursor: pointer;
+}
+
+.lu-reservation-option:last-child {
+    border-bottom: none;
+}
+
+.lu-reservation-option:hover:not(:disabled) {
+    background: #edf2ff;
+}
+
+.lu-reservation-option:disabled {
+    background: #f7f8fb;
+    cursor: not-allowed;
+}
+
+.lu-reservation-option:focus-visible {
+    outline: 2px solid #3168e9;
+    outline-offset: -2px;
+}
+
+.lu-reservation-option-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.lu-reservation-option-info strong {
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.lu-reservation-option-info small {
+    color: #788399;
+    font-size: 0.75rem;
+}
+
+.lu-reservation-option .lu-book-status {
+    flex-shrink: 0;
+}
+
+.lu-reservation-no-match {
+    padding: 1rem;
+    margin: 0;
+
+    color: #788399;
+    font-size: 0.85rem;
+}
+
+.lu-reservation-selected {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+
+    margin: 0.25rem 0 0;
+
+    color: #168453;
+    font-size: 0.75rem;
+}
+
+.lu-reservation-selected svg {
+    flex-shrink: 0;
+}
+
+.lu-reservation-unavailable {
+    margin: 0.25rem 0 0;
+    color: #b73543;
+    font-size: 0.8rem;
+}
+
+/* ========================================
+   SUBMISSION FOOTER
+======================================== */
+
+.lu-reservation-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.lu-reservation-footer p {
+    margin: 0;
+
+    color: #788399;
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+.lu-reservation-footer .lu-primary-button {
+    width: 100%;
+    max-width: 100%;
+}
+
+.lu-reservation-footer button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   RESERVATION FEEDBACK
+======================================== */
+
+.lu-reservation-feedback {
+    padding: 0.85rem 1rem;
+
+    border: 1px solid transparent;
+    border-radius: 6px;
+
+    font-size: 0.85rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.lu-reservation-feedback.success {
+    background: #e6f4ed;
+    border-color: #b9dfca;
+    color: #146c47;
+}
+
+.lu-reservation-feedback.error {
+    background: #fff0f0;
+    border-color: #f1c5ca;
+    color: #b73543;
+}
+
+/* ========================================
+   RESERVATION RECORDS
+======================================== */
+
+.lu-reservation-records {
+    width: 100%;
+    min-width: 0;
+}
+
+.lu-reservation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.lu-reservation-record {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    padding: 1rem;
+    min-width: 0;
+
+    border: 1px solid #e5e9f3;
+    border-radius: 8px;
+}
+
+.lu-reservation-record-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+
+    flex: 1;
+    min-width: 0;
+}
+
+.lu-reservation-record-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.lu-reservation-record-text h3 {
+    margin: 0 0 0.5rem;
+
+    color: #222939;
+    font-size: 0.95rem;
+}
+
+.lu-reservation-record-text p {
+    margin: 0.4rem 0;
+
+    color: #68758d;
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+/* Reservation statuses */
+
+.lu-reservation-status {
+    display: inline-block;
+
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.lu-reservation-status.pending {
+    background: #fff1dc;
+    color: #a0651f;
+}
+
+.lu-reservation-status.confirmed {
+    background: #e6f4ed;
+    color: #168453;
+}
+
+/* Cancel button */
+
+.lu-cancel-reservation {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 44px;
+    padding: 0.65rem 1rem;
+
+    border: 1px solid #e5a7af;
+    border-radius: 6px;
+
+    background: #ffffff;
+    color: #b73543;
+    font-size: 0.8rem;
+
+    cursor: pointer;
+}
+
+.lu-cancel-reservation:hover {
+    background: #fff0f2;
+}
+
+/* ========================================
+   EMPTY STATE
+======================================== */
+
+.lu-reservation-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+
+    min-height: 180px;
+    padding: 1.25rem;
+
+    text-align: center;
+    color: #8796b8;
+}
+
+.lu-reservation-empty h3 {
+    margin: 0;
+
+    color: #222939;
+    font-size: 1rem;
+}
+
+.lu-reservation-empty p {
+    margin: 0;
+
+    color: #788399;
+    font-size: 0.8rem;
+}
+
+/* ========================================
+   TABLET AND DESKTOP
+======================================== */
+
+@media (min-width: 768px) {
+
+    .lu-reservation-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+    .lu-reservation-footer {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .lu-reservation-footer .lu-primary-button {
+        width: auto;
+        flex-shrink: 0;
+    }
+
+    .lu-reservation-record {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .lu-cancel-reservation {
+        flex-shrink: 0;
+    }
+}
+
+/* ========================================
+   SMALL MOBILE SCREENS
+======================================== */
+
+@media (max-width: 479px) {
+
+    .lu-reservation-form,
+    .lu-reservation-records {
+        padding: 1rem;
+    }
+
+    .lu-reservation-record {
+        padding: 0.75rem;
+    }
+
+    .lu-reservation-option {
+        padding: 0.65rem;
+    }
+
+    .lu-reservation-record .lu-book-cover {
+        width: 48px;
+        height: 72px;
+    }
+}
+
+/* ========================================
+   RESERVATION FEEDBACK PLACEMENT
+======================================== */
+
+.lu-reservation-form .lu-reservation-feedback {
+    width: 100%;
+    margin-bottom: -0.5rem;
+    overflow-wrap: anywhere;
+}

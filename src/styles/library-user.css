@@ -1,0 +1,1696 @@
+
+/* ========================================
+   LEVEL 1 DASHBOARD
+======================================== */
+
+.lu-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+/* ========================================
+   DASHBOARD ACTIONS
+======================================== */
+
+.lu-dashboard-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.lu-primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.75rem 1.25rem;
+    background: var(--ls-primary, #3168e9);
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.lu-primary-button:hover {
+    background: #2455c7;
+}
+
+/* ========================================
+   WELCOME BANNER
+======================================== */
+
+.lu-welcome {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 140px;
+    padding: 1.5rem;
+    overflow: hidden;
+    border-radius: 10px;
+    background: linear-gradient(
+        110deg,
+        #dfe7ff,
+        #f7f9ff
+    );
+}
+
+.lu-welcome h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.5rem;
+    color: #3f519d;
+}
+
+.lu-welcome p {
+    margin: 0;
+    color: #556687;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.lu-welcome-icon {
+    display: none;
+    flex-shrink: 0;
+    color: #3f519d;
+    opacity: 0.2;
+}
+
+/* ========================================
+   STATISTICS CARDS
+======================================== */
+
+.lu-statistics {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.lu-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    min-height: 110px;
+    background: white;
+    border: 1px solid #e5e9f3;
+    border-radius: 10px;
+}
+
+.lu-stat-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #e9efff;
+    color: #3f519d;
+}
+
+.lu-stat-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.lu-stat-info strong {
+    color: #222939;
+    font-size: 1.75rem;
+    line-height: 1.1;
+}
+
+.lu-stat-info span {
+    color: #68758d;
+    font-size: 0.8rem;
+}
+
+/* ========================================
+   CONTENT SECTIONS
+======================================== */
+
+.lu-section {
+    padding: 1.25rem;
+    background: white;
+    border: 1px solid #e5e9f3;
+    border-radius: 10px;
+}
+
+.lu-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.lu-section-heading h2 {
+    margin: 0;
+    color: #222939;
+    font-size: 1.1rem;
+}
+
+.lu-outline-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 40px;
+    padding: 0.5rem 0.75rem;
+    background: white;
+    border: 1px solid #b9c7e9;
+    border-radius: 6px;
+    color: #3168e9;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.lu-outline-button:hover {
+    background: #edf2ff;
+}
+
+/* ========================================
+   RECOMMENDED BOOKS
+======================================== */
+
+.lu-book-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.lu-book-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid #e3e9f3;
+    border-radius: 8px;
+    background: white;
+    transition: box-shadow 0.2s ease;
+}
+
+.lu-book-card:hover {
+    box-shadow: 0 4px 14px rgba(63, 81, 157, 0.1);
+}
+
+.lu-book-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+}
+
+.lu-book-cover {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 85px;
+    flex-shrink: 0;
+    border-radius: 4px;
+    color: rgba(255, 255, 255, 0.8);
+    box-shadow: inset 5px 0 rgba(0, 0, 0, 0.12);
+}
+
+.lu-book-cover.blue {
+    background: linear-gradient(
+        135deg,
+        #4158a9,
+        #a2b4e7
+    );
+}
+
+.lu-book-cover.green {
+    background: linear-gradient(
+        135deg,
+        #1b7b76,
+        #7dd5c9
+    );
+}
+
+.lu-book-cover.orange {
+    background: linear-gradient(
+        135deg,
+        #a75536,
+        #edb38d
+    );
+}
+
+.lu-book-details {
+    min-width: 0;
+}
+
+.lu-book-details h3 {
+    margin: 0 0 0.4rem;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: #222939;
+    overflow-wrap: anywhere;
+}
+
+.lu-book-details p {
+    margin: 0 0 0.6rem;
+    color: #788399;
+    font-size: 0.8rem;
+}
+
+.lu-book-status {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    background: #e6f4ed;
+    color: #168453;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.lu-book-button {
+    width: 100%;
+    min-height: 40px;
+    padding: 0.5rem 0.75rem;
+    background: #edf2ff;
+    border: none;
+    border-radius: 6px;
+    color: #3154a1;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.lu-book-button:hover:not(:disabled) {
+    background: #dce6ff;
+}
+
+.lu-book-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (min-width: 600px) {
+
+    .lu-statistics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .lu-stat-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .lu-book-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lu-welcome-icon {
+        display: block;
+    }
+}
+
+/* ========================================
+   DESKTOP
+======================================== */
+
+@media (min-width: 1200px) {
+
+    .lu-welcome {
+        padding: 2rem;
+        min-height: 160px;
+    }
+
+    .lu-welcome h2 {
+        font-size: 1.85rem;
+    }
+
+    .lu-stat-card {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .lu-book-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.lu-book-status.is-reserved {
+    background: #fff1dc;
+    color: #a0651f;
+}
+
+
+/* ========================================
+   SEARCH BOOKS AND AVAILABILITY
+======================================== */
+
+.lu-search-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.lu-search-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+}
+
+.lu-search-field {
+    min-width: 0;
+}
+
+.lu-search-field label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #3f519d;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.lu-search-field input,
+.lu-search-field select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.75rem;
+    border: 1px solid #d6dfef;
+    border-radius: 6px;
+    background: white;
+    color: #293447;
+    font: inherit;
+    font-size: 0.875rem;
+}
+
+.lu-search-field input::placeholder {
+    color: #8790a1;
+}
+
+.lu-search-field input:focus,
+.lu-search-field select:focus {
+    outline: 2px solid #3168e9;
+    outline-offset: 2px;
+}
+
+.lu-search-input {
+    position: relative;
+}
+
+.lu-search-input svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #788399;
+    pointer-events: none;
+}
+
+.lu-search-input input {
+    padding-left: 2.5rem;
+}
+
+.lu-search-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.lu-search-footer p {
+    margin: 0;
+    color: #788399;
+    font-size: 0.8rem;
+}
+
+.lu-result-count {
+    background: #e9efff;
+    color: #3f519d;
+    border-radius: 6px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* Search results table */
+
+.lu-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.lu-results-table {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.85rem;
+}
+
+.lu-results-table th {
+    padding: 1rem 0.75rem;
+    background: #edf1fc;
+    color: #3f519d;
+    font-weight: 600;
+}
+
+.lu-results-table td {
+    padding: 1rem 0.75rem;
+    border-bottom: 1px solid #e5e9f3;
+    color: #293447;
+    vertical-align: middle;
+}
+
+.lu-results-table tr:last-child td {
+    border-bottom: none;
+}
+
+.lu-results-table tbody tr:hover {
+    background: #f7f9ff;
+}
+
+.lu-results-table small {
+    display: block;
+    margin-top: 0.35rem;
+    color: #788399;
+    font-size: 0.75rem;
+}
+
+.lu-table-book {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.lu-table-book svg {
+    flex-shrink: 0;
+    color: #3f519d;
+}
+
+/* Availability statuses */
+
+.lu-book-status.status-available,
+.lu-book-status.status-online {
+    background: #e6f4ed;
+    color: #168453;
+}
+
+.lu-book-status.status-reserved {
+    background: #fff1dc;
+    color: #a0651f;
+}
+
+.lu-book-status.status-borrowed {
+    background: #fff0f0;
+    color: #c33d47;
+}
+
+.lu-book-status.status-in-use {
+    background: #e9efff;
+    color: #3f519d;
+}
+
+.lu-results-table button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Empty search results */
+
+.lu-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
+    text-align: center;
+    color: #788399;
+}
+
+.lu-empty-state h3 {
+    margin: 1rem 0 0.5rem;
+    color: #293447;
+}
+
+.lu-empty-state p {
+    margin: 0 0 1.25rem;
+    font-size: 0.875rem;
+}
+
+/* Responsive search filters */
+
+@media (min-width: 600px) {
+    .lu-search-fields {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+/* ========================================
+   SEARCH MOCKUP DESIGN REFINEMENTS
+======================================== */
+
+.lu-search-page {
+    gap: 1rem;
+}
+
+.lu-search-panel {
+    padding: 1.25rem;
+}
+
+.lu-search-fields {
+    gap: 0.9rem 1rem;
+}
+
+.lu-search-field label {
+    margin-bottom: 0.4rem;
+    color: #293447;
+}
+
+/* Consistent input and dropdown dimensions */
+
+.lu-search-field input,
+.lu-search-field select {
+    min-height: 44px;
+    height: 44px;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid #d6dce8;
+    border-radius: 6px;
+    background-color: #ffffff;
+    box-sizing: border-box;
+}
+
+/* Custom dropdown arrow */
+
+.lu-search-field select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    padding-right: 2.75rem;
+    cursor: pointer;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23343e50' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 17px;
+}
+
+.lu-search-field select option,
+.lu-search-field select optgroup {
+    background: white;
+    color: #293447;
+}
+
+/* Search buttons */
+
+.lu-search-footer {
+    margin-top: 1rem;
+}
+
+.lu-search-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-left: auto;
+}
+
+.lu-reset-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    padding: 0.5rem;
+    background: transparent;
+    border: none;
+    color: #3f519d;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.lu-reset-button:hover {
+    text-decoration: underline;
+}
+
+/* Compact results table */
+
+.lu-search-results {
+    padding: 0;
+    overflow: hidden;
+}
+
+.lu-results-table {
+    min-width: 550px;
+}
+
+.lu-results-table th {
+    padding: 0.8rem 1rem;
+    background: #e5eaf9;
+}
+
+.lu-results-table td {
+    padding: 0.85rem 1rem;
+}
+
+.lu-results-footer {
+    padding: 0.75rem 1rem;
+    text-align: right;
+    color: #788399;
+    font-size: 0.75rem;
+    border-top: 1px solid #e5e9f3;
+}
+
+.lu-no-books {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #68758d;
+    font-size: 0.85rem;
+}
+
+/* Remove number input arrows */
+
+#book-year::-webkit-inner-spin-button,
+#book-year::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+#book-year {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+
+/* ========================================
+   BOOK CATEGORIES PAGE
+======================================== */
+
+.lu-category-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+.lu-category-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.lu-category-summary p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #68758d;
+    line-height: 1.6;
+}
+
+.lu-category-book {
+    padding: 1.25rem;
+    background: white;
+    border-radius: 10px;
+}
+
+.lu-category-book .lu-book-cover {
+    width: 65px;
+    height: 95px;
+}
+
+.lu-category-book .lu-book-details h3 {
+    font-size: 0.95rem;
+}
+
+.lu-category-book.is-selected {
+    border-color: #3168e9;
+    box-shadow: 0 0 0 1px #3168e9;
+}
+
+/* Preliminary book information */
+
+.lu-category-details {
+    scroll-margin-top: 1rem;
+}
+
+.lu-category-info-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+.lu-category-info-grid p {
+    margin: 0;
+    padding: 0.85rem;
+    border-radius: 6px;
+    background: #f5f7fc;
+    color: #526587;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.lu-category-info-grid strong {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: #3f519d;
+}
+
+.lu-category-note {
+    margin: 1rem 0 0;
+    font-size: 0.8rem;
+    color: #788399;
+}
+
+/* Tablet */
+
+@media (min-width: 768px) {
+
+    .lu-category-info-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Desktop */
+
+@media (min-width: 1200px) {
+
+    .lu-category-info-grid {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+}
+
+
+/* ========================================
+   SEARCH DROPDOWN FIX
+======================================== */
+
+#book-category,
+#book-availability {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+
+    padding: 0 2.75rem 0 0.85rem;
+
+    box-sizing: border-box;
+    border: 1px solid #d6dce8;
+    border-radius: 6px;
+
+    color: #293447;
+    background-color: #ffffff;
+
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: normal;
+
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23343e50' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 16px 16px;
+
+    cursor: pointer;
+    opacity: 1;
+    visibility: visible;
+}
+
+#book-category option,
+#book-availability option {
+    color: #293447;
+    background-color: #ffffff;
+    font-weight: 400;
+}
+
+#book-availability optgroup {
+    color: #3f519d;
+    background-color: #ffffff;
+    font-weight: 600;
+}
+
+#book-category:focus,
+#book-availability:focus {
+    border-color: #3168e9;
+    outline: 2px solid #3168e9;
+    outline-offset: 2px;
+}
+
+
+/* ========================================
+   FAVORITES PAGE
+======================================== */
+
+.lu-favorites-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+/* Favorites summary */
+
+.lu-favorites-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.lu-favorites-summary-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.lu-favorites-summary-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    background: #edf2ff;
+    color: #3f519d;
+    border-radius: 8px;
+}
+
+.lu-favorites-summary h2 {
+    margin: 0 0 0.4rem;
+    color: #222939;
+    font-size: 1.1rem;
+}
+
+.lu-favorites-summary p {
+    margin: 0;
+    color: #68758d;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+/* Favorite book cards */
+
+.lu-favorite-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.lu-favorite-card .lu-book-info {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Favorite heart button */
+
+.lu-favorite-heart {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+
+    color: #788399;
+    cursor: pointer;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.lu-favorite-heart.is-saved {
+    color: #d94e60;
+}
+
+.lu-favorite-heart:hover {
+    background: #fff0f2;
+    color: #c33d47;
+}
+
+.lu-favorite-heart:active {
+    transform: scale(0.9);
+}
+
+.lu-favorite-heart:focus-visible {
+    outline: 2px solid #3168e9;
+    outline-offset: 2px;
+}
+
+/* ========================================
+   FAVORITES EMPTY STATE
+======================================== */
+
+.lu-favorites-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 320px;
+    padding: 2.5rem 1.25rem;
+    gap: 1rem;
+
+    text-align: center;
+}
+
+.lu-favorites-empty-icon {
+    display: grid;
+    place-items: center;
+
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+
+    background: #edf2ff;
+    color: #8796b8;
+}
+
+.lu-favorites-empty h2 {
+    margin: 0;
+    color: #222939;
+    font-size: 1.2rem;
+}
+
+.lu-favorites-empty p {
+    max-width: 320px;
+    margin: 0;
+
+    color: #68758d;
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+.lu-favorites-empty .lu-primary-button {
+    margin-top: 0.5rem;
+}
+
+/* ========================================
+   FAVORITES RESPONSIVE DESIGN
+======================================== */
+
+@media (min-width: 768px) {
+
+    .lu-favorites-empty {
+        min-height: 380px;
+    }
+
+    .lu-favorites-summary {
+        padding: 1.5rem;
+    }
+}
+
+
+/* ========================================
+   FAVORITES MOBILE OVERFLOW FIX
+======================================== */
+
+@media (max-width: 767px) {
+
+    .lu-favorites-page,
+    .lu-favorites-summary,
+    .lu-favorites-empty,
+    .lu-favorites-page .lu-book-grid,
+    .lu-favorite-card {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .lu-favorites-summary-info {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .lu-favorites-summary-info > div:last-child {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .lu-favorite-card-top {
+        width: 100%;
+        min-width: 0;
+        gap: 0.5rem;
+    }
+
+    .lu-favorite-card .lu-book-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .lu-favorite-card .lu-book-details {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .lu-favorite-card .lu-book-button {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-width: 479px) {
+
+    .lu-favorite-card {
+        padding: 0.85rem;
+    }
+
+    .lu-favorite-card .lu-book-cover {
+        width: 48px;
+        height: 70px;
+    }
+
+    .lu-favorite-card .lu-book-info {
+        gap: 0.65rem;
+    }
+
+    .lu-favorite-heart {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+    }
+}
+
+
+/* ========================================
+   RESPONSIVE SEARCH AND AVAILABILITY
+======================================== */
+
+/* Hide mobile-only elements on larger screens */
+
+.lu-mobile-search-toolbar,
+.lu-mobile-results,
+.lu-search-actions .lu-mobile-filter-done,
+.lu-catalog-search-input > svg {
+    display: none;
+}
+
+/* ========================================
+   MOBILE SEARCH LAYOUT
+======================================== */
+
+@media (max-width: 767px) {
+
+    .lu-search-page {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        gap: 1rem;
+    }
+
+    .lu-search-panel {
+        width: 100%;
+        min-width: 0;
+        padding: 0;
+        border: none;
+        background: transparent;
+    }
+
+    .lu-search-fields {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.85rem;
+    }
+
+    /* Search input */
+
+    .lu-catalog-search-input {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .lu-catalog-search-input > svg {
+        display: block;
+        position: absolute;
+        top: 50%;
+        left: 14px;
+
+        transform: translateY(-50%);
+        color: #788399;
+        pointer-events: none;
+    }
+
+    .lu-catalog-search-input input {
+        width: 100%;
+        min-width: 0;
+        height: 46px;
+        padding-left: 2.5rem;
+        padding-right: 0.85rem;
+    }
+
+    /* ========================================
+       RESULT COUNT AND FILTER BUTTON
+    ======================================== */
+
+    .lu-mobile-search-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        min-width: 0;
+    }
+
+    .lu-mobile-search-toolbar strong {
+        color: #222939;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .lu-mobile-filter-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+
+        min-height: 44px;
+        padding: 0.55rem 0.85rem;
+
+        border: 1px solid #d6dce8;
+        border-radius: 6px;
+        background: #ffffff;
+
+        color: #3f519d;
+        font-size: 0.8rem;
+        font-weight: 600;
+        white-space: nowrap;
+
+        cursor: pointer;
+    }
+
+    .lu-mobile-filter-button.is-open {
+        background: #3f519d;
+        color: #ffffff;
+        border-color: #3f519d;
+    }
+
+    .lu-filter-count {
+        display: grid;
+        place-items: center;
+
+        min-width: 20px;
+        height: 20px;
+        padding: 0 4px;
+
+        border-radius: 50%;
+        background: #e9efff;
+        color: #3f519d;
+
+        font-size: 0.7rem;
+        font-weight: 700;
+    }
+
+    /* ========================================
+       COLLAPSIBLE MOBILE FILTERS
+    ======================================== */
+
+    .lu-search-panel .lu-mobile-filter-field,
+    .lu-search-panel .lu-search-footer {
+        display: none;
+    }
+
+    .lu-search-panel.filters-open
+    .lu-mobile-filter-field {
+        display: block;
+    }
+
+    .lu-search-panel.filters-open
+    .lu-search-footer {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .lu-search-panel.filters-open {
+        background: #ffffff;
+        padding: 1rem;
+        border: 1px solid #e5e9f3;
+        border-radius: 10px;
+    }
+
+    .lu-search-actions {
+        width: 100%;
+        justify-content: space-between;
+        margin-left: 0;
+    }
+
+    .lu-search-actions .lu-mobile-filter-done {
+        display: inline-flex;
+        min-height: 44px;
+    }
+
+    /* ========================================
+       SWITCH TABLE TO MOBILE BOOK LIST
+    ======================================== */
+
+    .lu-search-page .lu-search-results {
+        display: none;
+    }
+
+    .lu-mobile-results {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .lu-mobile-book-list {
+        width: 100%;
+        min-width: 0;
+
+        padding: 0 0.85rem;
+
+        background: #ffffff;
+        border: 1px solid #e5e9f3;
+        border-radius: 10px;
+    }
+
+    /* Individual clickable book */
+
+    .lu-mobile-book-item {
+        display: grid;
+
+        grid-template-columns:
+            68px minmax(0, 1fr) 17px;
+
+        align-items: start;
+        gap: 0.75rem;
+
+        width: 100%;
+        min-width: 0;
+        padding: 1rem 0;
+
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid #e5e9f3;
+
+        color: #222939;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .lu-mobile-book-item:last-child {
+        border-bottom: none;
+    }
+
+    .lu-mobile-book-item:hover {
+        background: #f7f9ff;
+    }
+
+    .lu-mobile-book-item:focus-visible {
+        outline: 2px solid #3168e9;
+        outline-offset: -2px;
+    }
+
+    /* ========================================
+       MOBILE BOOK COVERS
+    ======================================== */
+
+    .lu-mobile-book-cover {
+        display: grid;
+        place-items: center;
+
+        width: 68px;
+        height: 102px;
+        border-radius: 5px;
+
+        color: rgba(255, 255, 255, 0.85);
+
+        box-shadow:
+            inset 5px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .lu-mobile-book-cover.blue {
+        background: linear-gradient(
+            135deg,
+            #4158a9,
+            #a2b4e7
+        );
+    }
+
+    .lu-mobile-book-cover.green {
+        background: linear-gradient(
+            135deg,
+            #1b7b76,
+            #7dd5c9
+        );
+    }
+
+    .lu-mobile-book-cover.orange {
+        background: linear-gradient(
+            135deg,
+            #a75536,
+            #edb38d
+        );
+    }
+
+    /* ========================================
+       MOBILE BOOK INFORMATION
+    ======================================== */
+
+    .lu-mobile-book-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .lu-mobile-book-title {
+        color: #222939;
+        font-size: 0.95rem;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .lu-mobile-book-author {
+        color: #788399;
+        font-size: 0.78rem;
+    }
+
+    .lu-mobile-book-category {
+        color: #526587;
+        font-size: 0.75rem;
+        line-height: 1.5;
+    }
+
+    .lu-mobile-book-tags {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+
+        margin: 0.15rem 0;
+    }
+
+    .lu-mobile-book-format {
+        display: inline-block;
+        padding: 0.25rem 0.45rem;
+        border-radius: 6px;
+
+        background: #edf1fc;
+        color: #526587;
+
+        font-size: 0.7rem;
+        font-weight: 500;
+    }
+
+    .lu-mobile-book-location {
+        color: #788399;
+        font-size: 0.72rem;
+        line-height: 1.4;
+    }
+
+    .lu-mobile-book-arrow {
+        align-self: center;
+        color: #788399;
+    }
+
+    /* ========================================
+       EMPTY SEARCH RESULTS
+    ======================================== */
+
+    .lu-mobile-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        min-height: 240px;
+        gap: 0.75rem;
+
+        color: #788399;
+        text-align: center;
+    }
+
+    .lu-mobile-empty h3 {
+        margin: 0;
+        color: #222939;
+        font-size: 1rem;
+    }
+
+    .lu-mobile-empty p {
+        margin: 0;
+        font-size: 0.8rem;
+        line-height: 1.5;
+    }
+}
+
+/* ========================================
+   SMALL MOBILE SCREENS
+======================================== */
+
+@media (max-width: 350px) {
+
+    .lu-mobile-book-item {
+        grid-template-columns:
+            54px minmax(0, 1fr) 14px;
+
+        gap: 0.6rem;
+    }
+
+    .lu-mobile-book-cover {
+        width: 54px;
+        height: 82px;
+    }
+
+    .lu-mobile-book-title {
+        font-size: 0.85rem;
+    }
+
+    .lu-mobile-book-arrow {
+        width: 14px;
+    }
+
+    .lu-mobile-book-list {
+        padding: 0 0.65rem;
+    }
+}
+
+
+/* ========================================
+   MOBILE BOOK AVAILABILITY PLACEMENT
+======================================== */
+
+@media (max-width: 767px) {
+
+    .lu-mobile-book-item {
+        grid-template-columns:
+            76px minmax(0, 1fr) 17px;
+    }
+
+    /* Book cover and availability container */
+
+    .lu-mobile-book-visual {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.45rem;
+
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* Responsive book cover */
+
+    .lu-mobile-book-visual .lu-mobile-book-cover {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 2 / 3;
+    }
+
+    /* Availability below the book cover */
+
+    .lu-mobile-book-visual .lu-book-status {
+        display: block;
+        width: 100%;
+        padding: 0.3rem 0.15rem;
+
+        text-align: center;
+        font-size: 0.7rem;
+        font-weight: 600;
+        line-height: 1.4;
+
+        white-space: normal;
+        overflow-wrap: anywhere;
+        border-radius: 6px;
+        box-sizing: border-box;
+    }
+
+    /* Keep the book information aligned */
+
+    .lu-mobile-book-info {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* ========================================
+   SMALL MOBILE AVAILABILITY LAYOUT
+======================================== */
+
+@media (max-width: 350px) {
+
+    .lu-mobile-book-item {
+        grid-template-columns:
+            62px minmax(0, 1fr) 14px;
+
+        gap: 0.6rem;
+    }
+
+    .lu-mobile-book-visual .lu-book-status {
+        font-size: 0.65rem;
+    }
+}
+
+
+/* ========================================
+   ADAPTIVE DASHBOARD STATISTICS
+======================================== */
+
+.lu-statistics {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+
+    gap: clamp(0.5rem, 2vw, 1rem);
+
+    width: 100%;
+    min-width: 0;
+
+    container-type: inline-size;
+}
+
+.lu-stat-card {
+    min-width: 0;
+    height: 100%;
+}
+
+.lu-stat-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* ========================================
+   MOBILE STATISTICS CARDS
+======================================== */
+
+@media (max-width: 767px) {
+
+    .lu-statistics {
+        grid-template-columns:
+            repeat(auto-fit, minmax(min(100%, 96px), 1fr));
+
+        gap: 0.5rem;
+    }
+
+    .lu-stat-card {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        min-height: 110px;
+        padding: clamp(0.5rem, 2vw, 0.85rem);
+        gap: 0.5rem;
+
+        text-align: center;
+    }
+
+    .lu-stat-icon {
+        width: clamp(30px, 9vw, 40px);
+        height: clamp(30px, 9vw, 40px);
+
+        border-radius: 6px;
+    }
+
+    .lu-stat-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .lu-stat-info {
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .lu-stat-info strong {
+        font-size: clamp(1.1rem, 5vw, 1.5rem);
+    }
+
+    .lu-stat-info span {
+        font-size: 0.7rem;
+        line-height: 1.4;
+        text-align: center;
+    }
+}
+
+/* Balance the layout when only two cards fit */
+
+@container (min-width: 200px) and (max-width: 303px) {
+
+    .lu-stat-card:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ========================================
+   SINGLE MOBILE SEARCH BAR
+======================================== */
+
+@media (max-width: 767px) {
+
+    .lu-search-page .lu-desktop-search-field {
+        display: none;
+    }
+
+    .lu-mobile-search-toolbar {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .lu-search-panel:not(.filters-open) {
+        padding: 0;
+        margin: 0;
+        border: none;
+        background: transparent;
+    }
+
+    .lu-search-panel .lu-search-fields {
+        min-width: 0;
+    }
+}

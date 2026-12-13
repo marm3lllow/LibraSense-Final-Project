@@ -438,3 +438,767 @@
         padding: 2rem;
     }
 }
+
+
+/* ========================================
+   SIDEBAR CATEGORY DROPDOWN
+======================================== */
+
+.ls-nav-group {
+    min-width: 0;
+}
+
+.ls-nav-label {
+    flex: 1;
+    min-width: 0;
+}
+
+.ls-category-arrow {
+    flex-shrink: 0;
+    margin-left: auto;
+    transition: transform 0.2s ease;
+}
+
+.ls-category-arrow.is-open {
+    transform: rotate(180deg);
+}
+
+.ls-category-submenu {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0.4rem 0;
+    padding-left: 1rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.3);
+    margin-left: 1.4rem;
+}
+
+.ls-category-submenu[hidden] {
+    display: none;
+}
+
+.ls-category-item {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.65rem 0.75rem;
+    background: transparent;
+    border: none;
+    border-radius: 6px;
+    text-align: left;
+    color: #eaf0ff;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    cursor: pointer;
+}
+
+.ls-category-item:hover,
+.ls-category-item.is-selected {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+}
+
+/* Page heading with action button */
+
+.ls-heading-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+
+/* ========================================
+   MODERN LIBRASENSE SIDEBAR
+======================================== */
+
+.ls-sidebar {
+    background: var(--ls-blue);
+}
+
+.ls-sidebar-header {
+    flex-shrink: 0;
+}
+
+.ls-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding-left: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+/* Square book logo */
+
+.ls-brand-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.16);
+    color: white;
+}
+
+.ls-nav-item {
+    border-radius: 6px;
+}
+
+.ls-nav-item.is-active {
+    background: white;
+    color: var(--ls-blue);
+}
+
+/* Categories button */
+
+.ls-heading-row > .lu-outline-button {
+    min-height: 46px;
+    min-width: 120px;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Hide mobile controls by default */
+
+.ls-header-menu,
+.ls-mobile-brand,
+.ls-mobile-toggle,
+.ls-sidebar-overlay {
+    display: none;
+}
+
+/* ========================================
+   TABLET AND DESKTOP
+======================================== */
+
+@media (min-width: 768px) {
+
+    .ls-dashboard {
+        grid-template-columns:
+            240px minmax(0, 1fr);
+    }
+
+    .ls-sidebar {
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 12px;
+        align-self: start;
+
+        width: auto;
+        height: calc(100vh - 24px);
+        height: calc(100dvh - 24px);
+
+        margin: 12px 0 12px 12px;
+        padding: 1.25rem 0.75rem;
+
+        border-radius: 12px;
+        overflow: hidden;
+
+        box-shadow: 0 4px 16px
+            rgba(63, 81, 157, 0.12);
+    }
+
+    .ls-navigation {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        margin-top: 1.5rem;
+
+        overflow-y: auto;
+        overflow-x: hidden;
+
+        scrollbar-width: thin;
+        scrollbar-color: #aab7e4 transparent;
+    }
+
+    .ls-nav-group {
+        flex-shrink: 0;
+    }
+}
+
+@media (min-width: 1024px) {
+
+    .ls-dashboard {
+        grid-template-columns:
+            260px minmax(0, 1fr);
+    }
+
+    .ls-sidebar {
+        padding: 1.5rem 1rem;
+    }
+
+    .ls-brand {
+        font-size: 1.35rem;
+    }
+}
+
+/* ========================================
+   MOBILE HEADER AND SIDEBAR
+======================================== */
+
+@media (max-width: 767px) {
+
+    .ls-dashboard {
+        grid-template-columns:
+            minmax(0, 1fr);
+        grid-template-rows: auto;
+        width: 100%;
+    }
+
+    /* Full-width main content */
+
+    .ls-main {
+        grid-column: 1;
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* Hide sidebar completely when closed */
+
+    .ls-sidebar {
+        display: none;
+    }
+
+    /* Mobile header */
+
+    .ls-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding: 1rem;
+    }
+
+    /* Three-line hamburger button */
+
+    .ls-header-menu {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 44px;
+        height: 44px;
+
+        flex-shrink: 0;
+        padding: 0;
+        border: none;
+        border-radius: 8px;
+
+        background: var(--ls-blue);
+        color: white;
+
+        cursor: pointer;
+    }
+
+    .ls-mobile-brand {
+        display: inline-block;
+        color: var(--ls-blue);
+        font-size: 1.2rem;
+        font-weight: 800;
+    }
+
+    /* Profile avatar */
+
+    .ls-profile {
+        margin-left: auto;
+    }
+
+    .ls-profile-name {
+        display: none;
+    }
+
+    /* Search bar below header */
+
+    .ls-global-search {
+        order: 3;
+        flex: 1 1 100%;
+        width: 100%;
+        max-width: none;
+    }
+
+    /* ====================================
+       OPENED MOBILE SIDEBAR
+    ==================================== */
+
+    .ls-sidebar.is-expanded {
+        display: flex;
+        flex-direction: column;
+
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        bottom: 10px;
+
+        width: min(280px, 80vw);
+        height: auto;
+
+        margin: 0;
+        padding: 1rem;
+
+        border-radius: 14px;
+        background: var(--ls-blue);
+        color: white;
+
+        overflow: hidden;
+
+        box-shadow: 0 12px 32px
+            rgba(0, 0, 0, 0.25);
+
+        z-index: 1100;
+    }
+
+    .ls-sidebar-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .ls-sidebar .ls-brand {
+        display: flex;
+        font-size: 1.2rem;
+    }
+
+    /* Close button */
+
+    .ls-mobile-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        min-width: 44px;
+        min-height: 44px;
+
+        flex-shrink: 0;
+        padding: 0;
+
+        border: none;
+        border-radius: 8px;
+
+        background: rgba(255, 255, 255, 0.12);
+        color: white;
+
+        font-size: 1.2rem;
+        cursor: pointer;
+    }
+
+    /* Scrollable navigation */
+
+    .ls-navigation.is-open {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+
+        margin-top: 1.25rem;
+
+        overflow-y: auto;
+        overflow-x: hidden;
+
+        overscroll-behavior-y: contain;
+
+        scrollbar-width: thin;
+        scrollbar-color: #aab7e4 transparent;
+    }
+
+    .ls-nav-group {
+        flex-shrink: 0;
+    }
+
+    .ls-nav-item {
+        justify-content: flex-start;
+        gap: 0.75rem;
+        min-height: 48px;
+        padding: 0.75rem;
+    }
+
+    .ls-nav-label {
+        display: inline;
+    }
+
+    .ls-category-arrow {
+        display: inline-flex;
+    }
+
+    .ls-category-submenu {
+        margin-left: 1rem;
+        padding-left: 0.75rem;
+    }
+
+    .ls-category-submenu[hidden] {
+        display: none;
+    }
+
+    /* Background overlay */
+
+    .ls-sidebar-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+
+        width: 100%;
+        height: 100%;
+
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+
+        background: rgba(15, 21, 40, 0.3);
+
+        z-index: 1090;
+    }
+
+    /* Mobile content */
+
+    .ls-content {
+        padding: 0.75rem 1rem 2rem;
+    }
+
+    .ls-page-heading h1 {
+        font-size: 1.4rem;
+    }
+}
+
+/* ========================================
+   VERY SMALL MOBILE SCREENS
+======================================== */
+
+@media (max-width: 350px) {
+
+    .ls-mobile-brand {
+        font-size: 1rem;
+    }
+
+    .ls-sidebar .ls-brand {
+        font-size: 1rem;
+        gap: 0.4rem;
+    }
+
+    .ls-sidebar .ls-brand-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    .ls-topbar {
+        gap: 0.5rem;
+        padding: 0.75rem;
+    }
+}
+
+
+/* ========================================
+   SIDEBAR ANIMATION AND COLLAPSE ICON
+======================================== */
+
+@media (max-width: 767px) {
+
+    /* Sidebar slide-out position */
+
+    .ls-sidebar {
+        display: flex;
+        flex-direction: column;
+
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        bottom: 10px;
+
+        width: min(280px, 80vw);
+        height: auto;
+
+        margin: 0;
+        padding: 1rem;
+
+        border-radius: 14px;
+        background: var(--ls-blue);
+        color: white;
+
+        overflow: hidden;
+
+        box-shadow: 0 12px 32px
+            rgba(0, 0, 0, 0.25);
+
+        z-index: 1100;
+
+        /* Hidden position */
+
+        transform: translateX(calc(-100% - 20px));
+        visibility: hidden;
+        pointer-events: none;
+
+        transition:
+            transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+            visibility 0s linear 0.3s;
+    }
+
+    /* Sidebar slide-in position */
+
+    .ls-sidebar.is-expanded {
+        transform: translateX(0);
+        visibility: visible;
+        pointer-events: auto;
+
+        transition:
+            transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+            visibility 0s;
+    }
+
+    /* Keep navigation visible during animation */
+
+    .ls-sidebar .ls-navigation {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+
+        margin-top: 1.25rem;
+
+        overflow-y: auto;
+        overflow-x: hidden;
+
+        overscroll-behavior-y: contain;
+    }
+
+    /* Background fade animation */
+
+    .ls-sidebar-overlay {
+        display: block;
+
+        position: fixed;
+        inset: 0;
+
+        width: 100%;
+        height: 100%;
+
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+
+        background: rgba(15, 21, 40, 0.3);
+
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+
+        z-index: 1090;
+
+        transition:
+            opacity 0.3s ease,
+            visibility 0s linear 0.3s;
+    }
+
+    .ls-sidebar-overlay.is-visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+
+        transition:
+            opacity 0.3s ease,
+            visibility 0s;
+    }
+
+    /* Modern collapse button */
+
+    .ls-mobile-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 44px;
+        height: 44px;
+
+        flex-shrink: 0;
+
+        padding: 0;
+        border: none;
+        border-radius: 6px;
+
+        background: rgba(255, 255, 255, 0.12);
+        color: white;
+
+        transition:
+            background 0.2s ease,
+            transform 0.2s ease;
+    }
+
+    .ls-mobile-toggle:hover {
+        background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ls-mobile-toggle:active {
+        transform: scale(0.93);
+    }
+
+    /* Hamburger button interaction */
+
+    .ls-header-menu {
+        transition:
+            background 0.2s ease,
+            transform 0.2s ease;
+    }
+
+    .ls-header-menu:hover {
+        background: #35468f;
+    }
+
+    .ls-header-menu:active {
+        transform: scale(0.93);
+    }
+}
+
+/* Accessibility: reduced motion preference */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ls-sidebar,
+    .ls-sidebar.is-expanded,
+    .ls-sidebar-overlay,
+    .ls-sidebar-overlay.is-visible,
+    .ls-mobile-toggle,
+    .ls-header-menu {
+        transition: none;
+    }
+}
+
+
+/* ========================================
+   MOBILE RESPONSIVE OVERFLOW FIX
+======================================== */
+
+@media (max-width: 767px) {
+
+    .ls-dashboard,
+    .ls-main,
+    .ls-content,
+    .lu-details-source {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    /* Mobile header layout */
+
+    .ls-topbar {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.75rem;
+
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .ls-header-menu {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .ls-mobile-brand {
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0;
+    }
+
+    .ls-profile {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+        min-width: 0;
+    }
+
+    .ls-global-search {
+        grid-column: 1 / -1;
+        grid-row: 2;
+
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .ls-global-search input {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .ls-page-heading {
+        min-width: 0;
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 479px) {
+
+    .ls-profile-name {
+        display: none;
+    }
+
+    .ls-mobile-brand {
+        font-size: 1rem;
+    }
+}
+
+
+/* ========================================
+   SIDEBAR UNREAD NOTIFICATION COUNTER
+======================================== */
+
+.ls-notification-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    min-width: 21px;
+    height: 21px;
+
+    margin-left: auto;
+    padding: 0 0.35rem;
+
+    border-radius: 999px;
+
+    background: #dc4c60;
+    color: #ffffff;
+
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1;
+
+    white-space: nowrap;
+}
+
+/* ========================================
+   NOTIFICATION COUNTER ON ACTIVE NAV ITEM
+======================================== */
+
+.ls-nav-item.is-active .ls-notification-count {
+    background: #dc4c60;
+    color: #ffffff;
+}
+
+/* ========================================
+   SMALL MOBILE DEVICES
+======================================== */
+
+@media (max-width: 359px) {
+
+    .ls-notification-count {
+        min-width: 19px;
+        height: 19px;
+
+        font-size: 0.6rem;
+    }
+}
