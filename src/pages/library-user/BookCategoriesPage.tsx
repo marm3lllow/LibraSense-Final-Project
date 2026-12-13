@@ -1,0 +1,176 @@
+
+import {
+    BookOpen,
+    LibraryBig
+} from 'lucide-react';
+
+import {
+    bookCatalog,
+    applyReservationAvailability
+} from '../../data/books';
+
+import '../../styles/library-user.css';
+
+/* ========================================
+   BOOK CATEGORY PROPERTIES
+======================================== */
+
+interface BookCategoriesPageProps {
+    category: string;
+    onViewBook: (bookId: string) => void;
+    reservedBookIds: string[];
+    borrowedBookIds: string[];
+}
+
+export default function BookCategoriesPage({
+    category,
+    onViewBook,
+    reservedBookIds,
+    borrowedBookIds
+}: BookCategoriesPageProps) {
+
+    /* ========================================
+       DYNAMIC CATALOG AVAILABILITY
+    ======================================== */
+
+    const updatedCatalog =
+        applyReservationAvailability(
+            bookCatalog,
+            reservedBookIds,
+            borrowedBookIds
+        );
+
+    const displayedBooks = category
+        ? updatedCatalog.filter(
+            (book) => book.category === category
+        )
+        : updatedCatalog;
+
+    return (
+        <div className="lu-category-page">
+
+            {/* ========================================
+                CATEGORY SUMMARY
+            ======================================== */}
+
+            <div className="lu-category-summary">
+
+                <p>
+                    {category
+                        ? `Books under ${category}.`
+                        : 'Choose a category in the blue sidebar to browse its books here.'}
+                </p>
+
+                <span
+                    className="lu-result-count"
+                    aria-live="polite"
+                >
+                    {displayedBooks.length}{' '}
+                    {displayedBooks.length === 1
+                        ? 'book found'
+                        : 'books found'}
+                </span>
+
+            </div>
+
+            {/* ========================================
+                CATEGORY BOOK RESULTS
+            ======================================== */}
+
+            {displayedBooks.length === 0 ? (
+
+                <section className="lu-section">
+
+                    <div className="lu-empty-state">
+
+                        <LibraryBig
+                            size={42}
+                            strokeWidth={1.5}
+                            aria-hidden="true"
+                        />
+
+                        <h3>No books available</h3>
+
+                        <p>
+                            There are no books listed
+                            under this category.
+                        </p>
+
+                    </div>
+
+                </section>
+
+            ) : (
+
+                <div className="lu-book-grid">
+
+                    {displayedBooks.map((book) => (
+
+                        <article
+                            key={book.id}
+                            className="lu-book-card lu-category-book"
+                        >
+
+                            <div className="lu-book-info">
+
+                                {/* Book cover */}
+
+                                <div
+                                    className={`lu-book-cover ${book.color}`}
+                                >
+
+                                    <BookOpen
+                                        size={30}
+                                        strokeWidth={1.5}
+                                        aria-hidden="true"
+                                    />
+
+                                </div>
+
+                                {/* Book information */}
+
+                                <div className="lu-book-details">
+
+                                    <h3>{book.title}</h3>
+
+                                    <p>{book.category}</p>
+
+                                    {/* Dynamic availability */}
+
+                                    <span
+                                        className={`lu-book-status status-${
+                                            book.status
+                                                .toLowerCase()
+                                                .replace(/\s+/g, '-')
+                                        }`}
+                                    >
+                                        {book.status}
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                            {/* View Book button */}
+
+                            <button
+                                type="button"
+                                className="lu-book-button"
+                                onClick={() =>
+                                    onViewBook(book.id)
+                                }
+                            >
+                                View Book
+                            </button>
+
+                        </article>
+
+                    ))}
+
+                </div>
+
+            )}
+
+        </div>
+    );
+}

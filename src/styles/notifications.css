@@ -1,0 +1,690 @@
+
+/* ========================================
+   LIBRASENSE NOTIFICATIONS
+   MOBILE-FIRST RESPONSIVE DESIGN
+======================================== */
+
+.nt-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+/* ========================================
+   NOTIFICATION SUMMARY
+======================================== */
+
+.nt-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 1rem;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.nt-summary-info {
+    display: flex;
+    align-items: center;
+
+    gap: 0.85rem;
+
+    flex: 1;
+    min-width: 0;
+}
+
+.nt-summary-info > div:last-child {
+    min-width: 0;
+}
+
+.nt-summary-icon {
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 48px;
+    height: 48px;
+
+    border-radius: 8px;
+
+    background: #edf1fc;
+    color: #3f519d;
+}
+
+.nt-summary-info h2 {
+    margin: 0;
+
+    color: #222939;
+
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.nt-summary-info p {
+    margin: 0.3rem 0 0;
+
+    color: #68758d;
+
+    font-size: 0.8rem;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+.nt-unread-count {
+    display: inline-flex;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    padding: 0.4rem 0.75rem;
+
+    background: #edf1fc;
+    color: #3f519d;
+
+    border-radius: 6px;
+
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+/* ========================================
+   NOTIFICATION PANEL
+======================================== */
+
+.nt-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    padding: 0.85rem;
+}
+
+/* ========================================
+   FILTER TOOLBAR
+======================================== */
+
+.nt-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 0.85rem;
+
+    min-width: 0;
+
+    padding-bottom: 1rem;
+
+    border-bottom: 1px solid #e5e9f3;
+}
+
+.nt-filters {
+    display: flex;
+    align-items: center;
+
+    gap: 0.35rem;
+
+    max-width: 100%;
+    min-width: 0;
+
+    padding: 0.25rem;
+
+    background: #edf1fc;
+    border-radius: 8px;
+}
+
+.nt-filter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 0.4rem;
+
+    min-width: 0;
+    min-height: 36px;
+
+    padding: 0.45rem 0.75rem;
+
+    border: none;
+    border-radius: 6px;
+
+    background: transparent;
+    color: #526587;
+
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    white-space: nowrap;
+
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+}
+
+.nt-filter.is-active {
+    background: #3f519d;
+    color: #ffffff;
+}
+
+.nt-filter span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 20px;
+
+    padding: 0.1rem 0.35rem;
+
+    border-radius: 5px;
+
+    background: rgba(63, 81, 157, 0.1);
+
+    font-size: 0.65rem;
+}
+
+.nt-filter.is-active span {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.nt-mark-all {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 0.45rem;
+
+    min-height: 40px;
+    max-width: 100%;
+
+    font-size: 0.75rem;
+}
+
+.nt-mark-all:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   NOTIFICATION LIST
+======================================== */
+
+.nt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.nt-record {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 0.75rem;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 0.85rem;
+
+    border: 1px solid #e5e9f3;
+    border-radius: 8px;
+
+    transition: background-color 0.2s;
+}
+
+.nt-record.is-unread {
+    background: #f0f3fc;
+
+    border-color: #dbe3f8;
+}
+
+.nt-record.is-read {
+    background: #ffffff;
+}
+
+/* ========================================
+   NOTIFICATION ICONS
+======================================== */
+
+.nt-record-icon {
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 40px;
+    height: 40px;
+
+    border-radius: 6px;
+
+    background: #edf1fc;
+    color: #3f519d;
+}
+
+.nt-record-icon.type-reservation,
+.nt-record-icon.type-borrowing {
+    background: #e1e8fc;
+    color: #3f519d;
+}
+
+.nt-record-icon.type-due-reminder {
+    background: #fff1dc;
+    color: #a0651f;
+}
+
+.nt-record-icon.type-overdue,
+.nt-record-icon.type-fine {
+    background: #fff0f0;
+    color: #b73543;
+}
+
+.nt-record-icon.type-return {
+    background: #e6f4ed;
+    color: #168453;
+}
+
+/* ========================================
+   NOTIFICATION CONTENT
+======================================== */
+
+.nt-record-content {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.4rem;
+
+    flex: 1;
+    min-width: 0;
+}
+
+.nt-record-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 0.5rem;
+
+    min-width: 0;
+}
+
+.nt-record-heading h3 {
+    margin: 0;
+
+    color: #222939;
+
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.4;
+
+    overflow-wrap: anywhere;
+}
+
+.nt-record.is-unread h3 {
+    font-weight: 700;
+}
+
+.nt-unread-dot {
+    display: inline-block;
+
+    flex-shrink: 0;
+
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: #3168e9;
+}
+
+.nt-record-content p {
+    margin: 0;
+
+    color: #526587;
+
+    font-size: 0.8rem;
+    line-height: 1.65;
+
+    overflow-wrap: anywhere;
+}
+
+.nt-record-content time {
+    color: #788399;
+
+    font-size: 0.7rem;
+
+    overflow-wrap: anywhere;
+}
+
+/* ========================================
+   NOTIFICATION ACTIONS
+======================================== */
+
+.nt-record-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    gap: 0.35rem 1rem;
+
+    min-width: 0;
+
+    margin-top: 0.25rem;
+}
+
+.nt-record-actions:empty {
+    display: none;
+}
+
+.nt-action-button {
+    display: inline-flex;
+    align-items: center;
+
+    gap: 0.35rem;
+
+    min-height: 32px;
+    max-width: 100%;
+
+    padding: 0.2rem 0;
+
+    border: none;
+    background: transparent;
+
+    color: #3f519d;
+
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    text-align: left;
+}
+
+.nt-action-button svg {
+    flex-shrink: 0;
+}
+
+.nt-action-button:hover {
+    color: #234fc4;
+    text-decoration: underline;
+}
+
+/* ========================================
+   EMPTY NOTIFICATIONS
+======================================== */
+
+.nt-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 0.75rem;
+
+    min-height: 250px;
+
+    padding: 2rem 1rem;
+
+    text-align: center;
+}
+
+.nt-empty-icon {
+    display: grid;
+    place-items: center;
+
+    width: 65px;
+    height: 65px;
+
+    border-radius: 50%;
+
+    background: #edf1fc;
+    color: #8796b8;
+}
+
+.nt-empty-state h3 {
+    margin: 0;
+
+    color: #222939;
+    font-size: 1rem;
+}
+
+.nt-empty-state p {
+    margin: 0;
+
+    color: #68758d;
+
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+/* ========================================
+   FEEDBACK MESSAGES
+======================================== */
+
+.nt-feedback {
+    padding: 0.85rem;
+
+    border-radius: 6px;
+
+    font-size: 0.8rem;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+.nt-feedback.success {
+    background: #e6f4ed;
+    color: #168453;
+}
+
+.nt-feedback.error {
+    background: #fff0f0;
+    color: #b73543;
+}
+
+/* ========================================
+   INFORMATION AND ERROR NOTICES
+======================================== */
+
+.nt-notice,
+.nt-load-error {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 0.65rem;
+
+    padding: 0.85rem;
+
+    border-radius: 6px;
+}
+
+.nt-notice {
+    background: #e1e8fc;
+    color: #3f519d;
+}
+
+.nt-load-error {
+    background: #fff0f0;
+    color: #b73543;
+}
+
+.nt-notice svg,
+.nt-load-error svg {
+    flex-shrink: 0;
+}
+
+.nt-notice p,
+.nt-load-error p {
+    margin: 0;
+
+    font-size: 0.75rem;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (min-width: 768px) {
+
+    .nt-summary {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+
+        padding: 1.25rem;
+    }
+
+    .nt-summary-icon {
+        width: 56px;
+        height: 56px;
+    }
+
+    .nt-summary-info h2 {
+        font-size: 1.15rem;
+    }
+
+    .nt-panel {
+        padding: 1.25rem;
+    }
+
+    .nt-record {
+        padding: 1rem;
+
+        gap: 1rem;
+    }
+
+    .nt-record-icon {
+        width: 46px;
+        height: 46px;
+    }
+
+    .nt-record-heading h3 {
+        font-size: 0.95rem;
+    }
+
+    .nt-record-content p {
+        font-size: 0.85rem;
+    }
+
+    .nt-empty-state {
+        min-height: 320px;
+    }
+}
+
+/* ========================================
+   DESKTOP
+======================================== */
+
+@media (min-width: 1024px) {
+
+    .nt-summary {
+        padding: 1.5rem;
+    }
+
+    .nt-panel {
+        padding: 1.5rem;
+    }
+
+    .nt-record {
+        padding: 1.25rem;
+    }
+
+    .nt-record-content time {
+        font-size: 0.75rem;
+    }
+
+    .nt-filter {
+        font-size: 0.8rem;
+    }
+
+    .nt-action-button {
+        font-size: 0.8rem;
+    }
+}
+
+/* ========================================
+   SMALL MOBILE DEVICES
+======================================== */
+
+@media (max-width: 479px) {
+
+    .nt-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .nt-filters {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        width: 100%;
+    }
+
+    .nt-mark-all {
+        align-self: flex-end;
+    }
+
+    .nt-record {
+        gap: 0.6rem;
+
+        padding: 0.7rem;
+    }
+
+    .nt-record-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .nt-record-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .nt-record-actions {
+        gap: 0.25rem 0.75rem;
+    }
+}
+
+@media (max-width: 359px) {
+
+    .nt-panel {
+        padding: 0.65rem;
+    }
+
+    .nt-summary-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .nt-summary-info {
+        gap: 0.65rem;
+    }
+
+    .nt-record-heading h3 {
+        font-size: 0.85rem;
+    }
+
+    .nt-record-content p {
+        font-size: 0.75rem;
+    }
+
+    .nt-action-button {
+        font-size: 0.7rem;
+    }
+}
