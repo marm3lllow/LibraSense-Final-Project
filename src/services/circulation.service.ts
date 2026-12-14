@@ -7,7 +7,7 @@ import {
 } from '../data/books';
 
 import {
-    isAuthorizedLibrarian,
+    isAuthorizedLibraryOperator,
     getLevelOneAccounts
 } from './auth.service';
 
@@ -149,7 +149,7 @@ export function issueBook(
 
         /* Verify librarian authorization */
 
-        if (!isAuthorizedLibrarian(actorId)) {
+        if (!isAuthorizedLibraryOperator(actorId)) {
 
             return {
                 success: false,
@@ -478,7 +478,7 @@ export function returnBook(
 
     try {
 
-        if (!isAuthorizedLibrarian(actorId)) {
+        if (!isAuthorizedLibraryOperator(actorId)) {
 
             return {
                 success: false,
