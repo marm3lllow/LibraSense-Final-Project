@@ -418,3 +418,29 @@
     background: #f3f5fa;
     color: #68758d;
 }
+
+/* ========================================
+   PENALTIES STATISTICS CARDS
+======================================== */
+
+.penalties-page .ar-stat-card {
+    border-radius: 0.75rem;
+    border-bottom: 3px solid #4d76e8;
+    box-shadow: 0 3px 8px rgba(63, 81, 157, 0.06);
+}
+
+.penalties-page .ar-stat-card:nth-child(1) {
+    border-bottom-color: #4d76e8;
+}
+
+.penalties-page .ar-stat-card:nth-child(2) {
+    border-bottom-color: #4849ad;
+}
+
+.penalties-page .ar-stat-card:nth-child(3) {
+    border-bottom-color: #38bdf8;
+}
+
+.penalties-page .ar-stat-card:nth-child(4) {
+    border-bottom-color: #9294e9;
+}
