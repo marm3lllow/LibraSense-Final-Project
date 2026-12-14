@@ -571,7 +571,12 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
 
         // Shared Level 2: Members Management
         if (activePage === 'Members' && isLibraryOperator) {
-            return <MemberManagementPage user={user} />;
+            return (
+                <MemberManagementPage
+                    user={user}
+                    searchQuery={searchQuery}
+                />
+            );
         }
 
         // Level 1 notifications
@@ -885,7 +890,8 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                 activePage !== 'Books Circulation' &&
                                 activePage !== 'Books Reservation' &&
                                 activePage !== 'Penalties' &&
-                                activePage !== 'Cataloging'
+                                activePage !== 'Cataloging' &&
+                                activePage !== 'Members'
                             ) {
                                 navigateTo('Books');
                             }
@@ -912,8 +918,13 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                     }}>
 
                         <input type="search"
-                            placeholder={activePage === 'Search Books'
-                                ? 'Search books...' : 'What do you want to find?'}
+                            placeholder={
+                                activePage === 'Members'
+                                    ? 'Search name, ID or email...'
+                                    : activePage === 'Search Books'
+                                        ? 'Search books...'
+                                        : 'What do you want to find?'
+                            }
                             aria-label="Global search" value={searchQuery}
                             onChange={(event) => {
                                 const query = event.target.value;
