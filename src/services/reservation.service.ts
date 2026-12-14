@@ -7,7 +7,20 @@ import type {
     ReservationResult
 } from '../types/reservation';
 
-import { getBookById } from '../data/books';
+import {
+    getBookById,
+    isBookArchived
+} from '../data/books';
+
+import {
+    getBorrowedBookIds,
+    getActiveLoanCount,
+    getAllLoans
+} from './loan.service';
+
+import {
+    isAuthorizedLibrarian
+} from './auth.service';
 
 /* ========================================
    RESERVATION STORAGE
@@ -178,6 +191,19 @@ export function createReservation(
 
         const book = getBookById(input.bookId);
 
+        /* ========================================
+        PREVENT ARCHIVED BOOK RESERVATIONS
+        ======================================== */
+
+        if (isBookArchived(input.bookId)) {
+
+            return {
+                success: false,
+                message:
+                    'This book has been archived and is no longer available for reservation.'
+            };
+        }
+
         if (!book) {
             return {
                 success: false,
@@ -195,9 +221,15 @@ export function createReservation(
             };
         }
 
-        /* Check catalog availability */
+        /* ========================================
+        CHECK ACTUAL BOOK AVAILABILITY
+        ======================================== */
 
-        if (book.status !== 'Available') {
+        if (
+            book.status !== 'Available' ||
+            getBorrowedBookIds().includes(book.id)
+        ) {
+
             return {
                 success: false,
                 message:
@@ -245,9 +277,15 @@ export function createReservation(
                     reservation.userId === user.idNumber
             ).length;
 
+        const currentActiveLoanCount = Math.max(
+            activeLoanCount,
+            getActiveLoanCount(user.idNumber)
+        );
+
         if (
             user.role === 'student' &&
-            activeLoanCount + userReservationCount >= 1
+            currentActiveLoanCount +
+                userReservationCount >= 1
         ) {
             return {
                 success: false,
@@ -367,6 +405,247 @@ export function cancelReservation(
             success: false,
             message:
                 'Unable to cancel your reservation. Please try again.'
+        };
+    }
+}
+
+
+/* ========================================
+   GET ALL LIBRARY RESERVATIONS
+======================================== */
+
+export function getAllReservations(
+    actorId: number
+): Reservation[] {
+
+    if (!isAuthorizedLibrarian(actorId)) {
+
+        throw new Error(
+            'Unauthorized reservation access.'
+        );
+    }
+
+    return readReservations();
+}
+
+
+/* ========================================
+   COMPLETE A CONFIRMED RESERVATION
+======================================== */
+
+export function collectConfirmedReservation(
+
+    actorId: number,
+
+    reservationId: string,
+
+    loanId: string
+
+): ReservationResult {
+
+    try {
+
+        if (!isAuthorizedLibrarian(actorId)) {
+
+            return {
+                success: false,
+                message: 'Unauthorized action.'
+            };
+        }
+
+        const reservations =
+            readReservations();
+
+        const reservation = reservations.find(
+            (item) =>
+                item.id === reservationId
+        );
+
+        if (!reservation) {
+
+            return {
+                success: false,
+                message: 'Reservation not found.'
+            };
+        }
+
+        if (reservation.status !== 'Confirmed') {
+
+            return {
+                success: false,
+                message:
+                    'Only confirmed reservations can be collected.'
+            };
+        }
+
+        const loan = getAllLoans().find(
+            (item) => item.id === loanId
+        );
+
+        if (
+            !loan ||
+            loan.returnedAt !== null ||
+            loan.bookId !== reservation.bookId ||
+            loan.userId !== reservation.userId
+        ) {
+
+            return {
+                success: false,
+                message:
+                    'A matching active loan is required.'
+            };
+        }
+
+        const updatedReservation: Reservation = {
+
+            ...reservation,
+
+            status: 'Collected',
+
+            updatedAt: new Date().toISOString()
+
+        };
+
+        const updatedReservations =
+            reservations.map(
+                (item) =>
+                    item.id === reservationId
+                        ? updatedReservation
+                        : item
+            );
+
+        saveReservations(updatedReservations);
+
+        return {
+            success: true,
+            reservation: updatedReservation
+        };
+
+    } catch {
+
+        return {
+            success: false,
+            message:
+                'Unable to complete the reservation.'
+        };
+    }
+}
+
+
+/* ========================================
+   REVIEW BOOK RESERVATION
+======================================== */
+
+export function reviewReservation(
+    actorId: number,
+    reservationId: string,
+    decision: 'Confirmed' | 'Rejected'
+): ReservationResult {
+
+    try {
+
+        if (!isAuthorizedLibrarian(actorId)) {
+            return {
+                success: false,
+                message: 'Unauthorized action.'
+            };
+        }
+
+        if (
+            decision !== 'Confirmed' &&
+            decision !== 'Rejected'
+        ) {
+            return {
+                success: false,
+                message: 'Invalid decision.'
+            };
+        }
+
+        const reservations = readReservations();
+
+        const reservation = reservations.find(
+            (item) => item.id === reservationId
+        );
+
+        if (!reservation) {
+            return {
+                success: false,
+                message: 'Reservation not found.'
+            };
+        }
+
+        if (reservation.status !== 'Pending') {
+            return {
+                success: false,
+                message: 'Only pending reservations can be reviewed.'
+            };
+        }
+
+        if (decision === 'Confirmed') {
+
+            const book = getBookById(reservation.bookId);
+
+            if (
+                !book ||
+                isBookArchived(reservation.bookId) ||
+                book.format !== 'Physical Book' ||
+                book.status !== 'Available' ||
+                getBorrowedBookIds().includes(reservation.bookId)
+            ) {
+                return {
+                    success: false,
+                    message: 'This book is unavailable.'
+                };
+            }
+
+            if (reservation.pickupDate < getTodayDate()) {
+                return {
+                    success: false,
+                    message: 'The pickup date has already passed.'
+                };
+            }
+
+            const conflictingReservation =
+                reservations.some(
+                    (item) =>
+                        item.id !== reservation.id &&
+                        item.bookId === reservation.bookId &&
+                        isActiveReservation(item)
+                );
+
+            if (conflictingReservation) {
+                return {
+                    success: false,
+                    message: 'Conflicting reservation found.'
+                };
+            }
+        }
+
+        const updatedReservation: Reservation = {
+            ...reservation,
+            status: decision,
+            updatedAt: new Date().toISOString()
+        };
+
+        saveReservations(
+            reservations.map(
+                (item) =>
+                    item.id === reservationId
+                        ? updatedReservation
+                        : item
+            )
+        );
+
+        return {
+            success: true,
+            reservation: updatedReservation
+        };
+
+    } catch {
+
+        return {
+            success: false,
+            message: 'Unable to review reservation.'
         };
     }
 }

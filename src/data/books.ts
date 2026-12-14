@@ -1,6 +1,6 @@
 
 /* ========================================
-   LIBRASENSE SHARED MOCK BOOK CATALOG
+   LIBRASENSE SHARED BOOK CATALOG
 ======================================== */
 
 export type BookStatus =
@@ -26,6 +26,51 @@ export interface Book {
     shelfLocation: string;
     color: 'blue' | 'green' | 'orange';
 }
+
+/* ========================================
+   EDITABLE BOOK INFORMATION
+======================================== */
+
+export type BookMetadata = Pick<
+    Book,
+    | 'title'
+    | 'author'
+    | 'category'
+    | 'year'
+    | 'callNumber'
+    | 'shelfLocation'
+>;
+
+interface StoredBookEdit extends BookMetadata {
+    id: string;
+}
+
+export interface CatalogResult {
+    success: boolean;
+    message: string;
+    book?: Book;
+}
+
+export const archiveReasons = [
+    'Damaged',
+    'Lost',
+    'Outdated'
+] as const;
+
+export type ArchiveReason =
+    (typeof archiveReasons)[number];
+
+export interface ArchivedBookRecord {
+    bookId: string;
+    archivedAt: string;
+    reason?: ArchiveReason;
+}
+
+const CATALOG_STORAGE_KEY =
+    'librasense:catalog-edits:v1';
+
+const ARCHIVE_STORAGE_KEY =
+    'librasense:catalog-archives:v1';
 
 /* ========================================
    BOOK CATEGORIES
@@ -75,10 +120,10 @@ function physicalBook(
 }
 
 /* ========================================
-   BOOK RECORDS
+   ORIGINAL BOOK RECORDS
 ======================================== */
 
-export const bookCatalog: Book[] = [
+const initialBookCatalog: Book[] = [
     {
         id: 'BOOK-001',
         title: 'Introduction to IT',
@@ -224,6 +269,270 @@ export const bookCatalog: Book[] = [
 ];
 
 /* ========================================
+   VALIDATE STORED BOOK INFORMATION
+======================================== */
+
+function isValidStoredEdit(
+    value: unknown
+): value is StoredBookEdit {
+
+    if (
+        typeof value !== 'object' ||
+        value === null
+    ) {
+        return false;
+    }
+
+    const record =
+        value as Partial<StoredBookEdit>;
+
+    return (
+
+        typeof record.id === 'string' &&
+
+        initialBookCatalog.some(
+            (book) => book.id === record.id
+        ) &&
+
+        typeof record.title === 'string' &&
+        record.title.trim().length > 0 &&
+
+        typeof record.author === 'string' &&
+        record.author.trim().length > 0 &&
+
+        typeof record.category === 'string' &&
+        bookCategories.includes(record.category) &&
+
+        (
+            record.year === null ||
+
+            (
+                typeof record.year === 'number' &&
+                Number.isInteger(record.year) &&
+                record.year >= 1 &&
+                record.year <= 9999
+            )
+        ) &&
+
+        typeof record.callNumber === 'string' &&
+
+        typeof record.shelfLocation === 'string'
+    );
+}
+
+/* ========================================
+   READ SAVED BOOK CHANGES
+======================================== */
+
+function readStoredEdits(): StoredBookEdit[] {
+
+    if (typeof window === 'undefined') {
+        return [];
+    }
+
+    const stored = window.localStorage.getItem(
+        CATALOG_STORAGE_KEY
+    );
+
+    if (!stored) {
+        return [];
+    }
+
+    const parsed: unknown = JSON.parse(stored);
+
+    if (
+        !Array.isArray(parsed) ||
+        !parsed.every(isValidStoredEdit)
+    ) {
+
+        throw new Error(
+            'Invalid saved catalog records.'
+        );
+    }
+
+    return parsed;
+}
+
+/* ========================================
+   APPLY SAVED CHANGES TO ORIGINAL BOOKS
+======================================== */
+
+function createCatalog(
+    edits: StoredBookEdit[]
+): Book[] {
+
+    const editsById = new Map(
+        edits.map((edit) => [edit.id, edit])
+    );
+
+    return initialBookCatalog.map((book) => {
+
+        const edit = editsById.get(book.id);
+
+        if (!edit) {
+            return { ...book };
+        }
+
+        return {
+
+            ...book,
+
+            title: edit.title,
+            author: edit.author,
+            category: edit.category,
+            year: edit.year,
+            callNumber: edit.callNumber,
+            shelfLocation: edit.shelfLocation
+
+        };
+    });
+}
+
+/* ========================================
+   LOAD SHARED CATALOG
+======================================== */
+
+function loadInitialCatalog(): Book[] {
+
+    try {
+
+        return createCatalog(
+            readStoredEdits()
+        );
+
+    } catch {
+
+        return createCatalog([]);
+    }
+}
+
+
+/* ========================================
+   ARCHIVE STORAGE
+======================================== */
+
+function isValidArchivedRecord(
+    value: unknown
+): value is ArchivedBookRecord {
+
+    if (
+        typeof value !== 'object' ||
+        value === null
+    ) {
+        return false;
+    }
+
+    const record =
+        value as Partial<ArchivedBookRecord>;
+
+    return (
+
+        typeof record.bookId === 'string' &&
+
+        initialBookCatalog.some(
+            (book) => book.id === record.bookId
+        ) &&
+
+        typeof record.archivedAt === 'string' &&
+
+        Number.isFinite(
+            Date.parse(record.archivedAt)
+        ) &&
+
+        (
+            record.reason === undefined ||
+
+            archiveReasons.includes(record.reason)
+        )
+
+    );
+}
+
+function readArchivedRecords(): ArchivedBookRecord[] {
+
+    if (typeof window === 'undefined') {
+        return [];
+    }
+
+    const stored = window.localStorage.getItem(
+        ARCHIVE_STORAGE_KEY
+    );
+
+    if (!stored) {
+        return [];
+    }
+
+    const parsed: unknown = JSON.parse(stored);
+
+    if (
+        !Array.isArray(parsed) ||
+        !parsed.every(isValidArchivedRecord)
+    ) {
+
+        throw new Error(
+            'Invalid archived book records.'
+        );
+    }
+
+    return parsed;
+}
+
+function loadInitialArchives(): ArchivedBookRecord[] {
+
+    try {
+
+        return readArchivedRecords();
+
+    } catch {
+
+        return [];
+    }
+}
+
+/* ========================================
+   COMPLETE AND ACTIVE CATALOG
+======================================== */
+
+let archivedRecords =
+    loadInitialArchives();
+
+let allCatalogBooks: Book[] =
+    loadInitialCatalog();
+
+export function isBookArchived(
+    bookId: string
+): boolean {
+
+    return archivedRecords.some(
+        (record) => record.bookId === bookId
+    );
+}
+
+export let bookCatalog: Book[] =
+    allCatalogBooks.filter(
+        (book) => !isBookArchived(book.id)
+    );
+
+/* ========================================
+   GET ARCHIVED BOOKS
+======================================== */
+
+export function getArchivedBooks() {
+
+    return archivedRecords.flatMap((record) => {
+
+        const book = allCatalogBooks.find(
+            (item) => item.id === record.bookId
+        );
+
+        return book
+            ? [{ ...record, book }]
+            : [];
+
+    });
+}
+
+/* ========================================
    RECOMMENDED BOOKS
 ======================================== */
 
@@ -233,9 +542,188 @@ const recommendedBookIds = [
     'BOOK-003'
 ];
 
-export const recommendedBooks = bookCatalog.filter(
-    (book) => recommendedBookIds.includes(book.id)
-);
+export let recommendedBooks =
+    bookCatalog.filter(
+        (book) =>
+            recommendedBookIds.includes(book.id)
+    );
+
+/* ========================================
+   CATALOG SUBSCRIPTIONS
+======================================== */
+
+const catalogListeners =
+    new Set<() => void>();
+
+export function subscribeCatalog(
+    listener: () => void
+): () => void {
+
+    catalogListeners.add(listener);
+
+    return () => {
+
+        catalogListeners.delete(listener);
+
+    };
+}
+
+export function getCatalogSnapshot(): Book[] {
+
+    return bookCatalog;
+}
+
+/* ========================================
+   NOTIFY CATALOG CONSUMERS
+======================================== */
+
+function publishCatalog(
+
+    updatedCatalog: Book[],
+
+    updatedArchives:
+        ArchivedBookRecord[] = archivedRecords
+
+): void {
+
+    allCatalogBooks = updatedCatalog;
+
+    archivedRecords = updatedArchives;
+
+    bookCatalog = allCatalogBooks.filter(
+        (book) => !isBookArchived(book.id)
+    );
+
+    recommendedBooks = bookCatalog.filter(
+        (book) =>
+            recommendedBookIds.includes(book.id)
+    );
+
+    catalogListeners.forEach(
+        (listener) => listener()
+    );
+}
+
+/* ========================================
+   UPDATE EXISTING BOOK INFORMATION
+======================================== */
+
+export function updateBookMetadata(
+
+    bookId: string,
+
+    metadata: BookMetadata
+
+): CatalogResult {
+
+    const originalBook =
+        initialBookCatalog.find(
+            (book) => book.id === bookId
+        );
+
+    if (!originalBook) {
+
+        return {
+            success: false,
+            message: 'Book record not found.'
+        };
+    }
+
+    /* Normalize editable fields */
+
+    const updatedEdit: StoredBookEdit = {
+
+        id: bookId,
+
+        title: metadata.title.trim(),
+
+        author:
+            metadata.author.trim() ||
+            'Not specified',
+
+        category: metadata.category,
+
+        year: metadata.year,
+
+        callNumber:
+            metadata.callNumber.trim() ||
+            'Not assigned',
+
+        shelfLocation:
+            metadata.shelfLocation.trim() ||
+            (
+                originalBook.format === 'E-book'
+                    ? 'E-resource'
+                    : 'Not assigned'
+            )
+    };
+
+    /* Validate updated book information */
+
+    if (!isValidStoredEdit(updatedEdit)) {
+
+        return {
+            success: false,
+            message:
+                'Please provide a valid title, category, and publication year.'
+        };
+    }
+
+    try {
+
+        const existingEdits =
+            readStoredEdits();
+
+        const updatedEdits = [
+
+            ...existingEdits.filter(
+                (edit) => edit.id !== bookId
+            ),
+
+            updatedEdit
+
+        ];
+
+        const updatedCatalog =
+            createCatalog(updatedEdits);
+
+        /* Save changes before updating the interface */
+
+        window.localStorage.setItem(
+
+            CATALOG_STORAGE_KEY,
+
+            JSON.stringify(updatedEdits)
+
+        );
+
+        /* Update the shared catalog */
+
+        publishCatalog(updatedCatalog);
+
+        return {
+
+            success: true,
+
+            message:
+                'Book information updated successfully.',
+
+            book: getBookById(bookId)
+
+        };
+
+    } catch {
+
+        return {
+
+            success: false,
+
+            message:
+                'Unable to save catalog changes. Please try again.'
+
+        };
+    }
+}
 
 /* ========================================
    CATALOG FUNCTIONS
@@ -244,7 +732,8 @@ export const recommendedBooks = bookCatalog.filter(
 export function getBookById(
     id: string
 ): Book | undefined {
-    return bookCatalog.find(
+
+    return allCatalogBooks.find(
         (book) => book.id === id
     );
 }
@@ -252,12 +741,14 @@ export function getBookById(
 export function getBooksByCategory(
     category: string
 ): Book[] {
+
     return bookCatalog.filter(
         (book) => book.category === category
     );
 }
 
 export function getAvailableBooks(): Book[] {
+
     return bookCatalog.filter(
         (book) =>
             book.format === 'Physical Book' &&
@@ -266,6 +757,7 @@ export function getAvailableBooks(): Book[] {
 }
 
 export function getOnlineBooks(): Book[] {
+
     return bookCatalog.filter(
         (book) =>
             book.format === 'E-book' &&
@@ -278,9 +770,13 @@ export function getOnlineBooks(): Book[] {
 ======================================== */
 
 export function getEffectiveBookStatus(
+
     book: Book,
+
     reservedBookIds: readonly string[],
+
     borrowedBookIds: readonly string[] = []
+
 ): BookStatus {
 
     /* Electronic resources */
@@ -314,17 +810,320 @@ export function getEffectiveBookStatus(
 ======================================== */
 
 export function applyReservationAvailability(
+
     books: readonly Book[],
+
     reservedBookIds: readonly string[],
+
     borrowedBookIds: readonly string[] = []
+
 ): Book[] {
 
     return books.map((book) => ({
+
         ...book,
+
         status: getEffectiveBookStatus(
+
             book,
+
             reservedBookIds,
+
             borrowedBookIds
+
         )
+
     }));
+}
+
+
+/* ========================================
+   ARCHIVE BOOK AVAILABILITY CHECK
+======================================== */
+
+interface ArchiveAvailability {
+    reservedBookIds: readonly string[];
+    borrowedBookIds: readonly string[];
+    loadError: boolean;
+}
+
+/* ========================================
+   ARCHIVE SINGLE OR MULTIPLE BOOKS
+======================================== */
+
+export function archiveBooks(
+
+    bookIds: readonly string[],
+
+    availability: ArchiveAvailability,
+
+    reason: ArchiveReason
+
+): CatalogResult {
+
+    if (!archiveReasons.includes(reason)) {
+
+        return {
+            success: false,
+            message:
+                'Please select a valid reason for archiving.'
+        };
+    }
+
+    /* Prevent archiving when transaction data
+       could not be loaded. */
+
+    if (availability.loadError) {
+
+        return {
+
+            success: false,
+
+            message:
+                'Unable to verify active library transactions.'
+
+        };
+    }
+
+    const uniqueIds = [...new Set(bookIds)];
+
+    if (uniqueIds.length === 0) {
+
+        return {
+
+            success: false,
+
+            message:
+                'Please select at least one book.'
+
+        };
+    }
+
+    try {
+
+        const existingArchives =
+            readArchivedRecords();
+
+        const latestCatalog =
+            createCatalog(readStoredEdits());
+
+        /* Validate every selected book before
+           saving any archive records. */
+
+        for (const bookId of uniqueIds) {
+
+            const book = latestCatalog.find(
+                (item) => item.id === bookId
+            );
+
+            if (!book) {
+
+                return {
+
+                    success: false,
+
+                    message:
+                        `Book ${bookId} was not found.`
+
+                };
+            }
+
+            if (
+
+                existingArchives.some(
+                    (record) =>
+                        record.bookId === bookId
+                )
+
+            ) {
+
+                return {
+
+                    success: false,
+
+                    message:
+                        `"${book.title}" is already archived.`
+
+                };
+            }
+
+            const status = getEffectiveBookStatus(
+
+                book,
+
+                availability.reservedBookIds,
+
+                availability.borrowedBookIds
+
+            );
+
+            const hasReservation =
+                availability.reservedBookIds
+                    .includes(bookId);
+
+            const hasLoan =
+                availability.borrowedBookIds
+                    .includes(bookId);
+
+            if (
+
+                hasReservation ||
+                hasLoan ||
+                status !== 'Available'
+
+            ) {
+
+                return {
+
+                    success: false,
+
+                    message:
+                        `"${book.title}" cannot be archived while unavailable or connected to an active transaction.`
+
+                };
+            }
+        }
+
+        /* All selected books are eligible */
+
+        const archivedAt =
+            new Date().toISOString();
+
+        const newRecords: ArchivedBookRecord[] =
+
+            uniqueIds.map((bookId) => ({
+
+                bookId,
+
+                archivedAt,
+
+                reason
+
+            }));
+
+        const updatedArchives = [
+
+            ...existingArchives,
+
+            ...newRecords
+
+        ];
+
+        /* Save archive records first */
+
+        window.localStorage.setItem(
+
+            ARCHIVE_STORAGE_KEY,
+
+            JSON.stringify(updatedArchives)
+
+        );
+
+        /* Refresh the shared catalog */
+
+        publishCatalog(
+            latestCatalog,
+            updatedArchives
+        );
+
+        return {
+
+            success: true,
+
+            message:
+
+                uniqueIds.length === 1
+
+                    ? 'Book archived successfully.'
+
+                    : `${uniqueIds.length} books archived successfully.`
+
+        };
+
+    } catch {
+
+        return {
+
+            success: false,
+
+            message:
+                'Unable to archive the selected books. Please try again.'
+
+        };
+    }
+}
+
+
+/* ========================================
+   RESTORE ARCHIVED BOOK
+======================================== */
+
+export function restoreBook(
+    bookId: string
+): CatalogResult {
+
+    try {
+
+        const existingArchives =
+            readArchivedRecords();
+
+        const latestCatalog =
+            createCatalog(readStoredEdits());
+
+        const book = latestCatalog.find(
+            (item) => item.id === bookId
+        );
+
+        if (!book) {
+            return {
+                success: false,
+                message: 'Book record not found.'
+            };
+        }
+
+        const archived = existingArchives.some(
+            (record) => record.bookId === bookId
+        );
+
+        if (!archived) {
+            return {
+                success: false,
+                message: 'This book is not archived.'
+            };
+        }
+
+        const updatedArchives =
+            existingArchives.filter(
+                (record) => record.bookId !== bookId
+            );
+
+        /* Save updated archive records */
+
+        window.localStorage.setItem(
+            ARCHIVE_STORAGE_KEY,
+            JSON.stringify(updatedArchives)
+        );
+
+        /* Restore the shared active catalog */
+
+        publishCatalog(
+            latestCatalog,
+            updatedArchives
+        );
+
+        return {
+            success: true,
+            message:
+                `"${book.title}" restored successfully.`,
+            book: getBookById(bookId)
+        };
+
+    } catch {
+
+        return {
+            success: false,
+            message:
+                'Unable to restore the book. Please try again.'
+        };
+    }
 }

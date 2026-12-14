@@ -139,7 +139,7 @@ export function register(
 }
 
 // Check librarian permissions
-function isAuthorizedLibrarian(actorId: number): boolean {
+export function isAuthorizedLibrarian(actorId: number): boolean {
     return getAccounts().some(
         (user) =>
             user.userId === actorId &&

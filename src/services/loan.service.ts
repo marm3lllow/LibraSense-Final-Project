@@ -4,6 +4,8 @@ import type {
     LoanStatus
 } from '../types/loan';
 
+import { isAuthorizedLibrarian } from './auth.service';
+
 /* ========================================
    LIBRASENSE LOAN STORAGE
 ======================================== */
@@ -273,4 +275,111 @@ export function getBorrowedBookIds(): string[] {
                 .map((loan) => loan.bookId)
         )
     ];
+}
+
+/* ========================================
+   GET ALL LIBRARY LOANS
+======================================== */
+
+export function getAllLoans(): Loan[] {
+
+    return readLoans();
+
+}
+
+
+/* ========================================
+   SAVE LIBRARY LOAN RECORDS
+======================================== */
+
+export function saveLoanRecords(
+    actorId: number,
+    loans: Loan[]
+): void {
+
+    if (!isAuthorizedLibrarian(actorId)) {
+
+        throw new Error(
+            'Unauthorized circulation action.'
+        );
+    }
+
+    if (!loans.every(isLoan)) {
+
+        throw new Error(
+            'Invalid loan records.'
+        );
+    }
+
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(loans)
+    );
+}
+
+
+/* ========================================
+   RECORD VERIFIED FINE PAYMENT
+======================================== */
+
+export function recordFinePayment(
+    actorId: number,
+    loanId: string
+): { success: boolean; message: string } {
+
+    try {
+
+        if (!isAuthorizedLibrarian(actorId)) {
+            return {
+                success: false,
+                message: 'Unauthorized action.'
+            };
+        }
+
+        const loans = readLoans();
+
+        const loan = loans.find(
+            (item) => item.id === loanId
+        );
+
+        if (!loan) {
+            return {
+                success: false,
+                message: 'Loan record not found.'
+            };
+        }
+
+        const amount = getOutstandingFine(loan);
+
+        if (amount <= 0) {
+            return {
+                success: false,
+                message: 'There is no outstanding fine.'
+            };
+        }
+
+        const updatedLoans = loans.map(
+            (item) =>
+                item.id === loanId
+                    ? {
+                        ...item,
+                        paidFine: item.paidFine + amount
+                    }
+                    : item
+        );
+
+        saveLoanRecords(actorId, updatedLoans);
+
+        return {
+            success: true,
+            message: `Payment of ₱${amount.toFixed(2)} recorded successfully.`
+        };
+
+    } catch {
+
+        return {
+            success: false,
+            message: 'Unable to record fine payment.'
+        };
+    }
 }

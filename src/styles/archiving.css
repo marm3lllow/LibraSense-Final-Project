@@ -1,0 +1,420 @@
+
+/* ========================================
+   LIBRASENSE ARCHIVING MANAGEMENT
+======================================== */
+
+.ar-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+/* ========================================
+   RESPONSIVE STATISTICS
+======================================== */
+
+.ar-statistics {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 0.75rem;
+}
+
+.ar-stat-card {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.75rem;
+
+    min-width: 0;
+
+    padding: 1rem;
+
+    border: 1px solid #e2e6f2;
+    border-radius: 8px;
+
+    background: #ffffff;
+}
+
+.ar-stat-icon {
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 6px;
+
+    background: #edf1fc;
+    color: #3f519d;
+}
+
+.ar-stat-info {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.3rem;
+
+    min-width: 0;
+}
+
+.ar-stat-info strong {
+    color: #222939;
+
+    font-size: clamp(1.3rem, 3vw, 1.75rem);
+    font-weight: 700;
+}
+
+.ar-stat-info span {
+    color: #68758d;
+    font-size: 0.75rem;
+}
+
+/* ========================================
+   FILTERS
+======================================== */
+
+.ar-filters {
+    display: flex;
+    flex-wrap: nowrap;
+
+    gap: 0.5rem;
+
+    max-width: 100%;
+    min-width: 0;
+
+    padding: 3px 0;
+
+    overflow-x: auto;
+
+    scrollbar-width: none;
+}
+
+.ar-filters::-webkit-scrollbar {
+    display: none;
+}
+
+.ar-filters button {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.ar-result-note {
+    margin: 0.75rem 0 1rem;
+
+    color: #788399;
+    font-size: 0.75rem;
+}
+
+/* ========================================
+   DESKTOP TABLE
+======================================== */
+
+.ar-table-wrapper {
+    display: none;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    overflow-x: auto;
+}
+
+.ar-table {
+    width: 100%;
+    min-width: 760px;
+
+    border-collapse: collapse;
+
+    color: #526587;
+    font-size: 0.75rem;
+
+    text-align: left;
+}
+
+.ar-table th {
+    padding: 0.75rem 0.6rem;
+
+    background: #f3f5fa;
+
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.ar-table td {
+    padding: 0.75rem 0.6rem;
+
+    border-bottom: 1px solid #e5e9f3;
+
+    vertical-align: middle;
+}
+
+.ar-table tbody tr:hover {
+    background: #f8faff;
+}
+
+.ar-table td:nth-child(3),
+.ar-table td:nth-child(5) {
+    white-space: nowrap;
+}
+
+.ar-book-title {
+    display: flex;
+    align-items: center;
+
+    gap: 0.6rem;
+
+    min-width: 130px;
+
+    color: #222939;
+}
+
+.ar-initial {
+    background: #40519a;
+}
+
+.ar-reason {
+    display: inline-block;
+
+    padding: 0.25rem 0.5rem;
+
+    border-radius: 4px;
+
+    background: #f3f5fa;
+    color: #68758d;
+
+    font-size: 0.7rem;
+}
+
+/* ========================================
+   RESTORE BUTTON
+======================================== */
+
+.ar-restore-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 0.4rem;
+
+    min-height: 34px;
+
+    padding: 0.4rem 0.65rem;
+
+    border: 1px solid #3466e8;
+    border-radius: 6px;
+
+    background: #ffffff;
+    color: #3466e8;
+
+    font-size: 0.75rem;
+
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+}
+
+.ar-restore-button:hover {
+    background: #3466e8;
+    color: #ffffff;
+}
+
+/* ========================================
+   MOBILE INVENTORY
+======================================== */
+
+.ar-mobile-list {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.ar-mobile-record {
+    display: grid;
+
+    grid-template-columns:
+        38px minmax(0, 1fr);
+
+    align-items: start;
+
+    gap: 0.75rem;
+
+    padding: 1rem 0;
+
+    border-bottom: 1px solid #e5e9f3;
+}
+
+.ar-mobile-record:last-child {
+    border-bottom: none;
+}
+
+.ar-mobile-record > .bm-book-initial {
+    width: 36px;
+    height: 36px;
+
+    font-size: 0.95rem;
+}
+
+.ar-mobile-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 0.4rem;
+
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.ar-mobile-info h3 {
+    margin: 0;
+
+    color: #222939;
+    font-size: 0.9rem;
+}
+
+.ar-mobile-info p {
+    margin: 0;
+
+    color: #68758d;
+    font-size: 0.75rem;
+}
+
+.ar-mobile-info .ar-restore-button {
+    margin-top: 0.35rem;
+
+    min-height: 40px;
+}
+
+/* ========================================
+   RESTORE CONFIRMATION
+======================================== */
+
+.ar-restore-dialog {
+    max-width: 420px;
+}
+
+.ar-restore-description h2 {
+    margin: 0 0 0.75rem;
+
+    color: #222939;
+    font-size: 1.15rem;
+}
+
+.ar-restore-description p {
+    margin: 0 0 0.65rem;
+
+    color: #526587;
+
+    font-size: 0.85rem;
+    line-height: 1.65;
+
+    overflow-wrap: anywhere;
+}
+
+.ar-restore-dialog[open] {
+    animation: bm-edit-appear 0.2s ease-out;
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (min-width: 768px) {
+
+    .ar-statistics {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr));
+    }
+
+    .ar-stat-card {
+        padding: 1.15rem;
+    }
+}
+
+/* ========================================
+   DESKTOP
+======================================== */
+
+@media (min-width: 1200px) {
+
+    .ar-table-wrapper {
+        display: block;
+    }
+
+    .ar-mobile-list {
+        display: none;
+    }
+
+    .ar-stat-card {
+        flex-direction: row;
+        align-items: center;
+    }
+}
+
+/* ========================================
+   SMALL MOBILE DEVICES
+======================================== */
+
+@media (max-width: 359px) {
+
+    .ar-statistics {
+        gap: 0.5rem;
+    }
+
+    .ar-stat-card {
+        padding: 0.75rem;
+    }
+
+    .ar-stat-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .ar-stat-info span {
+        font-size: 0.7rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ar-restore-dialog[open] {
+        animation: none;
+    }
+}
+
+
+/* ========================================
+   ARCHIVE REASON STATUS COLORS
+======================================== */
+
+.ar-reason.damaged {
+    background: #fff1e3;
+    color: #a76321;
+}
+
+.ar-reason.lost {
+    background: #fff0f0;
+    color: #b73543;
+}
+
+.ar-reason.outdated {
+    background: #edf1fc;
+    color: #40519a;
+}
+
+.ar-reason.unknown {
+    background: #f3f5fa;
+    color: #68758d;
+}

@@ -6,7 +6,8 @@ import {
 
 import {
     getBookById,
-    getEffectiveBookStatus
+    getEffectiveBookStatus,
+    isBookArchived
 } from '../../data/books';
 
 import { getEBookById } from '../../data/ebooks';
@@ -49,7 +50,7 @@ export default function BookDetailsPage({
        BOOK NOT FOUND
     ======================================== */
 
-    if (!book) {
+    if (!book || isBookArchived(bookId)) {
         return (
             <section className="lu-section">
 
@@ -59,12 +60,13 @@ export default function BookDetailsPage({
                         size={40}
                         aria-hidden="true"
                     />
-
-                    <h3>Book not found</h3>
+                    
+                    <h3>Book unavailable</h3>
 
                     <p>
-                        Use the Back button to return
-                        to the catalog.
+                        This book may have been archived or is
+                        no longer available in the active catalog.
+                        Use the Back button to return.
                     </p>
 
                 </div>
