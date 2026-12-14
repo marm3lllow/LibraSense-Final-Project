@@ -19,7 +19,7 @@ import {
 } from './loan.service';
 
 import {
-    isAuthorizedLibrarian
+    isAuthorizedLibraryOperator
 } from './auth.service';
 
 /* ========================================
@@ -417,8 +417,8 @@ export function cancelReservation(
 export function getAllReservations(
     actorId: number
 ): Reservation[] {
-
-    if (!isAuthorizedLibrarian(actorId)) {
+    
+    if (!isAuthorizedLibraryOperator(actorId)) {
 
         throw new Error(
             'Unauthorized reservation access.'
@@ -445,7 +445,7 @@ export function collectConfirmedReservation(
 
     try {
 
-        if (!isAuthorizedLibrarian(actorId)) {
+        if (!isAuthorizedLibraryOperator(actorId)) {
 
             return {
                 success: false,
@@ -544,7 +544,7 @@ export function reviewReservation(
 
     try {
 
-        if (!isAuthorizedLibrarian(actorId)) {
+        if (!isAuthorizedLibraryOperator(actorId)) {
             return {
                 success: false,
                 message: 'Unauthorized action.'

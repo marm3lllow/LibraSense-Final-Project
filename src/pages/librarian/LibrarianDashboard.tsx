@@ -1,27 +1,20 @@
-
 import {
-    BookOpen,
-    Users,
-    ArrowLeftRight,
-    CalendarCheck,
-    Clock,
-    ChartNoAxesCombined,
-    Receipt,
-    ClipboardList,
-    ArrowRight,
-    Info
+    BookOpen, Users, ArrowLeftRight, CalendarCheck, Clock,
+    ChartNoAxesCombined, Receipt, ClipboardList, ArrowRight, Info
 } from 'lucide-react';
 
 import type { User } from '../../types/user';
 
 import { bookCatalog } from '../../data/books';
+import {
+    getLevelOneAccounts,
+    isAuthorizedLibraryOperator
+} from '../../services/auth.service';
+
+import { getAllLoans } from '../../services/loan.service';
 
 import '../../styles/library-user.css';
 import '../../styles/librarian-dashboard.css';
-
-/* ========================================
-   LIBRARIAN DASHBOARD PROPERTIES
-======================================== */
 
 interface LibrarianDashboardProps {
     user: User;
@@ -32,9 +25,7 @@ interface LibrarianDashboardProps {
     onNavigate: (page: string) => void;
 }
 
-/* ========================================
-   LIBRARIAN DASHBOARD
-======================================== */
+const FIVE_HOURS = 5 * 60 * 60 * 1000;
 
 export default function LibrarianDashboard({
     user,
@@ -45,28 +36,59 @@ export default function LibrarianDashboard({
     onNavigate
 }: LibrarianDashboardProps) {
 
-    const firstName = user.fullName
-        .trim()
-        .split(/\s+/)[0];
+    const firstName = user.fullName.trim().split(/\s+/)[0];
 
-    /* ========================================
-       SHARED CATALOG AND TRANSACTION DATA
-    ======================================== */
-
+    // Shared catalog and transaction data
     const loanedBooks = bookCatalog.filter(
-        (book) =>
-            borrowedBookIds.includes(book.id)
+        (book) => borrowedBookIds.includes(book.id)
     );
 
     const reservedBooks = bookCatalog.filter(
-        (book) =>
-            reservedBookIds.includes(book.id)
+        (book) => reservedBookIds.includes(book.id)
     );
 
-    /* ========================================
-       DASHBOARD STATISTICS
-    ======================================== */
+    // Dynamic member statistics
+    let totalMembers = 0;
+    let memberLoadError = false;
 
+    try {
+        if (!isAuthorizedLibraryOperator(user.userId)) {
+            throw new Error('Unauthorized member access.');
+        }
+
+        const members = getLevelOneAccounts(user.userId);
+
+        totalMembers = members.filter(
+            (member) => member.status === 'active'
+        ).length;
+
+    } catch {
+        memberLoadError = true;
+    }
+
+    // Dynamic due and overdue books
+    let dueAndOverdueBooks = 0;
+    let circulationLoadError = loanLoadError;
+
+    try {
+        if (!loanLoadError) {
+            const loans = getAllLoans();
+            const now = new Date().getTime();
+
+            dueAndOverdueBooks = loans.filter((loan) => {
+                if (loan.returnedAt !== null) return false;
+
+                const dueTime = Date.parse(loan.dueAt);
+
+                return dueTime - now <= FIVE_HOURS;
+            }).length;
+        }
+
+    } catch {
+        circulationLoadError = true;
+    }
+
+    // Dashboard statistics
     const statistics = [
         {
             label: 'Total Books',
@@ -76,29 +98,25 @@ export default function LibrarianDashboard({
         },
         {
             label: 'Total Members',
-            value: '—',
+            value: memberLoadError ? '—' : String(totalMembers),
             icon: Users,
             page: 'Members'
         },
         {
             label: 'Loaned Books',
-            value: loanLoadError
-                ? '—'
-                : String(loanedBooks.length),
+            value: circulationLoadError ? '—' : String(loanedBooks.length),
             icon: ArrowLeftRight,
             page: 'Books Circulation'
         },
         {
             label: 'Reserved Books',
-            value: reservationLoadError
-                ? '—'
-                : String(reservedBooks.length),
+            value: reservationLoadError ? '—' : String(reservedBooks.length),
             icon: CalendarCheck,
             page: 'Books Reservation'
         },
         {
             label: 'Due and Overdue Books',
-            value: '—',
+            value: circulationLoadError ? '—' : String(dueAndOverdueBooks),
             icon: Clock,
             page: 'Books Circulation'
         }
@@ -107,24 +125,13 @@ export default function LibrarianDashboard({
     return (
         <div className="ld-page">
 
-            {/* ========================================
-                WELCOME BANNER
-            ======================================== */}
-
+            {/* Welcome banner */}
             <section className="lu-welcome">
-
                 <div>
-
-                    <h2>
-                        Welcome back, {firstName}!
-                    </h2>
-
+                    <h2>Welcome back, {firstName}!</h2>
                     <p>
-                        Manage library resources,
-                        members, and circulation
-                        activities.
+                        Manage library resources, members, and circulation activities.
                     </p>
-
                 </div>
 
                 <BookOpen
@@ -133,109 +140,62 @@ export default function LibrarianDashboard({
                     strokeWidth={1}
                     aria-hidden="true"
                 />
-
             </section>
 
-            {/* ========================================
-                STATISTICS
-            ======================================== */}
-
-            <section
-                className="ld-statistics"
-                aria-label="Library statistics"
-            >
+            {/* Dashboard statistics */}
+            <section className="ld-statistics" aria-label="Library statistics">
 
                 {statistics.map((stat) => {
-
                     const Icon = stat.icon;
 
                     return (
-
                         <button
                             type="button"
                             key={stat.label}
                             className="ld-stat-card"
-                            onClick={() =>
-                                onNavigate(stat.page)
-                            }
+                            onClick={() => onNavigate(stat.page)}
                         >
-
                             <div className="ld-stat-icon">
-
                                 <Icon
                                     size={22}
                                     strokeWidth={1.8}
                                     aria-hidden="true"
                                 />
-
                             </div>
 
                             <div className="ld-stat-info">
-
-                                <strong>
-                                    {stat.value}
-                                </strong>
-
-                                <span>
-                                    {stat.label}
-                                </span>
-
+                                <strong>{stat.value}</strong>
+                                <span>{stat.label}</span>
                             </div>
-
                         </button>
-
                     );
-
                 })}
 
             </section>
 
-            {/* ========================================
-                DATA LOAD ERROR
-            ======================================== */}
-
+            {/* Data load error */}
             {(reservationLoadError ||
-                loanLoadError) && (
+                circulationLoadError ||
+                memberLoadError) && (
 
-                <div
-                    className="ld-notice ld-error"
-                    role="alert"
-                >
-
-                    <Info
-                        size={18}
-                        aria-hidden="true"
-                    />
-
-                    <p>
-                        Some transaction records
-                        could not be loaded.
-                    </p>
-
+                <div className="ld-notice ld-error" role="alert">
+                    <Info size={18} aria-hidden="true" />
+                    <p>Some library records could not be loaded.</p>
                 </div>
-
             )}
 
-            {/* ========================================
-                LIBRARY ANALYTICS
-            ======================================== */}
-
+            {/* Library analytics */}
             <div className="ld-analytics-grid">
 
                 {/* Library Uses */}
-
                 <section className="lu-section ld-panel">
 
                     <div className="ld-panel-heading">
-
                         <h2>Library Uses</h2>
-
                         <span>Last week</span>
-
                     </div>
 
                     <div className="ld-chart-empty">
-
                         <ChartNoAxesCombined
                             size={38}
                             strokeWidth={1.4}
@@ -245,29 +205,22 @@ export default function LibrarianDashboard({
                         <h3>No analytics available</h3>
 
                         <p>
-                            Library usage statistics
-                            will appear when activity
-                            analytics are connected.
+                            Library usage statistics will appear when
+                            activity analytics are connected.
                         </p>
-
                     </div>
 
                 </section>
 
                 {/* Revenue */}
-
                 <section className="lu-section ld-panel">
 
                     <div className="ld-panel-heading">
-
                         <h2>Revenue</h2>
-
                         <span>Last 8 months</span>
-
                     </div>
 
                     <div className="ld-chart-empty">
-
                         <Receipt
                             size={38}
                             strokeWidth={1.4}
@@ -277,27 +230,21 @@ export default function LibrarianDashboard({
                         <h3>No revenue data available</h3>
 
                         <p>
-                            Recorded fine payments
-                            will be summarized here.
+                            Recorded fine payments will be summarized here.
                         </p>
-
                     </div>
 
                 </section>
 
                 {/* Issued Books */}
-
                 <section className="lu-section ld-panel">
 
                     <div className="ld-panel-heading">
-
                         <h2>Issued Books</h2>
-
                         <span>Currently on loan</span>
-
                     </div>
 
-                    {loanLoadError ? (
+                    {circulationLoadError ? (
 
                         <div className="ld-chart-empty">
                             Loan records unavailable.
@@ -306,7 +253,6 @@ export default function LibrarianDashboard({
                     ) : loanedBooks.length === 0 ? (
 
                         <div className="ld-chart-empty">
-
                             <BookOpen
                                 size={38}
                                 strokeWidth={1.4}
@@ -316,59 +262,37 @@ export default function LibrarianDashboard({
                             <h3>No issued books</h3>
 
                             <p>
-                                Currently borrowed books
-                                will appear here.
+                                Currently borrowed books will appear here.
                             </p>
-
                         </div>
 
                     ) : (
 
                         <div className="ld-issued-list">
 
-                            {loanedBooks
-                                .slice(0, 5)
-                                .map((book) => (
+                            {loanedBooks.slice(0, 5).map((book) => (
 
-                                    <article
-                                        key={book.id}
-                                        className="ld-issued-record"
-                                    >
+                                <article
+                                    key={book.id}
+                                    className="ld-issued-record"
+                                >
 
-                                        <div
-                                            className={`lu-book-cover ${book.color}`}
-                                        >
+                                    <div className={`lu-book-cover ${book.color}`}>
+                                        <BookOpen size={23} aria-hidden="true" />
+                                    </div>
 
-                                            <BookOpen
-                                                size={23}
-                                                aria-hidden="true"
-                                            />
+                                    <div>
+                                        <h3>{book.title}</h3>
+                                        <p>{book.author}</p>
+                                        <small>{book.id}</small>
 
-                                        </div>
+                                        <span className="lu-book-status status-borrowed">
+                                            Borrowed
+                                        </span>
+                                    </div>
 
-                                        <div>
-
-                                            <h3>
-                                                {book.title}
-                                            </h3>
-
-                                            <p>
-                                                {book.author}
-                                            </p>
-
-                                            <small>
-                                                {book.id}
-                                            </small>
-
-                                            <span className="lu-book-status status-borrowed">
-                                                Borrowed
-                                            </span>
-
-                                        </div>
-
-                                    </article>
-
-                                ))}
+                                </article>
+                            ))}
 
                         </div>
 
@@ -377,37 +301,25 @@ export default function LibrarianDashboard({
                     <button
                         type="button"
                         className="lu-outline-button"
-                        onClick={() =>
-                            onNavigate(
-                                'Books Circulation'
-                            )
-                        }
+                        onClick={() => onNavigate('Books Circulation')}
                     >
-
                         View Circulation
-
                         <ArrowRight size={15} />
-
                     </button>
 
                 </section>
 
             </div>
 
-            {/* ========================================
-                LIBRARY ACTIVITY AND TOP AUTHOR
-            ======================================== */}
-
+            {/* Library Activity and Top Author */}
             <div className="ld-activity-grid">
 
+                {/* Library Activity */}
                 <section className="lu-section ld-panel">
 
                     <div className="ld-panel-heading">
-
                         <h2>Library Activity</h2>
-
                         <span>Last month</span>
-
                     </div>
 
                     <div className="ld-chart-empty">
@@ -421,10 +333,8 @@ export default function LibrarianDashboard({
                         <h3>Activity records unavailable</h3>
 
                         <p>
-                            Library-wide borrowing,
-                            reservation, and return
-                            records will be connected
-                            here.
+                            Library-wide borrowing, reservation, and return
+                            records will be connected here.
                         </p>
 
                     </div>
@@ -432,29 +342,20 @@ export default function LibrarianDashboard({
                     <button
                         type="button"
                         className="lu-outline-button"
-                        onClick={() =>
-                            onNavigate(
-                                'Books Circulation'
-                            )
-                        }
+                        onClick={() => onNavigate('Books Circulation')}
                     >
-
                         View Transactions
-
                         <ArrowRight size={15} />
-
                     </button>
 
                 </section>
 
+                {/* Top Author */}
                 <section className="lu-section ld-panel">
 
                     <div className="ld-panel-heading">
-
                         <h2>Top Author</h2>
-
                         <span>This month</span>
-
                     </div>
 
                     <div className="ld-chart-empty">
@@ -468,9 +369,8 @@ export default function LibrarianDashboard({
                         <h3>No ranking available</h3>
 
                         <p>
-                            Author rankings will be
-                            generated from borrowing
-                            activity.
+                            Author rankings will be generated
+                            from borrowing activity.
                         </p>
 
                     </div>
@@ -479,24 +379,15 @@ export default function LibrarianDashboard({
 
             </div>
 
-            {/* ========================================
-                DATA INFORMATION
-            ======================================== */}
-
+            {/* Data information */}
             <div className="ld-notice">
 
-                <Info
-                    size={18}
-                    aria-hidden="true"
-                />
+                <Info size={18} aria-hidden="true" />
 
                 <p>
-                    Dashboard statistics currently
-                    use the shared demonstration
-                    catalog and locally recorded
-                    transactions. A dash indicates
-                    data that has not yet been
-                    connected.
+                    Dashboard statistics use the shared demonstration
+                    catalog, active member accounts, and locally recorded
+                    transactions. A dash indicates unavailable records.
                 </p>
 
             </div>
