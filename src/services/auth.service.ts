@@ -1,4 +1,5 @@
 import { sampleUsers } from '../data/users';
+import { recordMemberVisit } from './member-activity.service';
 import type { User, DemoUser } from '../types/user';
 
 const STORAGE_KEY = 'librasense-demo-users';
@@ -48,6 +49,11 @@ export function login(idNumber: string, password: string): User | null {
     );
 
     if (!account || account.status !== 'active') return null;
+
+    // Record successful Level 1 online visits
+    if (account.accessLevel === 1) {
+        recordMemberVisit(account.userId);
+    }
 
     return toUser(account);
 }

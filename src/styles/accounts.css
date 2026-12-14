@@ -293,3 +293,757 @@
         grid-template-columns: 2fr 1fr 1fr;
     }
 }
+
+/* ========================================
+   MEMBERS MANAGEMENT IMPROVEMENTS
+======================================== */
+
+.mm-page {
+    min-width: 0;
+}
+
+.mm-panel {
+    margin-top: 1.25rem;
+}
+
+.mm-panel .accounts-header h2 {
+    color: #222939;
+    font-size: 1.1rem;
+}
+
+.mm-panel .member-filters {
+    margin-bottom: 1rem;
+}
+
+/* Sorting controls */
+
+.mm-sort-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.mm-sort-row > span,
+.mm-sort-row > small {
+    color: var(--color-muted);
+    font-size: 0.78rem;
+}
+
+.mm-sort-button {
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--color-primary);
+    border-radius: 20px;
+    background: white;
+    color: var(--color-primary);
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.mm-sort-button:hover {
+    background: var(--color-background);
+}
+
+.mm-sort-button.is-active {
+    background: var(--color-primary);
+    color: white;
+}
+
+/* Record summary */
+
+.mm-record-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    color: var(--color-muted);
+    font-size: 0.8rem;
+}
+
+.mm-selection {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--color-brand);
+}
+
+.mm-selection button {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--color-primary);
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+/* Members table */
+
+.mm-table {
+    min-width: 1100px;
+    font-size: 0.8rem;
+}
+
+.mm-table th {
+    padding: 0.85rem 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.mm-table td {
+    padding: 0.85rem 0.75rem;
+    vertical-align: middle;
+}
+
+.mm-table tbody tr:hover {
+    background: #f8faff;
+}
+
+.mm-table tbody tr.mm-selected-row {
+    background: #edf1fc;
+}
+
+/* Selection checkbox */
+
+.mm-checkbox-cell {
+    width: 42px;
+    text-align: center;
+}
+
+.mm-checkbox-cell input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--color-primary);
+    cursor: pointer;
+}
+
+.mm-number {
+    color: var(--color-muted);
+}
+
+/* Member name and avatar */
+
+.mm-member-name {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 150px;
+}
+
+.mm-member-name strong {
+    color: var(--color-text);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.mm-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* Visit information */
+
+.mm-visit-count {
+    font-variant-numeric: tabular-nums;
+}
+
+.mm-last-visit {
+    white-space: nowrap;
+}
+
+.mm-activity-note {
+    margin: 1rem 0 0;
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+/* Icon action buttons */
+
+.mm-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.mm-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    background: white;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.mm-edit-button {
+    color: var(--color-primary);
+}
+
+.mm-edit-button:hover {
+    background: var(--color-primary);
+    color: white;
+}
+
+.mm-deactivate-button {
+    color: var(--color-error);
+}
+
+.mm-deactivate-button:hover {
+    background: var(--color-error);
+    color: white;
+}
+
+.mm-activate-button {
+    color: var(--color-success);
+}
+
+.mm-activate-button:hover {
+    background: var(--color-success);
+    color: white;
+}
+
+/* Empty state */
+
+.mm-empty {
+    padding: 3rem 1rem;
+}
+
+.mm-empty svg {
+    color: #929eb8;
+}
+
+.mm-empty h3 {
+    margin: 0.75rem 0 0.5rem;
+}
+
+.mm-empty p {
+    font-size: 0.85rem;
+}
+
+/* ========================================
+   MEMBER EDITING MODAL
+======================================== */
+
+.mm-edit-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    padding: 0;
+    width: min(530px, calc(100% - 2rem));
+    max-width: none;
+    max-height: 90vh;
+    max-height: 90dvh;
+    border: 1px solid #e3e7ef;
+    border-radius: 14px;
+    background: white;
+    color: var(--color-text);
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.mm-edit-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    animation: mm-modal-enter 0.2s ease-out;
+}
+
+.mm-edit-dialog::backdrop {
+    background: rgba(23, 32, 61, 0.5);
+    backdrop-filter: blur(3px);
+}
+
+/* Modal header */
+
+.mm-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-shrink: 0;
+    gap: 1rem;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.mm-dialog-header h3 {
+    margin: 0;
+    color: #222939;
+    font-size: 1.2rem;
+}
+
+.mm-dialog-header p {
+    margin: 0.4rem 0 0;
+    color: var(--color-muted);
+    font-size: 0.8rem;
+}
+
+/* Modal form */
+
+.member-edit-form.mm-dialog-form {
+    min-height: 0;
+    max-width: none;
+    margin: 0;
+    padding: 1.5rem;
+    border: none;
+    border-radius: 0;
+    background: white;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    gap: 0.65rem;
+}
+
+.mm-dialog-form label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-brand);
+}
+
+.mm-dialog-form input {
+    margin-bottom: 0.4rem;
+    background: white;
+    font-size: 0.85rem;
+}
+
+.mm-dialog-form input:read-only {
+    background: #f4f6fb;
+    color: var(--color-muted);
+    text-transform: capitalize;
+}
+
+/* Modal actions */
+
+.mm-dialog-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    padding-top: 1rem;
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--color-border);
+}
+
+.mm-dialog-actions .edit-button,
+.mm-cancel-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 40px;
+    padding: 0.65rem 1rem;
+    cursor: pointer;
+}
+
+.mm-cancel-button {
+    border: 1px solid var(--color-primary);
+    border-radius: 7px;
+    background: white;
+    color: var(--color-primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.mm-cancel-button:hover {
+    background: var(--color-background);
+}
+
+@keyframes mm-modal-enter {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Mobile layout */
+
+@media (max-width: 767px) {
+    .mm-panel {
+        padding: 1rem;
+    }
+
+    .mm-sort-row > small {
+        flex-basis: 100%;
+    }
+
+    .mm-edit-dialog {
+        width: calc(100% - 1.25rem);
+        max-height: 94dvh;
+    }
+
+    .mm-dialog-header,
+    .member-edit-form.mm-dialog-form {
+        padding: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mm-edit-dialog[open] {
+        animation: none;
+    }
+}
+
+/* ========================================
+   COMPACT MEMBERS MANAGEMENT
+======================================== */
+
+.mm-filter-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.mm-filter-row select {
+    width: 180px;
+    max-width: 100%;
+    min-height: 40px;
+    padding: 0.65rem 2rem 0.65rem 0.85rem;
+    border: 1px solid var(--color-border);
+    border-radius: 7px;
+    background: white;
+    color: var(--color-text);
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+/* Compact table layout */
+
+.mm-compact-table {
+    width: 100%;
+    min-width: 760px;
+}
+
+.mm-compact-table th,
+.mm-compact-table td,
+.mm-pending-table th,
+.mm-pending-table td {
+    padding: 0.85rem 0.55rem;
+}
+
+.mm-compact-table .mm-checkbox-cell {
+    width: 32px;
+}
+
+.mm-compact-table .mm-member-name {
+    min-width: 160px;
+}
+
+/* Combined member name and email */
+
+.mm-member-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+}
+
+.mm-member-details strong {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.mm-member-details small {
+    font-size: 0.72rem;
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+}
+
+.mm-id-number {
+    white-space: nowrap;
+}
+
+/* Combined role and status */
+
+.mm-account-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+}
+
+.mm-role {
+    color: var(--color-text);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: capitalize;
+}
+
+.mm-account-info .member-status {
+    padding: 0.25rem 0.55rem;
+    font-size: 0.7rem;
+}
+
+/* Pending registration table */
+
+.mm-pending-table {
+    width: 100%;
+    min-width: 580px;
+}
+
+.mm-pending-table .mm-avatar {
+    background: var(--color-brand);
+}
+
+/* ========================================
+   ACCOUNT CONFIRMATION MODAL
+======================================== */
+
+.mm-confirm-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    padding: 0;
+    width: min(420px, calc(100% - 2rem));
+    max-width: none;
+    max-height: 90vh;
+    max-height: 90dvh;
+    border: 1px solid #e3e7ef;
+    border-radius: 14px;
+    background: white;
+    color: var(--color-text);
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.mm-confirm-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    animation: mm-modal-enter 0.2s ease-out;
+}
+
+.mm-confirm-dialog::backdrop {
+    background: rgba(23, 32, 61, 0.5);
+    backdrop-filter: blur(3px);
+}
+
+.mm-confirm-content {
+    position: relative;
+    min-height: 0;
+    padding: 2rem 1.5rem 1.5rem;
+    overflow-y: auto;
+    text-align: center;
+}
+
+.mm-confirm-close {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-muted);
+    cursor: pointer;
+}
+
+.mm-confirm-close:hover {
+    background: var(--color-background);
+    color: var(--color-text);
+}
+
+/* Confirmation icon */
+
+.mm-confirm-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+}
+
+.mm-confirm-icon.danger {
+    background: #fce8e8;
+    color: #c33d47;
+}
+
+.mm-confirm-icon.positive {
+    background: #e4f5eb;
+    color: #168453;
+}
+
+/* Confirmation text */
+
+.mm-confirm-content h3 {
+    margin: 0 0 0.75rem;
+    color: #222939;
+    font-size: 1.2rem;
+}
+
+.mm-confirm-content > p {
+    margin: 0 0 1.5rem;
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+
+/* Confirmation actions */
+
+.mm-confirm-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.mm-confirm-actions button {
+    flex: 1;
+    min-height: 42px;
+}
+
+.mm-confirm-button {
+    padding: 0.65rem 1rem;
+    border: none;
+    border-radius: 7px;
+    color: white;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.mm-confirm-button.danger {
+    background: #c33d47;
+}
+
+.mm-confirm-button.danger:hover {
+    background: #a82b36;
+}
+
+.mm-confirm-button.positive {
+    background: #168453;
+}
+
+.mm-confirm-button.positive:hover {
+    background: #106b42;
+}
+
+.mm-confirm-content > .account-message.error {
+    padding: 0.75rem;
+    background: #fce8e8;
+    color: #c33d47;
+    border-radius: 7px;
+}
+
+/* Mobile adjustments */
+
+@media (max-width: 600px) {
+    .mm-filter-row select {
+        flex: 1;
+        width: 100%;
+        min-width: 120px;
+    }
+
+    .mm-confirm-content {
+        padding: 1.75rem 1rem 1rem;
+    }
+
+    .mm-confirm-dialog {
+        width: calc(100% - 1.25rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mm-confirm-dialog[open] {
+        animation: none;
+    }
+}
+
+/* ========================================
+   INLINE MEMBER TOOLBAR
+======================================== */
+
+.mm-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    flex-direction: row;
+    gap: 1rem;
+    margin-bottom: 1.15rem;
+}
+
+.mm-sort-group {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.mm-control-label {
+    color: var(--color-muted);
+    font-size: 0.78rem;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.mm-toolbar .mm-sort-row {
+    align-items: center;
+    margin: 0;
+}
+
+.mm-toolbar .mm-filter-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0 0 0 auto;
+}
+
+.mm-toolbar .mm-filter-row select {
+    width: 145px;
+    height: 38px;
+    min-height: 38px;
+}
+
+.mm-toolbar .mm-sort-button {
+    min-height: 38px;
+}
+
+@media (max-width: 767px) {
+    .mm-toolbar {
+        align-items: flex-start;
+    }
+
+    .mm-toolbar .mm-filter-row {
+        width: 100%;
+        margin: 0;
+    }
+
+    .mm-toolbar .mm-filter-row select {
+        flex: 1;
+        min-width: 120px;
+    }
+}
