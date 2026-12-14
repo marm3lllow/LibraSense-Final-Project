@@ -1,5 +1,15 @@
 
-import { useEffect, useRef, useState } from 'react';
+import {
+    useEffect,
+    useRef,
+    useState,
+    useSyncExternalStore
+} from 'react';
+
+import {
+    subscribeCatalog,
+    getCatalogSnapshot
+} from '../../data/books';
 
 import {
     LayoutDashboard,
@@ -36,6 +46,43 @@ import type {
     ReservationResult
 } from '../../types/reservation';
 
+import {
+    getUserReservations,
+    getReservedBookIds,
+    createReservation,
+    cancelReservation,
+    isActiveReservation
+} from '../../services/reservation.service';
+
+import {
+    getUserLoans,
+    getActiveLoanCount,
+    getOutstandingFine,
+    getBorrowedBookIds
+} from '../../services/loan.service';
+
+import {
+    getFavoriteBookIds,
+    saveFavoriteBookIds
+} from '../../services/favorites.service';
+
+import {
+    getUserNotifications,
+    getUnreadNotificationCount,
+    markNotificationAsRead,
+    markAllNotificationsAsRead
+} from '../../services/notification.service';
+
+import {
+    saveSearchHistory
+} from '../../services/search-history.service';
+
+import type {
+    LibraryNotification
+} from '../../types/notification';
+
+import { getEBookById } from '../../data/ebooks';
+
 import { bookCategories } from '../../data/books';
 
 import MemberManagementPage from
@@ -65,51 +112,32 @@ import BookReservationPage from
 import MyLibraryPage from
     '../../pages/library-user/MyLibraryPage';
 
-import {
-    getUserReservations,
-    getReservedBookIds,
-    createReservation,
-    cancelReservation,
-    isActiveReservation
-} from '../../services/reservation.service';
-
-import {
-    getFavoriteBookIds,
-    saveFavoriteBookIds
-} from '../../services/favorites.service';
-
-import {
-    getUserLoans,
-    getActiveLoanCount,
-    getOutstandingFine,
-    getBorrowedBookIds
-} from '../../services/loan.service';
-
 import OnlineReaderPage from
     '../../pages/library-user/OnlineReaderPage';
 
 import MyHistoryPage from
     '../../pages/library-user/MyHistoryPage';
 
-import {
-    saveSearchHistory
-} from '../../services/search-history.service';
-
-import { getEBookById } from '../../data/ebooks';
-
 import NotificationsPage from
     '../../pages/library-user/NotificationsPage';
 
-import type {
-    LibraryNotification
-} from '../../types/notification';
+import LibrarianDashboard from
+    '../../pages/librarian/LibrarianDashboard';
 
-import {
-    getUserNotifications,
-    getUnreadNotificationCount,
-    markNotificationAsRead,
-    markAllNotificationsAsRead
-} from '../../services/notification.service';
+import BooksManagementPage from
+    '../../pages/librarian/BooksManagementPage';
+
+import ArchivingPage from
+    '../../pages/librarian/ArchivingPage';
+
+import BooksCirculationPage from
+    '../../pages/librarian/BooksCirculationPage';
+
+import BooksReservationPage from
+    '../../pages/librarian/BooksReservationPage';
+
+import PenaltiesPage from
+    '../../pages/librarian/PenaltiesPage';
 
 import '../../styles/dashboard.css';
 
@@ -278,6 +306,15 @@ function DashboardLayoutContent({
     user,
     onLogout
 }: DashboardLayoutProps) {
+
+    /* ========================================
+    SHARED CATALOG SUBSCRIPTION
+    ======================================== */
+
+    useSyncExternalStore(
+        subscribeCatalog,
+        getCatalogSnapshot
+    );
 
     /* ========================================
        ROLE-BASED NAVIGATION
@@ -876,6 +913,190 @@ function DashboardLayoutContent({
     ======================================== */
 
     function renderPage() {
+        
+        if (
+            activePage === 'Penalties' &&
+            isLibrarian
+            
+        ) {
+            return (
+                <PenaltiesPage
+                    user={user}
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    onTransactionChange={() => {
+                        setLoanData(
+                            loadLoanData(user.idNumber)
+                        );
+
+                        setReservationData(
+                            loadReservationData(user.idNumber)
+                        );
+
+                        setLoanClock(new Date());
+                    }}
+                />
+            );
+        }
+
+        if (
+            activePage === 'Books Reservation' &&
+            isLibrarian
+        ) {
+            return (
+                <BooksReservationPage
+
+                    user={user}
+
+                    searchQuery={searchQuery}
+
+                    onSearchChange={setSearchQuery}
+
+                    onTransactionChange={() => {
+
+                        setReservationData(
+                            loadReservationData(user.idNumber)
+                        );
+
+                        setLoanData(
+                            loadLoanData(user.idNumber)
+                        );
+
+                        setLoanClock(new Date());
+
+                    }}
+
+                />
+            );
+        }
+
+        /* ========================================
+        LEVEL 2 — BOOKS CIRCULATION
+        ======================================== */
+
+        if (
+            activePage === 'Books Circulation' &&
+            isLibrarian
+        ) {
+
+            return (
+                
+                <BooksCirculationPage
+
+                    user={user}
+
+                    searchQuery={searchQuery}
+
+                    onSearchChange={setSearchQuery}
+
+                    reservedBookIds={
+                        reservationData.reservedBookIds
+                    }
+
+                    reservationLoadError={
+                        reservationData.loadError
+                    }
+
+                    onTransactionChange={() => {
+
+                        setLoanData(
+                            loadLoanData(user.idNumber)
+                        );
+
+                        setReservationData(
+                            loadReservationData(user.idNumber)
+                        );
+
+                        setLoanClock(new Date());
+                    }}
+                />
+            );
+        }
+
+        /* ========================================
+        LEVEL 2 — ARCHIVING MANAGEMENT
+        ======================================== */
+
+        if (
+            activePage === 'Archiving' &&
+            isLibrarian
+        ) {
+
+            return (
+
+                <ArchivingPage
+
+                    searchQuery={searchQuery}
+
+                    onSearchChange={setSearchQuery}
+
+                />
+
+            );
+        }
+
+        /* ========================================
+        LEVEL 2 — BOOKS MANAGEMENT
+        ======================================== */
+
+        if (
+            activePage === 'Books' &&
+            isLibrarian
+        ) {
+
+            return (
+
+                <BooksManagementPage
+
+                    searchQuery={searchQuery}
+
+                    onSearchChange={setSearchQuery}
+
+                    reservedBookIds={
+                        reservationData.reservedBookIds
+                    }
+
+                    borrowedBookIds={
+                        loanData.borrowedBookIds
+                    }
+
+                    loadError={
+                        reservationData.loadError ||
+                        loanData.loadError
+                    }
+
+                />
+
+            );
+        }
+
+        /* ========================================
+        LEVEL 2 — LIBRARIAN DASHBOARD
+        ======================================== */
+
+        if (
+            activePage === 'Dashboard' &&
+            isLibrarian
+        ) {
+            return (
+                <LibrarianDashboard
+                    user={user}
+                    reservedBookIds={
+                        reservationData.reservedBookIds
+                    }
+                    borrowedBookIds={
+                        loanData.borrowedBookIds
+                    }
+                    reservationLoadError={
+                        reservationData.loadError
+                    }
+                    loanLoadError={
+                        loanData.loadError
+                    }
+                    onNavigate={navigateTo}
+                />
+            );
+        }
 
         /* ========================================
         LEVEL 1 NOTIFICATIONS
@@ -1565,12 +1786,25 @@ function DashboardLayoutContent({
 
                             event.preventDefault();
 
-                            if (user.accessLevel !== 1) return;
+                            if (isLibrarian) {
 
+                                if (
+                                    activePage !== 'Archiving' &&
+                                    activePage !== 'Books Circulation' &&
+                                    activePage !== 'Books Reservation' &&
+                                    activePage !== 'Penalties'
+                                ) {
+                                    navigateTo('Books');
+                                }
+
+                                return;
+                            }
+
+                            if (user.accessLevel !== 1) return;
+                            
                             cancelPendingSearch();
 
                             if (searchQuery.trim()) {
-
                                 saveSearchHistory(
                                     user.idNumber,
                                     searchQuery
@@ -1578,9 +1812,7 @@ function DashboardLayoutContent({
                             }
 
                             if (activePage === 'Search Books') {
-
                                 setSelectedBookId(null);
-
                                 return;
                             }
 

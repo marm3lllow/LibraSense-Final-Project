@@ -1,0 +1,1425 @@
+
+/* ========================================
+   LIBRASENSE BOOKS MANAGEMENT
+   BASED ON ORIGINAL LIBRARIAN MOCKUP
+======================================== */
+
+.bm-page {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.bm-panel {
+    width: 100%;
+    min-width: 0;
+
+    padding: 1rem;
+
+    background: #ffffff;
+    border: 1px solid #e2e6f2;
+    border-radius: 10px;
+}
+
+/* ========================================
+   ALL BOOKS HEADER
+======================================== */
+
+.bm-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 0.75rem;
+
+    margin-bottom: 1rem;
+}
+
+.bm-heading h2 {
+    margin: 0;
+
+    color: #222939;
+
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.bm-search {
+    width: 220px;
+    max-width: 100%;
+    min-width: 0;
+    height: 36px;
+
+    padding: 0.5rem 0.75rem;
+
+    border: 1px solid #d6deec;
+    border-radius: 6px;
+
+    background: #ffffff;
+    color: #222939;
+
+    font-size: 0.75rem;
+}
+
+.bm-search::placeholder {
+    color: #8791a5;
+}
+
+.bm-search:focus {
+    border-color: #3f519d;
+    outline: 2px solid #dce4fa;
+}
+
+/* ========================================
+   SORTING BUTTONS
+======================================== */
+
+.bm-sort {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    gap: 0.5rem;
+
+    min-width: 0;
+}
+
+.bm-sort-label {
+    color: #68758d;
+    font-size: 0.75rem;
+}
+
+.bm-sort-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 32px;
+    max-width: 100%;
+
+    padding: 0.4rem 0.85rem;
+
+    border: 1px solid #3466e8;
+    border-radius: 999px;
+
+    background: #ffffff;
+    color: #3466e8;
+
+    font-size: 0.72rem;
+    font-weight: 500;
+
+    white-space: normal;
+
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+}
+
+.bm-sort-button.is-active {
+    background: #3466e8;
+    color: #ffffff;
+}
+
+.bm-sort-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.bm-sort-note {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 0.5rem;
+
+    margin: 0.65rem 0 1rem;
+
+    color: #8791a5;
+    font-size: 0.72rem;
+}
+
+.bm-clear-selection {
+    padding: 0;
+
+    border: none;
+    background: transparent;
+
+    color: #3466e8;
+    font-size: 0.72rem;
+}
+
+.bm-clear-selection:hover {
+    text-decoration: underline;
+}
+
+/* ========================================
+   DESKTOP INVENTORY TABLE
+======================================== */
+
+.bm-table-wrapper {
+    display: none;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    overflow-x: auto;
+}
+
+.bm-table {
+    width: 100%;
+    min-width: 760px;
+
+    border-collapse: collapse;
+
+    color: #526587;
+    font-size: 0.75rem;
+    text-align: left;
+}
+
+.bm-table th {
+    padding: 0.7rem 0.55rem;
+
+    background: #f3f5fa;
+    color: #526587;
+
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.bm-table td {
+    padding: 0.65rem 0.55rem;
+
+    border-bottom: 1px solid #e5e9f3;
+
+    vertical-align: middle;
+}
+
+.bm-table th:first-child,
+.bm-table td:first-child {
+    width: 34px;
+    text-align: center;
+}
+
+.bm-table th:nth-child(2),
+.bm-table td:nth-child(2) {
+    width: 34px;
+    text-align: center;
+}
+
+.bm-table td:nth-child(5) {
+    white-space: nowrap;
+}
+
+.bm-table td:last-child {
+    width: 82px;
+}
+
+.bm-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.bm-table tbody tr:hover {
+    background: #f8faff;
+}
+
+.bm-table tbody tr.is-selected {
+    background: #edf2ff;
+}
+
+/* ========================================
+   CHECKBOXES
+======================================== */
+
+.bm-page input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+
+    margin: 0;
+
+    accent-color: #3f519d;
+    cursor: pointer;
+
+    vertical-align: middle;
+}
+
+/* ========================================
+   CIRCULAR BOOK INITIALS
+======================================== */
+
+.bm-book-initial {
+    display: inline-grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 30px;
+    height: 30px;
+
+    border-radius: 50%;
+
+    color: #ffffff;
+
+    font-size: 0.8rem;
+    font-weight: 700;
+
+    line-height: 1;
+}
+
+/* ========================================
+   BOOK TITLE
+======================================== */
+
+.bm-title-button {
+    display: flex;
+    align-items: center;
+
+    gap: 0.55rem;
+
+    width: 100%;
+    min-width: 0;
+
+    padding: 0;
+
+    border: none;
+    background: transparent;
+
+    color: #222939;
+
+    font-size: inherit;
+    text-align: left;
+}
+
+.bm-title-button span:last-child {
+    overflow-wrap: anywhere;
+}
+
+.bm-title-button:hover span:last-child {
+    color: #3466e8;
+    text-decoration: underline;
+}
+
+/* ========================================
+   EDIT AND ARCHIVE ACTIONS
+======================================== */
+
+.bm-actions {
+    display: flex;
+    align-items: center;
+
+    gap: 0.35rem;
+}
+
+.bm-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 30px;
+    height: 30px;
+
+    padding: 0;
+
+    border: 1px solid;
+    border-radius: 6px;
+
+    background: #ffffff;
+
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+}
+
+.bm-edit {
+    border-color: #3466e8;
+    color: #3466e8;
+}
+
+.bm-edit:hover:not(:disabled) {
+    background: #3466e8;
+    color: #ffffff;
+}
+
+.bm-archive {
+    border-color: #b73543;
+    color: #b73543;
+}
+
+.bm-archive:hover:not(:disabled) {
+    background: #b73543;
+    color: #ffffff;
+}
+
+.bm-action:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   MOBILE BOOK LIST
+======================================== */
+
+.bm-mobile-list {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.bm-mobile-record {
+    display: grid;
+
+    grid-template-columns:
+        16px 38px minmax(0, 1fr);
+
+    align-items: start;
+    gap: 0.65rem;
+
+    padding: 0.85rem 0.35rem;
+
+    border-bottom: 1px solid #e5e9f3;
+}
+
+.bm-mobile-record > input {
+    margin-top: 0.65rem;
+}
+
+.bm-mobile-record > .bm-book-initial {
+    width: 36px;
+    height: 36px;
+
+    font-size: 0.95rem;
+}
+
+.bm-mobile-record:last-child {
+    border-bottom: none;
+}
+
+.bm-mobile-record.is-selected {
+    background: #edf2ff;
+}
+
+.bm-mobile-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 0.35rem;
+
+    min-width: 0;
+
+    overflow-wrap: anywhere;
+}
+
+.bm-mobile-title {
+    padding: 0;
+
+    border: none;
+    background: transparent;
+
+    color: #222939;
+    font-size: 0.85rem;
+    font-weight: 600;
+
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.bm-mobile-title:hover {
+    color: #3466e8;
+}
+
+.bm-mobile-info p {
+    margin: 0;
+
+    color: #68758d;
+    font-size: 0.75rem;
+}
+
+.bm-mobile-info .bm-actions {
+    margin-top: 0.35rem;
+}
+
+.bm-mobile-info .bm-action {
+    width: 40px;
+    height: 40px;
+}
+
+/* ========================================
+   EMPTY STATE
+======================================== */
+
+.bm-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 0.75rem;
+    min-height: 240px;
+
+    padding: 1rem;
+
+    color: #8796b8;
+    text-align: center;
+}
+
+.bm-empty h3 {
+    margin: 0;
+
+    color: #222939;
+    font-size: 0.95rem;
+}
+
+.bm-empty p {
+    margin: 0;
+
+    color: #68758d;
+    font-size: 0.8rem;
+}
+
+/* ========================================
+   BOOK DETAILS MODAL
+======================================== */
+
+.bm-dialog {
+    position: fixed;
+    inset: 0;
+
+    width: calc(100% - 2rem);
+    max-width: 500px;
+    max-height: calc(100dvh - 2rem);
+
+    margin: auto;
+    padding: 0;
+
+    border: none;
+    border-radius: 12px;
+
+    background: #ffffff;
+    color: #222939;
+
+    box-shadow: 0 20px 60px #0003;
+
+    overflow-y: auto;
+}
+
+.bm-dialog::backdrop {
+    background: rgba(20, 28, 48, 0.48);
+    backdrop-filter: blur(3px);
+}
+
+body:has(.bm-dialog[open]) {
+    overflow: hidden;
+}
+
+.bm-dialog-content {
+    display: flex;
+    flex-direction: column;
+
+    gap: 1rem;
+
+    padding: 1.5rem;
+}
+
+.bm-dialog-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.bm-dialog-heading h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.bm-close {
+    display: grid;
+    place-items: center;
+
+    width: 36px;
+    height: 36px;
+
+    border: none;
+    border-radius: 6px;
+
+    background: #edf1fc;
+    color: #3f519d;
+}
+
+.bm-dialog-book {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 1rem;
+}
+
+.bm-dialog-book .bm-book-initial {
+    width: 65px;
+    height: 65px;
+
+    font-size: 1.8rem;
+}
+
+.bm-dialog-book > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.bm-dialog-book h3 {
+    margin: 0 0 0.35rem;
+
+    font-size: 1rem;
+}
+
+.bm-dialog-book p {
+    margin: 0 0 0.5rem;
+
+    color: #68758d;
+    font-size: 0.8rem;
+}
+
+.bm-metadata {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 1rem;
+
+    margin: 0;
+    padding-top: 1rem;
+
+    border-top: 1px solid #e5e9f3;
+}
+
+.bm-metadata div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.bm-metadata dt {
+    margin-bottom: 0.3rem;
+
+    color: #788399;
+    font-size: 0.75rem;
+}
+
+.bm-metadata dd {
+    margin: 0;
+
+    color: #222939;
+    font-size: 0.8rem;
+}
+
+.bm-dialog-content > button {
+    min-height: 40px;
+}
+
+/* ========================================
+   MOBILE RESPONSIVE DESIGN
+======================================== */
+
+@media (max-width: 767px) {
+
+    .bm-panel {
+        padding: 0.85rem;
+    }
+
+    /* Retain only the global search on mobile */
+
+    .bm-search {
+        display: none;
+    }
+
+    .bm-sort-label {
+        flex-basis: 100%;
+    }
+
+    .bm-sort {
+        gap: 0.45rem;
+    }
+
+    .bm-sort-button {
+        min-height: 36px;
+
+        padding: 0.4rem 0.65rem;
+
+        font-size: 0.68rem;
+    }
+
+    .bm-dialog-content {
+        padding: 1rem;
+    }
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (min-width: 768px) {
+
+    .bm-panel {
+        padding: 1.25rem;
+    }
+
+    .bm-heading h2 {
+        font-size: 1.05rem;
+    }
+}
+
+/* ========================================
+   DESKTOP
+======================================== */
+
+@media (min-width: 1200px) {
+
+    .bm-table-wrapper {
+        display: block;
+    }
+
+    .bm-mobile-list {
+        display: none;
+    }
+
+    .bm-panel {
+        padding: 1.25rem;
+    }
+
+    .bm-table th,
+    .bm-table td {
+        padding: 0.65rem 0.55rem;
+    }
+}
+
+
+/* ========================================
+   MOBILE HORIZONTAL SCROLLABLE SORTING
+======================================== */
+
+@media (max-width: 767px) {
+
+    .bm-sort {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+
+        gap: 0.5rem;
+
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        padding: 4px 0 8px;
+
+        overscroll-behavior-x: contain;
+        scroll-behavior: smooth;
+
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .bm-sort::-webkit-scrollbar {
+        display: none;
+    }
+
+    .bm-sort-label {
+        flex: 0 0 auto;
+
+        white-space: nowrap;
+        font-size: 0.75rem;
+    }
+
+    .bm-sort-button {
+        flex: 0 0 auto;
+
+        min-height: 34px;
+        max-width: none;
+
+        padding: 0.45rem 0.85rem;
+
+        font-size: 0.72rem;
+        white-space: nowrap;
+
+        border-radius: 999px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .bm-sort {
+        scroll-behavior: auto;
+    }
+}
+
+
+/* ========================================
+   EDIT BOOK MODAL
+======================================== */
+
+.bm-edit-dialog {
+    max-width: 540px;
+}
+
+.bm-edit-heading {
+    display: flex;
+    align-items: center;
+
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.bm-edit-icon {
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    background: #edf1fc;
+    color: #3f519d;
+
+    border-radius: 8px;
+}
+
+.bm-edit-heading h2 {
+    margin: 0;
+
+    color: #222939;
+    font-size: 1.1rem;
+}
+
+.bm-edit-heading p {
+    margin: 0.25rem 0 0;
+
+    color: #68758d;
+    font-size: 0.75rem;
+}
+
+.bm-edit-dialog .bm-dialog-heading {
+    gap: 0.75rem;
+
+    padding-bottom: 1rem;
+
+    border-bottom: 1px solid #e5e9f3;
+}
+
+.bm-edit-dialog .bm-close {
+    flex-shrink: 0;
+}
+
+/* ========================================
+   EDIT BOOK FORM
+======================================== */
+
+.bm-edit-form {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.9rem;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.bm-edit-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 0.85rem;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.bm-edit-form label {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.4rem;
+
+    min-width: 0;
+
+    color: #526587;
+
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+/* ========================================
+   FORM FIELDS
+======================================== */
+
+.bm-edit-form input,
+.bm-edit-form select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 42px;
+
+    padding: 0.65rem 0.75rem;
+
+    border: 1px solid #d6deec;
+    border-radius: 6px;
+
+    background: #ffffff;
+    color: #222939;
+
+    font-size: 0.8rem;
+    font-weight: 400;
+
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.bm-edit-form input::placeholder {
+    color: #8791a5;
+}
+
+.bm-edit-form input:focus,
+.bm-edit-form select:focus {
+    border-color: #3f519d;
+
+    outline: 2px solid #dce4fa;
+    outline-offset: 1px;
+}
+
+/* Read-only information */
+
+.bm-edit-form input[readonly] {
+    background: #f3f5fa;
+    color: #68758d;
+
+    cursor: default;
+}
+
+/* ========================================
+   FORM ACTIONS
+======================================== */
+
+.bm-edit-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    flex-wrap: wrap;
+
+    gap: 0.65rem;
+
+    padding-top: 1rem;
+    margin-top: 0.25rem;
+
+    border-top: 1px solid #e5e9f3;
+}
+
+.bm-edit-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 0.5rem;
+
+    min-height: 42px;
+
+    padding: 0.65rem 1rem;
+
+    font-size: 0.8rem;
+}
+
+/* ========================================
+   VALIDATION MESSAGE
+======================================== */
+
+.bm-edit-error {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 0.5rem;
+
+    padding: 0.8rem;
+
+    background: #fff0f0;
+    color: #b73543;
+
+    border: 1px solid #f1d1d6;
+    border-radius: 6px;
+
+    font-size: 0.75rem;
+
+    line-height: 1.6;
+}
+
+.bm-edit-error svg {
+    flex-shrink: 0;
+}
+
+.bm-edit-error span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* ========================================
+   SUCCESS MESSAGE
+======================================== */
+
+.bm-edit-success {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 0.75rem;
+
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+
+    border: 1px solid #cde6d9;
+    border-radius: 6px;
+
+    background: #e6f4ed;
+    color: #168453;
+
+    font-size: 0.8rem;
+}
+
+.bm-edit-success span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.bm-edit-success button {
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 30px;
+    height: 30px;
+
+    padding: 0;
+
+    border: none;
+    border-radius: 4px;
+
+    background: transparent;
+    color: #168453;
+}
+
+.bm-edit-success button:hover {
+    background: #d4ebdf;
+}
+
+/* ========================================
+   MODAL ANIMATION
+======================================== */
+
+.bm-edit-dialog[open] {
+    animation: bm-edit-appear 0.2s ease-out;
+}
+
+@keyframes bm-edit-appear {
+
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ========================================
+   MOBILE RESPONSIVE FORM
+======================================== */
+
+@media (max-width: 479px) {
+
+    .bm-edit-dialog {
+        max-width: 380px;
+    }
+
+    .bm-edit-dialog .bm-dialog-content {
+        padding: 1rem;
+    }
+
+    .bm-edit-grid {
+        grid-template-columns:
+            minmax(0, 1fr);
+
+        gap: 0.75rem;
+    }
+
+    .bm-edit-form {
+        gap: 0.75rem;
+    }
+
+    .bm-edit-form input,
+    .bm-edit-form select {
+        font-size: 16px;
+    }
+
+    .bm-edit-actions {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 0.5rem;
+    }
+
+    .bm-edit-actions button {
+        width: 100%;
+        min-width: 0;
+
+        padding: 0.65rem 0.4rem;
+
+        white-space: normal;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .bm-edit-dialog[open] {
+        animation: none;
+    }
+}
+
+
+/* ========================================
+   BULK BOOK SELECTION ACTIONS
+======================================== */
+
+.bm-selection-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    gap: 0.65rem;
+
+    min-width: 0;
+}
+
+.bm-selected-count {
+    color: #526587;
+
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.bm-bulk-archive {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 0.4rem;
+
+    min-height: 34px;
+
+    padding: 0.4rem 0.75rem;
+
+    border: 1px solid #b73543;
+    border-radius: 6px;
+
+    background: #ffffff;
+    color: #b73543;
+
+    font-size: 0.72rem;
+
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+}
+
+.bm-bulk-archive:hover {
+    background: #b73543;
+    color: #ffffff;
+}
+
+/* ========================================
+   ARCHIVE CONFIRMATION MODAL
+======================================== */
+
+.bm-archive-dialog {
+    max-width: 430px;
+}
+
+.bm-archive-icon {
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 50px;
+    height: 50px;
+
+    border-radius: 50%;
+
+    background: #fff0f0;
+    color: #b73543;
+}
+
+.bm-archive-description h2 {
+    margin: 0 0 0.65rem;
+
+    color: #222939;
+
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.bm-archive-description p {
+    margin: 0;
+
+    color: #526587;
+
+    font-size: 0.85rem;
+    line-height: 1.65;
+
+    overflow-wrap: anywhere;
+}
+
+/* ========================================
+   MULTIPLE SELECTED BOOKS
+======================================== */
+
+.bm-archive-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.5rem;
+
+    max-height: 180px;
+
+    margin: 0;
+    padding: 0.75rem;
+
+    border: 1px solid #e5e9f3;
+    border-radius: 6px;
+
+    background: #f8f9fc;
+
+    list-style: none;
+    overflow-y: auto;
+}
+
+.bm-archive-list li {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.2rem;
+
+    padding: 0.5rem 0;
+
+    border-bottom: 1px solid #e5e9f3;
+
+    font-size: 0.8rem;
+
+    overflow-wrap: anywhere;
+}
+
+.bm-archive-list li:last-child {
+    border-bottom: none;
+}
+
+.bm-archive-list small {
+    color: #788399;
+    font-size: 0.7rem;
+}
+
+/* ========================================
+   ARCHIVE INFORMATION NOTICE
+======================================== */
+
+.bm-archive-notice {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 0.6rem;
+
+    padding: 0.85rem;
+
+    border-radius: 6px;
+
+    background: #fff5e8;
+    color: #94621f;
+}
+
+.bm-archive-notice svg {
+    flex-shrink: 0;
+}
+
+.bm-archive-notice p {
+    margin: 0;
+
+    font-size: 0.75rem;
+    line-height: 1.65;
+}
+
+/* ========================================
+   CONFIRMATION ACTIONS
+======================================== */
+
+.bm-archive-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+
+    gap: 0.65rem;
+
+    padding-top: 1rem;
+
+    border-top: 1px solid #e5e9f3;
+}
+
+.bm-archive-actions button {
+    min-height: 42px;
+
+    padding: 0.6rem 0.85rem;
+
+    font-size: 0.8rem;
+}
+
+.bm-confirm-archive {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 0.45rem;
+
+    border: 1px solid #b73543;
+    border-radius: 6px;
+
+    background: #b73543;
+    color: #ffffff;
+
+    font-weight: 500;
+
+    transition: background-color 0.2s;
+}
+
+.bm-confirm-archive:hover:not(:disabled) {
+    background: #982a37;
+}
+
+.bm-confirm-archive:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   ARCHIVE MODAL ANIMATION
+======================================== */
+
+.bm-archive-dialog[open] {
+    animation: bm-edit-appear 0.2s ease-out;
+}
+
+/* ========================================
+   MOBILE RESPONSIVENESS
+======================================== */
+
+@media (max-width: 479px) {
+
+    .bm-selection-actions {
+        width: 100%;
+    }
+
+    .bm-bulk-archive {
+        margin-left: auto;
+    }
+
+    .bm-archive-dialog .bm-dialog-content {
+        padding: 1rem;
+    }
+
+    .bm-archive-actions {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+        gap: 0.5rem;
+    }
+
+    .bm-archive-actions button {
+        width: 100%;
+        min-width: 0;
+
+        padding: 0.6rem 0.4rem;
+
+        white-space: normal;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .bm-archive-dialog[open] {
+        animation: none;
+    }
+}
+
+
+/* ========================================
+   ARCHIVE REASON SELECTION
+======================================== */
+
+.bm-archive-reason {
+    display: flex;
+    flex-direction: column;
+
+    gap: 0.5rem;
+
+    width: 100%;
+    min-width: 0;
+}
+
+.bm-archive-reason label {
+    color: #526587;
+
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+
+.bm-archive-reason select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+
+    padding: 0.65rem 2.5rem 0.65rem 0.75rem;
+
+    border: 1px solid #d6deec;
+    border-radius: 6px;
+
+    background-color: #ffffff;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2340519a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 18px;
+
+    color: #222939;
+    font-size: 0.8rem;
+
+    cursor: pointer;
+}
