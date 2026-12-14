@@ -14,6 +14,12 @@ export type BookFormat =
     | 'Physical Book'
     | 'E-book';
 
+export interface CatalogVerification {
+    signature: string;
+    verifiedBy: number;
+    verifiedAt: string;
+}
+
 export interface Book {
     id: string;
     title: string;
@@ -25,6 +31,11 @@ export interface Book {
     callNumber: string;
     shelfLocation: string;
     color: 'blue' | 'green' | 'orange';
+
+    publisher?: string;
+    edition?: string;
+    isbn?: string;
+    catalogVerification?: CatalogVerification | null;
 }
 
 /* ========================================
@@ -33,12 +44,9 @@ export interface Book {
 
 export type BookMetadata = Pick<
     Book,
-    | 'title'
-    | 'author'
-    | 'category'
-    | 'year'
-    | 'callNumber'
-    | 'shelfLocation'
+    'title' | 'author' | 'category' | 'year' |
+    'callNumber' | 'shelfLocation' | 'publisher' |
+    'edition' | 'isbn' | 'catalogVerification'
 >;
 
 interface StoredBookEdit extends BookMetadata {
@@ -316,7 +324,23 @@ function isValidStoredEdit(
 
         typeof record.callNumber === 'string' &&
 
-        typeof record.shelfLocation === 'string'
+        typeof record.shelfLocation === 'string' &&
+
+        (record.publisher === undefined || typeof record.publisher === 'string') &&
+        (record.edition === undefined || typeof record.edition === 'string') &&
+        (record.isbn === undefined || typeof record.isbn === 'string') &&
+
+        (
+            record.catalogVerification === undefined ||
+            record.catalogVerification === null ||
+            (
+                typeof record.catalogVerification === 'object' &&
+                typeof record.catalogVerification.signature === 'string' &&
+                Number.isInteger(record.catalogVerification.verifiedBy) &&
+                typeof record.catalogVerification.verifiedAt === 'string' &&
+                Number.isFinite(Date.parse(record.catalogVerification.verifiedAt))
+            )
+        )
     );
 }
 
@@ -357,33 +381,26 @@ function readStoredEdits(): StoredBookEdit[] {
    APPLY SAVED CHANGES TO ORIGINAL BOOKS
 ======================================== */
 
-function createCatalog(
-    edits: StoredBookEdit[]
-): Book[] {
-
-    const editsById = new Map(
-        edits.map((edit) => [edit.id, edit])
-    );
+function createCatalog(edits: StoredBookEdit[]): Book[] {
+    const editsById = new Map(edits.map((edit) => [edit.id, edit]));
 
     return initialBookCatalog.map((book) => {
-
         const edit = editsById.get(book.id);
 
-        if (!edit) {
-            return { ...book };
-        }
+        if (!edit) return { ...book };
 
         return {
-
             ...book,
-
             title: edit.title,
             author: edit.author,
             category: edit.category,
             year: edit.year,
             callNumber: edit.callNumber,
-            shelfLocation: edit.shelfLocation
-
+            shelfLocation: edit.shelfLocation,
+            publisher: edit.publisher ?? book.publisher ?? '',
+            edition: edit.edition ?? book.edition ?? '',
+            isbn: edit.isbn ?? book.isbn ?? '',
+            catalogVerification: edit.catalogVerification
         };
     });
 }
@@ -609,118 +626,90 @@ function publishCatalog(
 ======================================== */
 
 export function updateBookMetadata(
-
     bookId: string,
-
     metadata: BookMetadata
-
 ): CatalogResult {
-
-    const originalBook =
-        initialBookCatalog.find(
-            (book) => book.id === bookId
-        );
+    const originalBook = initialBookCatalog.find((book) => book.id === bookId);
 
     if (!originalBook) {
-
-        return {
-            success: false,
-            message: 'Book record not found.'
-        };
-    }
-
-    /* Normalize editable fields */
-
-    const updatedEdit: StoredBookEdit = {
-
-        id: bookId,
-
-        title: metadata.title.trim(),
-
-        author:
-            metadata.author.trim() ||
-            'Not specified',
-
-        category: metadata.category,
-
-        year: metadata.year,
-
-        callNumber:
-            metadata.callNumber.trim() ||
-            'Not assigned',
-
-        shelfLocation:
-            metadata.shelfLocation.trim() ||
-            (
-                originalBook.format === 'E-book'
-                    ? 'E-resource'
-                    : 'Not assigned'
-            )
-    };
-
-    /* Validate updated book information */
-
-    if (!isValidStoredEdit(updatedEdit)) {
-
-        return {
-            success: false,
-            message:
-                'Please provide a valid title, category, and publication year.'
-        };
+        return { success: false, message: 'Book record not found.' };
     }
 
     try {
+        const existingEdits = readStoredEdits();
+        const latestCatalog = createCatalog(existingEdits);
+        const currentBook = latestCatalog.find((book) => book.id === bookId) ?? originalBook;
 
-        const existingEdits =
-            readStoredEdits();
+        const updatedEdit: StoredBookEdit = {
+            id: bookId,
+            title: metadata.title.trim(),
+            author: metadata.author.trim() || 'Not specified',
+            category: metadata.category,
+            year: metadata.year,
+            callNumber: metadata.callNumber.trim() || 'Not assigned',
+            shelfLocation: metadata.shelfLocation.trim() ||
+                (originalBook.format === 'E-book' ? 'E-resource' : 'Not assigned'),
+
+            publisher: (metadata.publisher ?? currentBook.publisher ?? '').trim(),
+            edition: (metadata.edition ?? currentBook.edition ?? '').trim(),
+            isbn: (metadata.isbn ?? currentBook.isbn ?? '').trim(),
+
+            catalogVerification: metadata.catalogVerification === undefined
+                ? currentBook.catalogVerification
+                : metadata.catalogVerification
+        };
+
+        if (!isValidStoredEdit(updatedEdit)) {
+            return {
+                success: false,
+                message: 'Please provide valid book information.'
+            };
+        }
+
+        // Reject duplicate call numbers assigned to different titles.
+        const normalize = (value: string) =>
+            value.trim().replace(/\s+/g, ' ').toLowerCase();
+
+        const callNumber = normalize(updatedEdit.callNumber);
+
+        if (callNumber && callNumber !== 'not assigned') {
+            const duplicate = latestCatalog.find((book) =>
+                book.id !== bookId &&
+                normalize(book.callNumber) === callNumber &&
+                normalize(book.title) !== normalize(updatedEdit.title)
+            );
+
+            if (duplicate) {
+                return {
+                    success: false,
+                    message: `This call number is already assigned to "${duplicate.title}".`
+                };
+            }
+        }
 
         const updatedEdits = [
-
-            ...existingEdits.filter(
-                (edit) => edit.id !== bookId
-            ),
-
+            ...existingEdits.filter((edit) => edit.id !== bookId),
             updatedEdit
-
         ];
 
-        const updatedCatalog =
-            createCatalog(updatedEdits);
-
-        /* Save changes before updating the interface */
+        const updatedCatalog = createCatalog(updatedEdits);
 
         window.localStorage.setItem(
-
-            CATALOG_STORAGE_KEY,
-
-            JSON.stringify(updatedEdits)
-
+            CATALOG_STORAGE_KEY, JSON.stringify(updatedEdits)
         );
-
-        /* Update the shared catalog */
 
         publishCatalog(updatedCatalog);
 
         return {
-
             success: true,
-
-            message:
-                'Book information updated successfully.',
-
+            message: 'Book information updated successfully.',
             book: getBookById(bookId)
-
         };
 
     } catch {
-
         return {
-
             success: false,
-
-            message:
-                'Unable to save catalog changes. Please try again.'
-
+            message: 'Unable to save catalog changes. Please try again.'
         };
     }
 }
