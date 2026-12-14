@@ -60,6 +60,7 @@ import ArchivingPage from '../../pages/librarian/ArchivingPage';
 import BooksCirculationPage from '../../pages/librarian/BooksCirculationPage';
 import BooksReservationPage from '../../pages/librarian/BooksReservationPage';
 import PenaltiesPage from '../../pages/librarian/PenaltiesPage';
+import CatalogingPage from '../../pages/librarian/CatalogingPage';
 
 import '../../styles/dashboard.css';
 
@@ -491,6 +492,17 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
     // Page content rendering
     function renderPage() {
 
+        // Shared Level 2: Smart Cataloging
+        if (activePage === 'Cataloging' && isLibraryOperator) {
+            return (
+                <CatalogingPage
+                    user={user}
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                />
+            );
+        }
+
         // Shared Level 2: Penalties
         if (activePage === 'Penalties' && isLibraryOperator) {
             return (
@@ -872,7 +884,8 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                 activePage !== 'Archiving' &&
                                 activePage !== 'Books Circulation' &&
                                 activePage !== 'Books Reservation' &&
-                                activePage !== 'Penalties'
+                                activePage !== 'Penalties' &&
+                                activePage !== 'Cataloging'
                             ) {
                                 navigateTo('Books');
                             }
