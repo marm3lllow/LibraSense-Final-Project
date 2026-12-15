@@ -689,7 +689,7 @@ export function getLevelOneAccounts(
     actorId: number
 ): User[] {
 
-    if (!isAuthorizedLibraryOperator(actorId)) {
+    if ( !isAuthorizedLibraryOperator(actorId) && !isAuthorizedHeadLibrarian(actorId) ) {
         return [];
     }
 

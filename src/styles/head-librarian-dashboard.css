@@ -1,0 +1,848 @@
+/* ========================================
+   HEAD LIBRARIAN EXECUTIVE DASHBOARD
+======================================== */
+
+.hd-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 100%;
+    min-width: 0;
+}
+
+.hd-page-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* ========================================
+   STATISTIC CARDS
+======================================== */
+
+.hd-statistics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.hd-stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 0.75rem;
+    min-width: 0;
+    min-height: 145px;
+    padding: 1.25rem;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-bottom: 3px solid #3168e9;
+    border-radius: var(--radius-lg);
+
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.hd-stat-card:hover {
+    background: #f8faff;
+    border-color: #9eacd4;
+}
+
+.hd-stat-card.hd-purple {
+    border-bottom-color: #7963bd;
+}
+
+.hd-stat-card.hd-orange {
+    border-bottom-color: #e6a34c;
+}
+
+.hd-stat-card.hd-cyan {
+    border-bottom-color: #38b9df;
+}
+
+.hd-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    background: #edf1fc;
+    color: var(--color-brand);
+    border-radius: 7px;
+}
+
+.hd-stat-card strong {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.hd-stat-card > span {
+    color: var(--color-muted);
+    font-size: 0.8rem;
+}
+
+/* ========================================
+   DASHBOARD PANELS
+======================================== */
+
+.hd-content-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.hd-panel {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    padding: 1.25rem;
+
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.hd-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.hd-panel-header h2 {
+    margin: 0;
+
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.hd-panel-header p {
+    margin: 0.5rem 0 0;
+
+    color: var(--color-muted);
+    font-size: 0.75rem;
+}
+
+/* ========================================
+   CIRCULATION SNAPSHOT CHART
+======================================== */
+
+.hd-chart {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    align-items: end;
+    gap: 1rem;
+
+    padding: 1.5rem 0.5rem 0.5rem;
+}
+
+.hd-chart-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.hd-bar-track {
+    position: relative;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+
+    width: 100%;
+    height: 160px;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.hd-bar {
+    position: relative;
+
+    width: 55%;
+    max-width: 55px;
+
+    border-radius: 6px 6px 0 0;
+
+    transition: height 0.3s ease;
+}
+
+.hd-bar-blue {
+    background: linear-gradient(
+        to top,
+        #40519a,
+        #7791dc
+    );
+}
+
+.hd-bar-green {
+    background: linear-gradient(
+        to top,
+        #168453,
+        #65bc9b
+    );
+}
+
+.hd-bar-purple {
+    background: linear-gradient(
+        to top,
+        #6251a7,
+        #a798df
+    );
+}
+
+.hd-bar-orange {
+    background: linear-gradient(
+        to top,
+        #c17b29,
+        #f3bb74
+    );
+}
+
+.hd-bar-value {
+    position: absolute;
+
+    top: -22px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    color: var(--color-text);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.hd-chart-label {
+    color: var(--color-muted);
+    font-size: 0.75rem;
+}
+
+.hd-chart-note {
+    margin: 1rem 0;
+
+    color: var(--color-muted);
+    font-size: 0.75rem;
+    line-height: 1.6;
+}
+
+.hd-view-button {
+    align-self: flex-end;
+    margin-top: auto;
+}
+
+/* ========================================
+   NEEDS YOUR ATTENTION
+======================================== */
+
+.hd-attention-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.hd-attention-item {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+
+    width: 100%;
+    min-height: 80px;
+    padding: 1rem;
+
+    background: #f8faff;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+
+    text-align: left;
+    cursor: pointer;
+
+    transition: background 0.2s ease;
+}
+
+.hd-attention-item:hover {
+    background: #edf1fc;
+}
+
+.hd-attention-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+
+    border-radius: 8px;
+
+    background: #e1e7fb;
+    color: var(--color-brand);
+}
+
+.hd-attention-icon.hd-purple {
+    background: #eeeafd;
+    color: #6251a7;
+}
+
+.hd-attention-icon.hd-orange {
+    background: #fff1dc;
+    color: #ad641c;
+}
+
+.hd-attention-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.hd-attention-info strong {
+    color: var(--color-text);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.hd-attention-info small {
+    color: var(--color-muted);
+    font-size: 0.7rem;
+    line-height: 1.5;
+}
+
+.hd-attention-count {
+    color: var(--color-brand);
+    font-size: 1.25rem;
+}
+
+.hd-attention-arrow {
+    flex-shrink: 0;
+    color: var(--color-muted);
+}
+
+/* ========================================
+   EMPTY STATES AND NOTICES
+======================================== */
+
+.hd-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 220px;
+    gap: 0.75rem;
+
+    color: var(--color-muted);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.hd-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+
+    padding: 1rem;
+
+    background: #e1e7fb;
+    color: var(--color-brand);
+    border-radius: 8px;
+
+    font-size: 0.75rem;
+    line-height: 1.7;
+}
+
+.hd-notice svg {
+    flex-shrink: 0;
+}
+
+.hd-notice.hd-error {
+    background: #fce8e8;
+    color: var(--color-error);
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+======================================== */
+
+@media (min-width: 768px) {
+
+    .hd-statistics {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr));
+    }
+
+}
+
+@media (min-width: 1200px) {
+
+    .hd-content-grid {
+        grid-template-columns:
+            minmax(0, 1.4fr)
+            minmax(0, 1fr);
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .hd-statistics {
+        gap: 0.75rem;
+    }
+
+    .hd-stat-card {
+        padding: 1rem;
+        min-height: 130px;
+    }
+
+    .hd-stat-card strong {
+        font-size: 1.5rem;
+    }
+
+    .hd-panel {
+        padding: 1rem;
+    }
+
+    .hd-chart {
+        gap: 0.5rem;
+    }
+
+    .hd-chart-label {
+        font-size: 0.65rem;
+    }
+
+    .hd-attention-item {
+        padding: 0.75rem;
+        gap: 0.5rem;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .hd-stat-card,
+    .hd-bar,
+    .hd-attention-item {
+        transition: none;
+    }
+
+}
+
+/* ========================================
+   EXECUTIVE DASHBOARD — MOCKUP REVISION
+======================================== */
+
+.hd-executive-page {
+    gap: 1.25rem;
+}
+
+/* ========================================
+   COMPACT STATISTIC CARDS
+======================================== */
+
+.hd-executive-page .hd-statistics {
+    gap: 0.85rem;
+}
+
+.hd-executive-page .hd-stat-card {
+    justify-content: center;
+    align-items: flex-start;
+
+    gap: 0.5rem;
+
+    min-height: 110px;
+
+    padding: 1rem 1.25rem;
+
+    border-bottom-width: 3px;
+
+    border-radius: 10px;
+
+    box-shadow: 0 2px 5px rgba(34, 41, 57, 0.03);
+}
+
+.hd-executive-page .hd-stat-card strong {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.hd-executive-page .hd-stat-card > span {
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--color-muted);
+}
+
+.hd-executive-page .hd-stat-card.hd-blue {
+    border-bottom-color: #3168e9;
+}
+
+.hd-executive-page .hd-stat-card.hd-purple {
+    border-bottom-color: #6251a7;
+}
+
+.hd-executive-page .hd-stat-card.hd-cyan {
+    border-bottom-color: #38b9df;
+}
+
+.hd-executive-page .hd-stat-card.hd-lavender {
+    border-bottom-color: #9684d8;
+}
+
+/* ========================================
+   DASHBOARD PANELS
+======================================== */
+
+.hd-executive-page .hd-content-grid {
+    display: grid;
+
+    grid-template-columns: 1fr;
+
+    align-items: stretch;
+
+    gap: 1rem;
+}
+
+.hd-executive-page .hd-panel {
+    min-height: 310px;
+
+    padding: 0;
+
+    overflow: hidden;
+
+    border-radius: 10px;
+}
+
+.hd-executive-page .hd-panel-header {
+    padding: 1.15rem 1.25rem;
+
+    margin: 0;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.hd-executive-page .hd-panel-header h2 {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* ========================================
+   HORIZONTAL CIRCULATION CHART
+======================================== */
+
+.hd-snapshot-content {
+    padding: 1.25rem;
+}
+
+.hd-horizontal-chart {
+    display: flex;
+    flex-direction: column;
+
+    gap: 1.5rem;
+}
+
+.hd-horizontal-row {
+    display: grid;
+
+    grid-template-columns: 80px minmax(0, 1fr);
+
+    align-items: center;
+
+    gap: 0.75rem;
+}
+
+.hd-horizontal-label {
+    color: var(--color-muted);
+
+    font-size: 0.8rem;
+}
+
+.hd-horizontal-track {
+    display: flex;
+
+    align-items: center;
+
+    gap: 0.5rem;
+
+    min-width: 0;
+
+    padding-right: 2rem;
+}
+
+.hd-horizontal-bar {
+    flex-shrink: 0;
+
+    height: 15px;
+
+    background: linear-gradient(
+        to right,
+        #405bb3,
+        #5a7ce2
+    );
+
+    border-radius: 999px;
+
+    transition: width 0.3s ease;
+}
+
+.hd-horizontal-value {
+    flex-shrink: 0;
+
+    color: var(--color-muted);
+
+    font-size: 0.75rem;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.hd-executive-page .hd-chart-note {
+    margin: 1.5rem 0 0;
+
+    font-size: 0.7rem;
+
+    color: var(--color-muted);
+
+    line-height: 1.6;
+}
+
+/* ========================================
+   NEEDS YOUR ATTENTION
+======================================== */
+
+.hd-executive-page .hd-attention-list {
+    gap: 0;
+}
+
+.hd-executive-page .hd-attention-item {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: flex-start;
+
+    gap: 0.85rem;
+
+    min-height: 65px;
+
+    padding: 1rem 1.25rem;
+
+    background: var(--color-surface);
+
+    border: none;
+
+    border-bottom: 1px solid var(--color-border);
+
+    border-radius: 0;
+
+    text-align: left;
+}
+
+.hd-executive-page .hd-attention-item:last-child {
+    border-bottom: none;
+}
+
+.hd-executive-page .hd-attention-item:hover {
+    background: #f8faff;
+}
+
+.hd-executive-page .hd-attention-count {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-width: 30px;
+    height: 30px;
+
+    padding: 0.25rem;
+
+    flex-shrink: 0;
+
+    border-radius: 6px;
+
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.hd-count-warning {
+    background: #fff1dc;
+    color: #ad641c !important;
+}
+
+.hd-count-danger {
+    background: #fce8e8;
+    color: #c33d47 !important;
+}
+
+.hd-count-primary {
+    background: #e1e7fb;
+    color: #40519a !important;
+}
+
+.hd-attention-title {
+    color: var(--color-text);
+
+    font-size: 0.8rem;
+    font-weight: 400;
+
+    line-height: 1.5;
+}
+
+/* ========================================
+   VIEW REPORTS — PAGE HEADING
+======================================== */
+
+.ls-page-heading:has(.hd-reports-button) {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 1rem;
+}
+
+.hd-reports-button {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    min-height: 40px;
+
+    padding: 0.65rem 1rem;
+
+    font-size: 0.8rem;
+
+    white-space: nowrap;
+
+    margin-left: auto;
+}
+
+/* ========================================
+   RESPONSIVENESS
+======================================== */
+
+@media (min-width: 1200px) {
+
+    .hd-executive-page .hd-content-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 767px) {
+
+    .hd-executive-page .hd-stat-card {
+        min-height: 95px;
+
+        padding: 0.85rem 1rem;
+    }
+
+    .hd-executive-page .hd-stat-card strong {
+        font-size: 1.65rem;
+    }
+
+    .hd-executive-page .hd-stat-card > span {
+        font-size: 0.75rem;
+    }
+
+    .hd-executive-page .hd-panel {
+        min-height: 280px;
+    }
+
+    .hd-horizontal-row {
+        grid-template-columns:
+            65px minmax(0, 1fr);
+
+        gap: 0.5rem;
+    }
+
+    .hd-horizontal-label {
+        font-size: 0.75rem;
+    }
+
+    .hd-horizontal-bar {
+        height: 12px;
+    }
+
+    .hd-reports-button {
+        min-height: 36px;
+
+        font-size: 0.75rem;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .hd-horizontal-bar {
+        transition: none;
+    }
+
+}
+
+/* ========================================
+   EXECUTIVE DASHBOARD HEADER ALIGNMENT
+======================================== */
+
+.ls-page-heading.hd-executive-heading {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    gap: 1rem;
+}
+
+.hd-executive-heading > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.hd-executive-heading .hd-reports-button {
+    align-self: center;
+
+    margin: 0 0 0 auto;
+
+    flex-shrink: 0;
+
+    width: auto;
+    min-height: 40px;
+
+    white-space: nowrap;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 480px) {
+
+    .ls-page-heading.hd-executive-heading {
+        flex-wrap: wrap;
+    }
+
+    .hd-executive-heading .hd-reports-button {
+        margin-left: auto;
+    }
+
+}
