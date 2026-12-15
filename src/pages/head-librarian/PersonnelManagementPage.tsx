@@ -7,6 +7,12 @@ import {
     setLevelTwoAccountStatus
 } from '../../services/auth.service';
 
+import {
+    getPendingArchiveRequests,
+    approveArchiveRequest,
+    rejectArchiveRequest
+} from '../../data/books';
+
 import type { User } from '../../types/user';
 
 import '../../styles/accounts.css';
@@ -22,6 +28,10 @@ export default function PersonnelManagementPage({
         () => getLevelTwoAccounts(user.userId)
     );
 
+    const [archiveRequests, setArchiveRequests] = useState(
+        () => getPendingArchiveRequests()
+    );
+
     const [search, setSearch] = useState('');
     const [roleFilter, setRoleFilter] = useState('all');
     const [statusFilter, setStatusFilter] = useState('all');
@@ -34,6 +44,24 @@ export default function PersonnelManagementPage({
 
     function refreshAccounts() {
         setAccounts(getLevelTwoAccounts(user.userId));
+    }
+
+    function refreshArchiveRequests() {
+        setArchiveRequests(getPendingArchiveRequests());
+    }
+
+    function handleApproveArchive(requestId: string) {
+        const result = approveArchiveRequest(requestId);
+        setIsError(!result.success);
+        setMessage(result.message);
+        refreshArchiveRequests();
+    }
+
+    function handleRejectArchive(requestId: string) {
+        const result = rejectArchiveRequest(requestId);
+        setIsError(!result.success);
+        setMessage(result.message);
+        refreshArchiveRequests();
     }
 
     function openCreateForm() {
@@ -140,6 +168,74 @@ export default function PersonnelManagementPage({
 
     return (
         <section className="accounts-section">
+            <div style={{ marginBottom: '2rem' }}>
+                <div className="accounts-header">
+                    <div>
+                        <h2>Book Archive Approval Requests</h2>
+                        <p>
+                            Review and approve or decline book archive requests submitted by Librarians.
+                        </p>
+                    </div>
+                </div>
+
+                {archiveRequests.length === 0 ? (
+                    <div className="accounts-empty">
+                        <h3>No pending archive requests</h3>
+                        <p>All librarian archive requests have been reviewed.</p>
+                    </div>
+                ) : (
+                    <div className="accounts-table-wrapper">
+                        <table className="accounts-table">
+                            <thead>
+                                <tr>
+                                    <th>Book(s)</th>
+                                    <th>Book ID(s)</th>
+                                    <th>Reason</th>
+                                    <th>Requested By</th>
+                                    <th>Date Requested</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {archiveRequests.map((req) => (
+                                    <tr key={req.id}>
+                                        <td>{req.bookTitles.join(', ')}</td>
+                                        <td>{req.bookIds.join(', ')}</td>
+                                        <td>{req.reason}</td>
+                                        <td>{req.requestedBy}</td>
+                                        <td>
+                                            {new Date(req.requestedAt).toLocaleDateString('en-PH', {
+                                                month: 'short',
+                                                day: 'numeric',
+                                                year: 'numeric'
+                                            })}
+                                        </td>
+                                        <td>
+                                            <div className="account-actions">
+                                                <button
+                                                    type="button"
+                                                    className="approve-button"
+                                                    onClick={() => handleApproveArchive(req.id)}
+                                                >
+                                                    Approve
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="reject-button"
+                                                    onClick={() => handleRejectArchive(req.id)}
+                                                >
+                                                    Reject
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
+
             <div className="accounts-header">
                 <div>
                     <h2>Library Personnel Management</h2>

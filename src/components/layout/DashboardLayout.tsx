@@ -8,7 +8,7 @@ import {
     LayoutDashboard, Search, LibraryBig, BookOpen, CalendarCheck,
     Library, Heart, History, Bell, Book, ArrowLeftRight, Users,
     ClipboardList, Archive, Receipt, Package, ChartNoAxesCombined,
-    FileText, ShieldCheck, Settings, ChevronDown, PanelLeftClose, ArrowLeft
+  FileText, ShieldCheck, Settings, PanelLeftClose, ArrowLeft
 } from 'lucide-react';
 
 import type { User } from '../../types/user';
@@ -41,7 +41,6 @@ import type { LibraryNotification } from '../../types/notification';
 import { getEBookById } from '../../data/ebooks';
 
 import MemberManagementPage from '../../pages/librarian/MemberManagementPage';
-import PersonnelManagementPage from '../../pages/head-librarian/PersonnelManagementPage';
 
 import LibraryUserDashboard from '../../pages/library-user/LibraryUserDashboard';
 import SearchBooksPage from '../../pages/library-user/SearchBooksPage';
@@ -61,6 +60,8 @@ import BooksCirculationPage from '../../pages/librarian/BooksCirculationPage';
 import BooksReservationPage from '../../pages/librarian/BooksReservationPage';
 import PenaltiesPage from '../../pages/librarian/PenaltiesPage';
 import CatalogingPage from '../../pages/librarian/CatalogingPage';
+import PersonnelManagementPage from '../../pages/head-librarian/PersonnelManagementPage';
+import PolicySettingsPage from '../../pages/head-librarian/PolicySettingsPage';
 
 import '../../styles/dashboard.css';
 
@@ -630,12 +631,147 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
             );
         }
 
-        if (activePage === 'Help & Support') {
+       if (activePage === 'Help & Support') {
             return (
-                <section className="ls-card">
-                    <h2>How can we help you?</h2>
-                    <p>For assistance, please contact the university library.</p>
-                </section>
+                <div style={{ display: 'grid', gap: '1.5rem' }}>
+                    {/* Contact & Operating Hours */}
+                    <section className="ls-card">
+                        <h2>Library Help Desk & Contact Information</h2>
+                        <p style={{ marginBottom: '0.75rem', color: '#475569' }}>
+                            Need help with book reservations, overdue fines, or e-book access? Reach out to the MSU Naawan University Library team.
+                        </p>
+                        <div style={{ display: 'grid', gap: '0.4rem', fontSize: '0.95rem' }}>
+                            <p><strong>Location:</strong> University Main Library, MSU at Naawan, Misamis Oriental</p>
+                            <p><strong>Email:</strong> library.support@msunaawan.edu.ph</p>
+                            <p><strong>Service Hours:</strong> Monday – Friday, 8:00 AM – 5:00 PM</p>
+                        </div>
+                    </section>
+
+                    {/* Interactive Inquiry / Support Ticket Form */}
+                    <section className="ls-card">
+                        <h2>Send an Inquiry to the Librarian</h2>
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                const form = e.currentTarget;
+                                const formData = new FormData(form);
+                                const subject = String(formData.get('subject') || '').trim();
+                                const category = String(formData.get('category') || 'General Inquiry');
+                                const message = String(formData.get('message') || '').trim();
+
+                                if (!subject || !message) return;
+
+                                const existing = JSON.parse(
+                                    window.localStorage.getItem('librasense:support-tickets') || '[]'
+                                );
+                                existing.unshift({
+                                    id: `TICKET-${Date.now()}`,
+                                    userId: user.idNumber,
+                                    fullName: user.fullName,
+                                    email: user.email,
+                                    category,
+                                    subject,
+                                    message,
+                                    status: 'Open',
+                                    createdAt: new Date().toLocaleString()
+                                });
+                                window.localStorage.setItem(
+                                    'librasense:support-tickets',
+                                    JSON.stringify(existing)
+                                );
+                                form.reset();
+                                window.alert('Your support request has been sent to the library desk!');
+                            }}
+                            style={{ display: 'grid', gap: '1rem', marginTop: '1rem' }}
+                        >
+                            <div>
+                                <label htmlFor="support-category" style={{ display: 'block', fontWeight: 600, marginBottom: '0.35rem' }}>
+                                    Topic
+                                </label>
+                                <select
+                                    id="support-category"
+                                    name="category"
+                                    style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                                >
+                                    <option value="Book Reservation">Book Reservation Issue</option>
+                                    <option value="Borrowing & Fines">Borrowing Period & Fines</option>
+                                    <option value="Online Reader / E-Books">Online Reader / E-Book Access</option>
+                                    <option value="Account Issue">Student Account / Login Issue</option>
+                                    <option value="General Inquiry">General Library Inquiry</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label htmlFor="support-subject" style={{ display: 'block', fontWeight: 600, marginBottom: '0.35rem' }}>
+                                    Subject
+                                </label>
+                                <input
+                                    id="support-subject"
+                                    name="subject"
+                                    type="text"
+                                    required
+                                    placeholder="e.g., Unable to reserve Academic Writing in English"
+                                    style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                                />
+                            </div>
+
+                            <div>
+                                <label htmlFor="support-message" style={{ display: 'block', fontWeight: 600, marginBottom: '0.35rem' }}>
+                                    Message
+                                </label>
+                                <textarea
+                                    id="support-message"
+                                    name="message"
+                                    rows={4}
+                                    required
+                                    placeholder="Describe your concern or question in detail..."
+                                    style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                                />
+                            </div>
+
+                            <button
+                                type="submit"
+                                style={{
+                                    justifySelf: 'start',
+                                    padding: '0.65rem 1.25rem',
+                                    backgroundColor: '#2563eb',
+                                    color: '#ffffff',
+                                    border: 'none',
+                                    borderRadius: '8px',
+                                    fontWeight: 600,
+                                    cursor: 'pointer'
+                                }}
+                            >
+                                Submit Request
+                            </button>
+                        </form>
+                    </section>
+
+                    {/* Frequently Asked Questions */}
+                    <section className="ls-card">
+                        <h2>Frequently Asked Questions (FAQs)</h2>
+                        <div style={{ display: 'grid', gap: '0.9rem', marginTop: '0.75rem' }}>
+                            <div>
+                                <strong>How many books can a student reserve or borrow at once?</strong>
+                                <p style={{ color: '#475569', marginTop: '0.2rem' }}>
+                                    Students can hold a maximum of 1 active loan or reservation at a time (Overnight borrowing policy).
+                                </p>
+                            </div>
+                            <div>
+                                <strong>Where do I pick up my reserved physical book?</strong>
+                                <p style={{ color: '#475569', marginTop: '0.2rem' }}>
+                                    Present your Student ID ({user.idNumber}) at the main circulation desk on your scheduled pickup date.
+                                </p>
+                            </div>
+                            <div>
+                                <strong>Can I read E-books off-campus?</strong>
+                                <p style={{ color: '#475569', marginTop: '0.2rem' }}>
+                                    Yes. Any book marked as Online / E-book can be opened directly in the Online Reader tab anytime.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
             );
         }
 
@@ -738,16 +874,24 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                 </section>
             );
         }
+if (activePage === 'Archive Review') {
+    return <PersonnelManagementPage user={user} />;
 
-        // Modules not yet implemented
-        return (
-            <section className="ls-card">
-                <h2>{activePage}</h2>
-                <p>This module is currently under development.</p>
-            </section>
-        );
-    }
+if (activePage === 'Policy Settings') {
+    return <PolicySettingsPage user={user} />;
+}
 
+// Modules not yet implemented 
+}
+
+// Modules not yet implemented
+return (
+    <section className="ls-card">
+        <h2>{activePage}</h2>
+        <p>This module is currently under development.</p>
+    </section>
+);
+}    
     // Dashboard interface
     return (
         <div className="ls-dashboard">
@@ -791,18 +935,10 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                     aria-current={activePage === page ? 'page' : undefined}
                                     aria-expanded={isCategoryMenu ? categoriesOpen : undefined}
                                     aria-controls={isCategoryMenu ? 'ls-category-submenu' : undefined}
-                                    onClick={() => {
+                                   onClick={() => {
                                         if (isCategoryMenu) {
-                                            setSelectedBookId(null);
-
-                                            if (activePage !== 'Book Categories') {
-                                                setActivePage('Book Categories');
-                                                setSelectedCategory('');
-                                                setCategoriesOpen(true);
-                                                setProfileOpen(false);
-                                            } else {
-                                                setCategoriesOpen((current) => !current);
-                                            }
+                                            setCategoriesOpen((current) => !current);
+                                            setProfileOpen(false);
                                         } else {
                                             navigateTo(page);
                                         }
@@ -821,26 +957,13 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                                 {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
                                             </span>
                                         )}
-
-                                    {isCategoryMenu && (
-                                        <ChevronDown size={16}
-                                            className={`ls-category-arrow ${categoriesOpen ? 'is-open' : ''}`}
-                                            aria-hidden="true"
-                                        />
-                                    )}
                                 </button>
 
                                 {isCategoryMenu && (
                                     <div id="ls-category-submenu" className="ls-category-submenu"
                                         hidden={!categoriesOpen}>
 
-                                        <button type="button"
-                                            className={`ls-category-item ${
-                                                activePage === 'Book Categories' &&
-                                                selectedCategory === '' ? 'is-selected' : ''
-                                            }`} onClick={() => selectCategory('')}>
-                                            All Categories
-                                        </button>
+    
 
                                         {bookCategories.map((category) => (
                                             <button type="button" key={category}

@@ -1,4 +1,3 @@
-
 import {
     BookOpen,
     LibraryBig
@@ -58,7 +57,7 @@ export default function BookCategoriesPage({
                 <p>
                     {category
                         ? `Books under ${category}.`
-                        : 'Choose a category in the blue sidebar to browse its books here.'}
+                        : 'Showing all available categories.'}
                 </p>
 
                 <span
