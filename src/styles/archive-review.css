@@ -1,0 +1,307 @@
+/* ========================================
+   ARCHIVE REVIEW
+======================================== */
+
+.ar-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.ar-tab {
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-brand);
+    padding: .55rem 1rem;
+    font: inherit;
+    font-size: .8rem;
+    cursor: pointer;
+}
+
+.ar-tab-active {
+    background: #3168e9;
+    border-color: #3168e9;
+    color: #fff;
+}
+
+.ar-panel {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.ar-heading {
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.ar-heading h2 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--color-text);
+}
+
+.ar-heading-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.ar-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.ar-table {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: .8rem;
+}
+
+.ar-table th {
+    background: var(--color-background);
+    color: var(--color-brand);
+    font-size: .75rem;
+    padding: .85rem 1.25rem;
+    white-space: nowrap;
+}
+
+.ar-table td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text);
+    vertical-align: middle;
+}
+
+.ar-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.ar-table td small {
+    display: block;
+    color: var(--color-muted);
+    font-size: .7rem;
+    margin-top: .25rem;
+}
+
+.ar-review-button {
+    width: auto;
+    min-height: 36px;
+    white-space: nowrap;
+    font-size: .75rem;
+}
+
+.ar-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+    gap: .5rem;
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--color-muted);
+    font-size: .8rem;
+}
+
+.ar-empty strong {
+    color: var(--color-brand);
+}
+
+.ar-empty p,
+.ar-muted {
+    margin: 0;
+    color: var(--color-muted);
+    line-height: 1.5;
+    font-size: .75rem;
+}
+
+.ar-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: var(--color-brand);
+    cursor: pointer;
+    padding: .35rem;
+}
+
+.ar-details {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.25rem;
+}
+
+.ar-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+}
+
+.ar-detail-grid dt {
+    color: var(--color-muted);
+    font-size: .75rem;
+    margin-bottom: .35rem;
+}
+
+.ar-detail-grid dd {
+    color: var(--color-text);
+    font-size: .85rem;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.ar-review-form {
+    display: grid;
+    gap: 1rem;
+    border-top: 1px solid var(--color-border);
+    padding-top: 1rem;
+}
+
+.ar-review-form fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+
+.ar-review-form legend {
+    font-size: .8rem;
+    font-weight: 600;
+    margin-bottom: .5rem;
+}
+
+.ar-review-form fieldset label {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    font-size: .8rem;
+}
+
+.ar-review-form input[type='radio'] {
+    accent-color: #3168e9;
+}
+
+.ar-note-label {
+    display: grid;
+    gap: .5rem;
+    font-size: .8rem;
+    color: var(--color-text);
+}
+
+.ar-note-label textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: .75rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    resize: vertical;
+}
+
+.ar-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .75rem;
+}
+
+.ar-form-actions button {
+    width: auto;
+}
+
+.ar-feedback {
+    padding: .85rem 1rem;
+    border-radius: 8px;
+    font-size: .8rem;
+}
+
+.ar-success {
+    color: #16744e;
+    background: #e6f6ed;
+}
+
+.ar-error {
+    color: #c33d47;
+    background: #fce8e8;
+}
+
+@media (max-width: 767px) {
+    .ar-heading,
+    .ar-details {
+        padding: 1rem;
+    }
+
+    .ar-detail-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ar-table th,
+    .ar-table td {
+        padding: .85rem 1rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .ar-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ========================================
+   ARCHIVE REVIEW MODAL
+======================================== */
+
+.ar-review-modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(720px, calc(100% - 2rem));
+    max-width: calc(100% - 2rem);
+    max-height: calc(100dvh - 2rem);
+    padding: 0;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--color-text);
+    background: var(--color-surface);
+    box-shadow: 0 20px 60px rgba(15, 23, 42, .24);
+}
+
+.ar-review-modal::backdrop {
+    background: rgba(15, 23, 42, .48);
+}
+
+body:has(.ar-review-modal[open]) {
+    overflow: hidden;
+}
+
+.ar-review-modal .ar-heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-surface);
+}
+
+.ar-review-modal :focus-visible {
+    outline: 2px solid #3168e9;
+    outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+    .ar-review-modal .ar-form-actions button {
+        width: 100%;
+    }
+}

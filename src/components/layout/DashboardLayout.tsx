@@ -8,7 +8,7 @@ import {
     LayoutDashboard, Search, LibraryBig, BookOpen, CalendarCheck,
     Library, Heart, History, Bell, Book, ArrowLeftRight, Users,
     ClipboardList, Archive, Receipt, Package, ChartNoAxesCombined,
-    FileText, ShieldCheck, Settings, ChevronDown, PanelLeftClose, ArrowLeft
+    FileText, ShieldCheck, Settings, ChevronDown, PanelLeftClose, ArrowLeft, Download
 } from 'lucide-react';
 
 import type { User } from '../../types/user';
@@ -61,6 +61,14 @@ import BooksCirculationPage from '../../pages/librarian/BooksCirculationPage';
 import BooksReservationPage from '../../pages/librarian/BooksReservationPage';
 import PenaltiesPage from '../../pages/librarian/PenaltiesPage';
 import CatalogingPage from '../../pages/librarian/CatalogingPage';
+
+import HeadLibrarianDashboard from '../../pages/head-librarian/HeadLibrarianDashboard';
+import CollectionOversightPage from '../../pages/head-librarian/CollectionOversightPage';
+import InventoryPage from '../../pages/head-librarian/InventoryPage';
+import CirculationOversightPage from '../../pages/head-librarian/CirculationOversightPage';
+import AnalyticsPage from '../../pages/head-librarian/AnalyticsPage';
+import ReportsPage from '../../pages/head-librarian/ReportsPage';
+import ArchiveReviewPage from '../../pages/head-librarian/ArchiveReviewPage';
 
 import '../../styles/dashboard.css';
 
@@ -491,6 +499,178 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
 
     // Page content rendering
     function renderPage() {
+
+        /* ========================================
+        LEVEL 3 — ARCHIVE REVIEW
+        ======================================== */
+
+        if (
+            activePage === 'Archive Review' &&
+            isHeadLibrarian
+        ) {
+
+            return (
+
+                <ArchiveReviewPage
+
+                    user={user}
+
+                    searchQuery={searchQuery}
+
+                />
+
+            );
+
+        }
+
+        /* ========================================
+        LEVEL 3 — REPORTS
+        ======================================== */
+
+        if (
+            activePage === 'Reports' &&
+            isHeadLibrarian
+        ) {
+            return <ReportsPage user={user} />;
+        }
+
+        /* ========================================
+        LEVEL 3 — ANALYTICS
+        ======================================== */
+
+        if (
+            activePage === 'Analytics' && isHeadLibrarian
+        ) {
+
+            return (
+                <AnalyticsPage user={user} />
+            );
+
+        }
+
+        /* LEVEL 3 — CIRCULATION OVERSIGHT */
+
+        if (
+            activePage === 'Circulation Oversight' &&
+            isHeadLibrarian
+        ) {
+
+            return (
+
+                <CirculationOversightPage
+
+                    user={user}
+
+                    searchQuery={searchQuery}
+
+                />
+
+            );
+
+        }
+
+        /* LEVEL 3 — INVENTORY */
+
+        if (
+            activePage === 'Inventory' &&
+            isHeadLibrarian
+        ) {
+
+            return (
+
+                <InventoryPage
+
+                    user={user}
+
+                    searchQuery={searchQuery}
+
+                    onSearchChange={setSearchQuery}
+
+                    reservedBookIds={
+                        reservationData.reservedBookIds
+                    }
+
+                    borrowedBookIds={
+                        loanData.borrowedBookIds
+                    }
+
+                    reservationLoadError={
+                        reservationData.loadError
+                    }
+
+                    loanLoadError={
+                        loanData.loadError
+                    }
+
+                />
+
+            );
+
+        }
+
+        /* LEVEL 3 — COLLECTION OVERSIGHT */
+
+        if (
+            activePage === 'Collection Oversight' &&
+            isHeadLibrarian
+        ) {
+
+            return (
+
+                <CollectionOversightPage
+
+                    searchQuery={searchQuery}
+
+                    reservedBookIds={
+                        reservationData.reservedBookIds
+                    }
+
+                    borrowedBookIds={
+                        loanData.borrowedBookIds
+                    }
+
+                    reservationLoadError={
+                        reservationData.loadError
+                    }
+
+                    loanLoadError={
+                        loanData.loadError
+                    }
+
+                />
+
+            );
+
+        }
+
+        /* ========================================
+        LEVEL 3 — EXECUTIVE DASHBOARD
+        ======================================== */
+
+        if (
+            activePage === 'Executive Dashboard' &&
+            isHeadLibrarian
+        ) {
+
+            return (
+
+                <HeadLibrarianDashboard
+
+                    reservedBookIds={
+                        reservationData.reservedBookIds
+                    }
+
+                    reservationLoadError={
+                        reservationData.loadError
+                    }
+
+                    onNavigate={navigateTo}
+
+                />
+
+            );
+
+        }
 
         // Shared Level 2: Smart Cataloging
         if (activePage === 'Cataloging' && isLibraryOperator) {
@@ -978,8 +1158,19 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                 </header>
 
                 {/* Page content */}
+
                 <main className="ls-content">
-                    <div className="ls-page-heading ls-heading-row">
+
+                    <div className={`ls-page-heading ls-heading-row ${
+                        isHeadLibrarian &&
+                        (    
+                            activePage === 'Executive Dashboard' ||
+                            activePage === 'Inventory' ||
+                            activePage === 'Analytics'
+                        )
+                            ? 'hd-executive-heading' : ''
+                        }`}
+                    >
 
                         <div>
                             <h1>{selectedBookId !== null ? 'Book Details'
@@ -1026,6 +1217,29 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                     <Search size={16} aria-hidden="true" /> Search
                                 </button>
                             )}
+
+                        {/* Head Librarian — View Reports */}
+                        {isHeadLibrarian && activePage === 'Executive Dashboard' && (
+                            <button
+                                type="button"
+                                className="lu-primary-button hd-reports-button"
+                                onClick={() => navigateTo('Reports')}
+                            >
+                                View Reports
+                            </button>
+                        )}
+
+                        {/* Head Librarian — Analytics Export */}
+                        {isHeadLibrarian && activePage === 'Analytics' && (
+                            <button
+                                type="submit"
+                                form="head-analytics-export-form"
+                                className="lu-outline-button hd-reports-button ha-export-button"
+                            >
+                                <Download size={16} aria-hidden="true" />
+                                Export
+                            </button>
+                        )}
                     </div>
 
                     {/* Preserve previous page state */}
