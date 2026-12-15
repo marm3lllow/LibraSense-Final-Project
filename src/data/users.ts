@@ -69,6 +69,6 @@ export const sampleUsers: DemoUser[] = [
         password: 'Demo1234!',
         role: 'student',
         accessLevel: 1,
-        status: 'pending'
+        status: 'active'
     }
 ];
