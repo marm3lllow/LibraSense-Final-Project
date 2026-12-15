@@ -483,37 +483,6 @@ export default function BooksCirculationPage({
                 />
 
             )}
-
-            {/* ========================================
-                ISSUE BOOK ACTION
-            ======================================== */}
-
-            <div className="cc-top-actions">
-                
-            <button
-
-                type="button"
-
-                className="lu-primary-button"
-
-                disabled={
-                    loadError ||
-                    reservationLoadError
-                }
-
-                onClick={() => {
-                    setIssueFeedback('');
-                    setIssueOpen(true);
-                }}
-            >
-                <Plus size={17} />
-
-                Issue Book
-
-            </button>
-
-            </div>
-
             
             {/* ========================================
                 ISSUE BOOK DIALOG
@@ -631,56 +600,65 @@ export default function BooksCirculationPage({
 
             <section className="bm-panel">
 
-                <div className="bm-heading">
+            <div className="bm-heading">
 
-                    <h2>Circulation Records</h2>
+                <h2>Circulation Records</h2>
 
-                    <input
-                        type="search"
-                        className="bm-search"
-                        placeholder="Search by title or member"
-                        aria-label="Search circulation records"
-                        value={searchQuery}
-                        onChange={(event) =>
-                            onSearchChange(
-                                event.target.value
-                            )
-                        }
-                    />
+                <input
+                    type="search"
+                    className="bm-search"
+                    placeholder="Search by title or member"
+                    aria-label="Search circulation records"
+                    value={searchQuery}
+                    onChange={(event) =>
+                        onSearchChange(event.target.value)
+                    }
+                />
 
-                </div>
+            </div>
 
-                {/* Status filters */}
+            {/* Status filters and walk-in issuance */}
+
+            <div className="cc-filter-toolbar">
 
                 <div className="ar-filters">
 
-                    {circulationFilters.map(
-                        (item) => (
+                    {circulationFilters.map((item) => (
 
-                            <button
-                                type="button"
-                                key={item}
-                                className={`bm-sort-button ${
-                                    filter === item
-                                        ? 'is-active'
-                                        : ''
-                                }`}
-                                aria-pressed={
-                                    filter === item
-                                }
-                                onClick={() =>
-                                    setFilter(item)
-                                }
-                            >
+                        <button
+                            type="button"
+                            key={item}
+                            className={`bm-sort-button ${
+                                filter === item
+                                    ? 'is-active'
+                                    : ''
+                            }`}
+                            aria-pressed={filter === item}
+                            onClick={() => setFilter(item)}
+                        >
+                            {item}
+                        </button>
 
-                                {item}
-
-                            </button>
-
-                        )
-                    )}
+                    ))}
 
                 </div>
+
+                <button
+                    type="button"
+                    className="lu-primary-button cc-issue-button"
+                    disabled={loadError || reservationLoadError}
+                    onClick={() => {
+                        setIssueFeedback('');
+                        setIssueOpen(true);
+                    }}
+                >
+                    <Plus size={17} />
+
+                    Issue Book
+
+                </button>
+
+            </div>
 
                 <div className="bm-sort-note">
 
