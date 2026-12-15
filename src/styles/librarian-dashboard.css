@@ -402,3 +402,263 @@
         font-size: 0.7rem;
     }
 }
+
+/* ========================================
+   DYNAMIC DASHBOARD ANALYTICS
+======================================== */
+
+.ld-chart-total {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin: 1rem 0;
+}
+
+.ld-chart-total strong {
+    color: var(--color-text);
+    font-size: 1.65rem;
+    font-weight: 700;
+}
+
+.ld-chart-total span {
+    color: var(--color-muted);
+    font-size: 0.75rem;
+}
+
+/* Library Uses — Bar chart */
+
+.ld-usage-chart {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    align-items: end;
+    gap: 0.65rem;
+    padding: 1.25rem 0.25rem 0.5rem;
+}
+
+.ld-usage-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.ld-bar-track {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    height: 125px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.ld-bar-fill {
+    position: relative;
+    display: block;
+    width: 65%;
+    max-width: 28px;
+    border-radius: 5px 5px 0 0;
+    background: linear-gradient(
+        to top,
+        #3f519d,
+        #7791dc
+    );
+    transition: height 0.3s ease;
+}
+
+.ld-bar-value {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--color-brand);
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.ld-usage-column small {
+    color: var(--color-muted);
+    font-size: 0.7rem;
+}
+
+/* Revenue chart */
+
+.ld-revenue-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 0.5rem;
+}
+
+.ld-data-note {
+    display: block;
+    margin-top: 0.75rem;
+    color: var(--color-muted);
+    font-size: 0.7rem;
+    line-height: 1.5;
+}
+
+/* ========================================
+   LIBRARY ACTIVITY TABLE
+======================================== */
+
+.ld-activity-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 1rem;
+}
+
+.ld-activity-table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.75rem;
+}
+
+.ld-activity-table th {
+    padding: 0.85rem 0.65rem;
+    background: var(--color-background);
+    color: var(--color-brand);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ld-activity-table td {
+    padding: 0.9rem 0.65rem;
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: middle;
+}
+
+.ld-activity-table td small {
+    display: block;
+    margin-top: 0.3rem;
+    color: var(--color-muted);
+    font-size: 0.7rem;
+}
+
+.ld-activity-table tbody tr:hover {
+    background: #f8faff;
+}
+
+/* Loan status */
+
+.ld-loan-status {
+    display: inline-block;
+    padding: 0.3rem 0.6rem;
+    border-radius: 5px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ld-loan-status.borrowed {
+    background: #e1e7fb;
+    color: #3f519d;
+}
+
+.ld-loan-status.returned {
+    background: #e4f5eb;
+    color: #168453;
+}
+
+.ld-loan-status.overdue {
+    background: #fce8e8;
+    color: #c33d47;
+}
+
+/* ========================================
+   TOP AUTHOR
+======================================== */
+
+.ld-author-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.ld-author-record {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.ld-author-record:last-child {
+    border-bottom: none;
+}
+
+.ld-author-rank {
+    color: var(--color-muted);
+    font-size: 0.8rem;
+}
+
+.ld-author-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--color-brand);
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.ld-author-record:nth-child(2) .ld-author-avatar {
+    background: #168453;
+}
+
+.ld-author-record:nth-child(3) .ld-author-avatar {
+    background: #b36b30;
+}
+
+.ld-author-record:nth-child(4) .ld-author-avatar {
+    background: #6251a7;
+}
+
+.ld-author-record:nth-child(5) .ld-author-avatar {
+    background: #218b83;
+}
+
+.ld-author-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.ld-author-info strong {
+    color: var(--color-text);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.ld-author-info small {
+    color: var(--color-muted);
+    font-size: 0.75rem;
+}
+
+/* Responsive analytics */
+
+@media (max-width: 767px) {
+    .ld-usage-chart {
+        gap: 0.4rem;
+    }
+
+    .ld-bar-track {
+        height: 110px;
+    }
+
+    .ld-chart-total strong {
+        font-size: 1.4rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ld-bar-fill {
+        transition: none;
+    }
+}

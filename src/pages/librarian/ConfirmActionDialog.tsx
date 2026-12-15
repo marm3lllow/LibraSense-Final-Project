@@ -1,4 +1,4 @@
-
+import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
 import {
@@ -12,11 +12,16 @@ import {
 
 import '../../styles/books-circulation.css';
 
+/* ========================================
+   CONFIRMATION DIALOG PROPERTIES
+======================================== */
+
 interface ConfirmActionDialogProps {
     title: string;
     description: string;
     notice: string;
     confirmLabel: string;
+    details?: ReactNode;
 
     variant: 'confirm' | 'return' | 'reject';
 
@@ -28,10 +33,15 @@ interface ConfirmActionDialogProps {
     };
 }
 
+/* ========================================
+   REUSABLE CONFIRMATION DIALOG
+======================================== */
+
 export default function ConfirmActionDialog({
 
     title,
     description,
+    details,
     notice,
     confirmLabel,
     variant,
@@ -52,6 +62,10 @@ export default function ConfirmActionDialog({
                 ? XCircle
                 : CalendarCheck;
 
+    /* ========================================
+       OPEN DIALOG
+    ======================================== */
+
     useEffect(() => {
 
         const dialog = dialogRef.current;
@@ -62,9 +76,19 @@ export default function ConfirmActionDialog({
 
     }, []);
 
+    /* ========================================
+       CLOSE DIALOG
+    ======================================== */
+
     function closeDialog() {
+
         dialogRef.current?.close();
+
     }
+
+    /* ========================================
+       CONFIRM ACTION
+    ======================================== */
 
     function handleConfirm() {
 
@@ -83,7 +107,12 @@ export default function ConfirmActionDialog({
         }
 
         closeDialog();
+
     }
+
+    /* ========================================
+       DIALOG CONTENT
+    ======================================== */
 
     return (
 
@@ -97,10 +126,14 @@ export default function ConfirmActionDialog({
 
             <div className="cc-issue-form">
 
+                {/* Dialog header */}
+
                 <div className="cc-issue-header">
 
                     <div className="cc-issue-icon">
+
                         <Icon size={23} />
+
                     </div>
 
                     <button
@@ -109,22 +142,46 @@ export default function ConfirmActionDialog({
                         aria-label="Close confirmation"
                         onClick={closeDialog}
                     >
+
                         <X size={19} />
+
                     </button>
 
                 </div>
 
+                {/* Title and description */}
+
                 <div className="cc-issue-intro">
 
                     <h2 id="cc-confirm-title">
+
                         {title}
+
                     </h2>
 
                     <p id="cc-confirm-description">
+
                         {description}
+
                     </p>
 
                 </div>
+
+                {/* ========================================
+                    STRUCTURED CONFIRMATION DETAILS
+                ======================================== */}
+
+                {details && (
+
+                    <div className="cc-confirm-details">
+
+                        {details}
+
+                    </div>
+
+                )}
+
+                {/* Confirmation notice */}
 
                 <div className="cc-issue-notice">
 
@@ -133,6 +190,8 @@ export default function ConfirmActionDialog({
                     <span>{notice}</span>
 
                 </div>
+
+                {/* Error message */}
 
                 {error && (
 
@@ -149,6 +208,8 @@ export default function ConfirmActionDialog({
 
                 )}
 
+                {/* Dialog action buttons */}
+
                 <div className="cc-issue-actions">
 
                     <button
@@ -156,7 +217,9 @@ export default function ConfirmActionDialog({
                         className="lu-outline-button"
                         onClick={closeDialog}
                     >
+
                         Cancel
+
                     </button>
 
                     <button
@@ -176,5 +239,6 @@ export default function ConfirmActionDialog({
             </div>
 
         </dialog>
+
     );
 }
