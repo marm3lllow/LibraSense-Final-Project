@@ -74,16 +74,17 @@ export default function RegisterPage({
 
                     {success ? (
                         <div className="registration-success">
+
                             <h2>Registration Successful!</h2>
 
                             <p>
-                                Your account is pending approval
-                                by the librarian.
+                                Your account has been successfully
+                                verified and activated.
                             </p>
 
                             <p>
-                                You may log in once your
-                                account has been approved.
+                                You may now log in and access
+                                LibraSense library services.
                             </p>
 
                             <button
@@ -93,6 +94,7 @@ export default function RegisterPage({
                             >
                                 Back to Login
                             </button>
+
                         </div>
                     ) : (
                         <form onSubmit={handleRegister}>
