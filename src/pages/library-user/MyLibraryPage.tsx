@@ -440,16 +440,6 @@ export default function MyLibraryPage({
                                     library will appear here.
                                 </p>
 
-                                <button
-                                    type="button"
-                                    className="lu-primary-button"
-                                    onClick={() =>
-                                        onNavigate('Search Books')
-                                    }
-                                >
-                                    Browse Books
-                                </button>
-
                             </div>
                         ) : (
                             <div className="ml-record-list">
@@ -690,17 +680,6 @@ export default function MyLibraryPage({
             {/* Quick action */}
 
             <div className="ml-page-actions">
-
-                <button
-                    type="button"
-                    className="lu-primary-button"
-                    onClick={() =>
-                        onNavigate('Book Reservation')
-                    }
-                >
-                    <CalendarCheck size={18} />
-                    Book a Borrow
-                </button>
 
             </div>
 

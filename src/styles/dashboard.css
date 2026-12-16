@@ -165,11 +165,12 @@
 }
 
 .ls-global-search {
-    flex: 1;
-    min-width: 0;
-    max-width: 320px;
+  flex: 0 1 320px;
+  min-width: 0;
+  max-width: 320px;
+  margin-top: 12px;
+  margin-right: auto;
 }
-
 .ls-global-search input {
     width: 100%;
     min-height: 44px;
@@ -1247,4 +1248,249 @@
         animation: none;
     }
 
+}
+
+/* ========================================
+   PROFILE MENU
+======================================== */
+
+.ls-profile-menu {
+    min-width: 220px;
+    padding: .5rem;
+    border-radius: 10px;
+}
+
+.ls-profile-menu button {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+
+    width: 100%;
+    padding: .85rem 1rem;
+
+    border: none;
+    border-radius: 6px;
+
+    background: transparent;
+    color: var(--color-text);
+
+    font-size: .85rem;
+    font-weight: 500;
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        background-color .2s ease,
+        color .2s ease;
+}
+
+.ls-profile-menu button svg {
+    flex-shrink: 0;
+
+    width: 21px;
+    height: 21px;
+
+    color: var(--color-brand);
+}
+
+.ls-profile-menu button:hover {
+    background: #edf1fc;
+    color: var(--color-brand);
+}
+
+/* LOGOUT BUTTON */
+
+.ls-profile-menu .ls-logout {
+    margin-top: .35rem;
+    border-top: 1px solid var(--color-border);
+
+    color: #c33d47;
+}
+
+.ls-profile-menu .ls-logout svg {
+    color: #c33d47;
+}
+
+.ls-profile-menu .ls-logout:hover {
+    background: #fce8e8;
+    color: #c33d47;
+}
+
+.ls-profile-menu button:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: -2px;
+}
+
+/* ========================================
+   DASHBOARD HEADER LAYOUT
+======================================== */
+
+.ls-content .ls-layout-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 1.25rem 1rem;
+
+    position: relative;
+    top: auto;
+    width: 100%;
+    min-height: 0;
+    margin: 0 0 1.5rem;
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
+}
+
+.ls-layout-title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    min-width: 0;
+}
+
+.ls-layout-header .ls-page-heading {
+    flex: 1 1 180px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.ls-layout-header .ls-page-heading h1 {
+    overflow-wrap: anywhere;
+}
+
+.ls-layout-header .ls-profile {
+    position: relative;
+    justify-self: end;
+    align-self: start;
+    margin: 0;
+    min-width: 0;
+}
+
+.ls-layout-header .ls-profile-menu {
+    position: absolute;
+    top: calc(100% + .5rem);
+    right: 0;
+    left: auto;
+    z-index: 50;
+    max-width: calc(100vw - 2rem);
+}
+
+.ls-layout-tools {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    min-width: 0;
+}
+
+.ls-layout-header .ls-global-search {
+    flex: 0 1 320px;
+    width: 100%;
+    max-width: 320px;
+    min-width: 0;
+    margin: 0;
+}
+
+.ls-layout-header .ls-global-search input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* ========================================
+   MOBILE HEADER
+======================================== */
+
+@media (max-width: 767px) {
+
+    .ls-content .ls-layout-header {
+        gap: 1rem .75rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .ls-layout-header .ls-page-heading {
+        flex-basis: 100%;
+    }
+
+    .ls-layout-header .ls-page-heading h1 {
+        font-size: 1.35rem;
+    }
+
+    .ls-layout-header .ls-profile-name {
+        display: none;
+    }
+
+    .ls-layout-header .ls-global-search {
+        flex: 1 1 100%;
+        max-width: none;
+    }
+
+    .ls-layout-tools > button {
+        margin-left: auto;
+    }
+
+}
+
+/* ========================================
+   MY HISTORY — HEADER ACTION ALIGNMENT
+======================================== */
+
+.ls-layout-tools > .ls-history-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-left: auto;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.ls-layout-tools .ls-history-actions .mh-page-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+}
+
+.ls-layout-tools .ls-history-actions .mh-clear-button {
+    min-height: 46px;
+    width: auto;
+    max-width: 100%;
+    margin: 0;
+}
+
+@media (max-width: 767px) {
+
+    .ls-layout-tools > .ls-history-actions {
+        margin-left: auto;
+    }
+
+}
+
+/* ========================================
+   MY LIBRARY — HEADER ACTION ALIGNMENT
+======================================== */
+
+.ls-layout-tools .ls-library-borrow-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: .5rem;
+    min-height: 46px;
+    width: auto;
+
+    margin: 0;
+    margin-left: auto;
+
+    white-space: nowrap;
 }

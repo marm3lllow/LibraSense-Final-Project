@@ -10,7 +10,8 @@ import type {
 } from '../types/reservation';
 
 import {
-    getBookById
+    getBookById,
+    getStaffNotifications
 } from '../data/books';
 
 import {
@@ -480,6 +481,7 @@ function getLoanNotifications(
    GET USER NOTIFICATIONS
 ======================================== */
 
+
 export function getUserNotifications(
 
     userId: string,
@@ -498,7 +500,30 @@ export function getUserNotifications(
 
     );
 
+ 
+  const staffRole =
+        userId.toLowerCase().includes('head')
+            ? ('head_librarian' as const)
+            : userId.toLowerCase().includes('lib')
+                ? ('librarian' as const)
+                : undefined;
+
+    const staffNotifications: LibraryNotification[] =
+        staffRole !== undefined
+            ? getStaffNotifications(staffRole).map((item) => ({
+                  id: item.id,
+                  userId,
+                  type: 'reservation',
+                  title: item.title,
+                  message: item.message,
+                  createdAt: item.createdAt,
+                  isRead: false,
+                  bookId: item.bookId ?? '',
+                  relatedPage: 'Book Reservation'
+              }))
+            : [];
     const notifications = [
+        ...staffNotifications,
 
         ...getReservationNotifications(
             userId,
@@ -510,7 +535,6 @@ export function getUserNotifications(
             loans,
             now
         )
-
     ];
 
     /* Prevent duplicate notifications */

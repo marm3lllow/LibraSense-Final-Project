@@ -12,10 +12,11 @@ import {
 } from '../../data/books';
 
 import {
-    LayoutDashboard, Search, LibraryBig, BookOpen, CalendarCheck,
-    Library, Heart, History, Bell, Book, ArrowLeftRight, Users,
-    ClipboardList, Archive, Receipt, Package, ChartNoAxesCombined,
-    FileText, ShieldCheck, Settings, ChevronDown, PanelLeftClose, ArrowLeft, Download, LoaderCircle
+  LayoutDashboard, Search, LibraryBig, BookOpen, CalendarCheck,
+  Library, Heart, History, Bell, Book, ArrowLeftRight, Users,
+  ClipboardList, Archive, Receipt, Package, ChartNoAxesCombined,
+  FileText, ShieldCheck, Settings, PanelLeftClose, ArrowLeft,
+  ChevronDown, Download, LoaderCircle, CircleUserRound, CircleHelp, LogOut
 } from 'lucide-react';
 
 import type { User } from '../../types/user';
@@ -55,6 +56,29 @@ import { saveSearchHistory } from '../../services/search-history.service';
 import type { LibraryNotification } from '../../types/notification';
 import { getEBookById } from '../../data/ebooks';
 
+import MemberManagementPage from '../../pages/librarian/MemberManagementPage';
+
+import LibraryUserDashboard from '../../pages/library-user/LibraryUserDashboard';
+import SearchBooksPage from '../../pages/library-user/SearchBooksPage';
+import BookCategoriesPage from '../../pages/library-user/BookCategoriesPage';
+import BookDetailsPage from '../../pages/library-user/BookDetailsPage';
+import FavoritesPage from '../../pages/library-user/FavoritesPage';
+import BookReservationPage from '../../pages/library-user/BookReservationPage';
+import MyLibraryPage from '../../pages/library-user/MyLibraryPage';
+import OnlineReaderPage from '../../pages/library-user/OnlineReaderPage';
+import MyHistoryPage from '../../pages/library-user/MyHistoryPage';
+import NotificationsPage from '../../pages/library-user/NotificationsPage';
+
+import LibrarianDashboard from '../../pages/librarian/LibrarianDashboard';
+import BooksManagementPage from '../../pages/librarian/BooksManagementPage';
+import ArchivingPage from '../../pages/librarian/ArchivingPage';
+import BooksCirculationPage from '../../pages/librarian/BooksCirculationPage';
+import BooksReservationPage from '../../pages/librarian/BooksReservationPage';
+import PenaltiesPage from '../../pages/librarian/PenaltiesPage';
+import CatalogingPage from '../../pages/librarian/CatalogingPage';
+import PersonnelManagementPage from '../../pages/head-librarian/PersonnelManagementPage';
+import PolicySettingsPage from '../../pages/head-librarian/PolicySettingsPage';
+
 /* Shared styles are available even while a lazy page is loading. */
 import '../../styles/library-user.css';
 import '../../styles/head-librarian-dashboard.css';
@@ -64,83 +88,8 @@ import '../../styles/dashboard.css';
    LAZY-LOADED DASHBOARD PAGES
 ======================================== */
 // Level 1 — Library Users
-const LibraryUserDashboard = lazy(
-    () => import('../../pages/library-user/LibraryUserDashboard')
-);
-
-const SearchBooksPage = lazy(
-    () => import('../../pages/library-user/SearchBooksPage')
-);
-
-const BookCategoriesPage = lazy(
-    () => import('../../pages/library-user/BookCategoriesPage')
-);
-
-const BookDetailsPage = lazy(
-    () => import('../../pages/library-user/BookDetailsPage')
-);
-
-const FavoritesPage = lazy(
-    () => import('../../pages/library-user/FavoritesPage')
-);
-
-const BookReservationPage = lazy(
-    () => import('../../pages/library-user/BookReservationPage')
-);
-
-const MyLibraryPage = lazy(
-    () => import('../../pages/library-user/MyLibraryPage')
-);
-
-const OnlineReaderPage = lazy(
-    () => import('../../pages/library-user/OnlineReaderPage')
-);
-
-const MyHistoryPage = lazy(
-    () => import('../../pages/library-user/MyHistoryPage')
-);
-
-const NotificationsPage = lazy(
-    () => import('../../pages/library-user/NotificationsPage')
-);
-
-// Level 2 — Library Operators
-const MemberManagementPage = lazy(
-    () => import('../../pages/librarian/MemberManagementPage')
-);
-
-const LibrarianDashboard = lazy(
-    () => import('../../pages/librarian/LibrarianDashboard')
-);
-
-const BooksManagementPage = lazy(
-    () => import('../../pages/librarian/BooksManagementPage')
-);
-
-const ArchivingPage = lazy(
-    () => import('../../pages/librarian/ArchivingPage')
-);
-
-const BooksCirculationPage = lazy(
-    () => import('../../pages/librarian/BooksCirculationPage')
-);
-
-const BooksReservationPage = lazy(
-    () => import('../../pages/librarian/BooksReservationPage')
-);
-
-const PenaltiesPage = lazy(
-    () => import('../../pages/librarian/PenaltiesPage')
-);
-
-const CatalogingPage = lazy(
-    () => import('../../pages/librarian/CatalogingPage')
-);
 
 // Level 3 — Head Librarian
-const PersonnelManagementPage = lazy(
-    () => import('../../pages/head-librarian/PersonnelManagementPage')
-);
 
 const HeadLibrarianDashboard = lazy(
     () => import('../../pages/head-librarian/HeadLibrarianDashboard')
@@ -176,10 +125,6 @@ const EResourcesAccountsPage = lazy(
 
 const AuditHistoryPage = lazy(
     () => import('../../pages/head-librarian/AuditHistoryPage')
-);
-
-const PolicySettingsPage = lazy(
-    () => import('../../pages/head-librarian/PolicySettingsPage')
 );
 
 const HeadNotificationsPage = lazy(
@@ -325,6 +270,9 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
     // Dashboard states
     const [activePage, setActivePage] = useState(homePage);
     const [searchQuery, setSearchQuery] = useState('');
+
+    const [historyActionContainer, setHistoryActionContainer] =
+        useState<HTMLDivElement | null>(null);
 
     const pendingSearchRef = useRef<{
         query: string;
@@ -1024,8 +972,11 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
 
         if (activePage === 'My History' && user.accessLevel === 1) {
             return (
-                <MyHistoryPage user={user} onNavigate={navigateTo}
+                <MyHistoryPage
+                    user={user}
+                    onNavigate={navigateTo}
                     onReadOnline={openOnlineReader}
+                    actionContainer={historyActionContainer}
                 />
             );
         }
@@ -1070,12 +1021,147 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
             );
         }
 
-        if (activePage === 'Help & Support') {
+       if (activePage === 'Help & Support') {
             return (
-                <section className="ls-card">
-                    <h2>How can we help you?</h2>
-                    <p>For assistance, please contact the university library.</p>
-                </section>
+                <div style={{ display: 'grid', gap: '1.5rem' }}>
+                    {/* Contact & Operating Hours */}
+                    <section className="ls-card">
+                        <h2>Library Help Desk & Contact Information</h2>
+                        <p style={{ marginBottom: '0.75rem', color: '#475569' }}>
+                            Need help with book reservations, overdue fines, or e-book access? Reach out to the MSU Naawan University Library team.
+                        </p>
+                        <div style={{ display: 'grid', gap: '0.4rem', fontSize: '0.95rem' }}>
+                            <p><strong>Location:</strong> University Main Library, MSU at Naawan, Misamis Oriental</p>
+                            <p><strong>Email:</strong> library.support@msunaawan.edu.ph</p>
+                            <p><strong>Service Hours:</strong> Monday – Friday, 8:00 AM – 5:00 PM</p>
+                        </div>
+                    </section>
+
+                    {/* Interactive Inquiry / Support Ticket Form */}
+                    <section className="ls-card">
+                        <h2>Send an Inquiry to the Librarian</h2>
+                        <form
+                            onSubmit={(e) => {
+                                e.preventDefault();
+                                const form = e.currentTarget;
+                                const formData = new FormData(form);
+                                const subject = String(formData.get('subject') || '').trim();
+                                const category = String(formData.get('category') || 'General Inquiry');
+                                const message = String(formData.get('message') || '').trim();
+
+                                if (!subject || !message) return;
+
+                                const existing = JSON.parse(
+                                    window.localStorage.getItem('librasense:support-tickets') || '[]'
+                                );
+                                existing.unshift({
+                                    id: `TICKET-${Date.now()}`,
+                                    userId: user.idNumber,
+                                    fullName: user.fullName,
+                                    email: user.email,
+                                    category,
+                                    subject,
+                                    message,
+                                    status: 'Open',
+                                    createdAt: new Date().toLocaleString()
+                                });
+                                window.localStorage.setItem(
+                                    'librasense:support-tickets',
+                                    JSON.stringify(existing)
+                                );
+                                form.reset();
+                                window.alert('Your support request has been sent to the library desk!');
+                            }}
+                            style={{ display: 'grid', gap: '1rem', marginTop: '1rem' }}
+                        >
+                            <div>
+                                <label htmlFor="support-category" style={{ display: 'block', fontWeight: 600, marginBottom: '0.35rem' }}>
+                                    Topic
+                                </label>
+                                <select
+                                    id="support-category"
+                                    name="category"
+                                    style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                                >
+                                    <option value="Book Reservation">Book Reservation Issue</option>
+                                    <option value="Borrowing & Fines">Borrowing Period & Fines</option>
+                                    <option value="Online Reader / E-Books">Online Reader / E-Book Access</option>
+                                    <option value="Account Issue">Student Account / Login Issue</option>
+                                    <option value="General Inquiry">General Library Inquiry</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label htmlFor="support-subject" style={{ display: 'block', fontWeight: 600, marginBottom: '0.35rem' }}>
+                                    Subject
+                                </label>
+                                <input
+                                    id="support-subject"
+                                    name="subject"
+                                    type="text"
+                                    required
+                                    placeholder="e.g., Unable to reserve Academic Writing in English"
+                                    style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                                />
+                            </div>
+
+                            <div>
+                                <label htmlFor="support-message" style={{ display: 'block', fontWeight: 600, marginBottom: '0.35rem' }}>
+                                    Message
+                                </label>
+                                <textarea
+                                    id="support-message"
+                                    name="message"
+                                    rows={4}
+                                    required
+                                    placeholder="Describe your concern or question in detail..."
+                                    style={{ width: '100%', padding: '0.6rem', borderRadius: '8px', border: '1px solid #cbd5e1' }}
+                                />
+                            </div>
+
+                            <button
+                                type="submit"
+                                style={{
+                                    justifySelf: 'start',
+                                    padding: '0.65rem 1.25rem',
+                                    backgroundColor: '#2563eb',
+                                    color: '#ffffff',
+                                    border: 'none',
+                                    borderRadius: '8px',
+                                    fontWeight: 600,
+                                    cursor: 'pointer'
+                                }}
+                            >
+                                Submit Request
+                            </button>
+                        </form>
+                    </section>
+
+                    {/* Frequently Asked Questions */}
+                    <section className="ls-card">
+                        <h2>Frequently Asked Questions (FAQs)</h2>
+                        <div style={{ display: 'grid', gap: '0.9rem', marginTop: '0.75rem' }}>
+                            <div>
+                                <strong>How many books can a student reserve or borrow at once?</strong>
+                                <p style={{ color: '#475569', marginTop: '0.2rem' }}>
+                                    Students can hold a maximum of 1 active loan or reservation at a time (Overnight borrowing policy).
+                                </p>
+                            </div>
+                            <div>
+                                <strong>Where do I pick up my reserved physical book?</strong>
+                                <p style={{ color: '#475569', marginTop: '0.2rem' }}>
+                                    Present your Student ID ({user.idNumber}) at the main circulation desk on your scheduled pickup date.
+                                </p>
+                            </div>
+                            <div>
+                                <strong>Can I read E-books off-campus?</strong>
+                                <p style={{ color: '#475569', marginTop: '0.2rem' }}>
+                                    Yes. Any book marked as Online / E-book can be opened directly in the Online Reader tab anytime.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
             );
         }
 
@@ -1109,8 +1195,10 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
 
         if (activePage === 'Book Categories' && user.accessLevel === 1) {
             return (
-                <BookCategoriesPage key={selectedCategory}
-                    category={selectedCategory} onViewBook={viewBook}
+                <BookCategoriesPage
+                    key={selectedCategory}
+                    category={selectedCategory}
+                    onViewBook={viewBook}
                     reservedBookIds={reservationData.reservedBookIds}
                     borrowedBookIds={loanData.borrowedBookIds}
                 />
@@ -1233,13 +1321,18 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                     aria-controls={isCategoryMenu ? 'ls-category-submenu' : undefined}
                                     onClick={() => {
                                         if (isCategoryMenu) {
+                                            flushPendingSearch();
                                             setSelectedBookId(null);
+                                            setProfileOpen(false);
 
-                                            if (activePage !== 'Book Categories') {
+                                            if (
+                                                activePage !== 'Book Categories' ||
+                                                selectedCategory !== '' ||
+                                                selectedBookId !== null
+                                            ) {
                                                 setActivePage('Book Categories');
                                                 setSelectedCategory('');
                                                 setCategoriesOpen(true);
-                                                setProfileOpen(false);
                                             } else {
                                                 setCategoriesOpen((current) => !current);
                                             }
@@ -1276,13 +1369,7 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                     <div id="ls-category-submenu" className="ls-category-submenu"
                                         hidden={!categoriesOpen}>
 
-                                        <button type="button"
-                                            className={`ls-category-item ${
-                                                activePage === 'Book Categories' &&
-                                                selectedCategory === '' ? 'is-selected' : ''
-                                            }`} onClick={() => selectCategory('')}>
-                                            All Categories
-                                        </button>
+    
 
                                         {bookCategories.map((category) => (
                                             <button type="button" key={category}
@@ -1304,205 +1391,235 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
             {/* Main dashboard */}
             <div className="ls-main">
 
-                <header className="ls-topbar">
-
-                    <button type="button" className="ls-header-menu"
-                        aria-label="Open navigation" aria-expanded={sidebarOpen}
-                        aria-controls="ls-sidebar-panel"
-                        onClick={() => setSidebarOpen(true)}>
-
-                        <svg width="24" height="24" viewBox="0 0 24 24"
-                            fill="none" stroke="currentColor" strokeWidth="2"
-                            strokeLinecap="round" aria-hidden="true">
-                            <path d="M4 6h16" />
-                            <path d="M4 12h16" />
-                            <path d="M4 18h16" />
-                        </svg>
-                    </button>
-
-                    <span className="ls-mobile-brand">LibraSense</span>
-
-                    {/* Global search */}
-                    <form className="ls-global-search" onSubmit={(event) => {
-                        event.preventDefault();
-
-                        if (isLibraryOperator) {
-                            if (
-                                activePage !== 'Archiving' &&
-                                activePage !== 'Books Circulation' &&
-                                activePage !== 'Books Reservation' &&
-                                activePage !== 'Penalties' &&
-                                activePage !== 'Cataloging' &&
-                                activePage !== 'Members'
-                            ) {
-                                navigateTo('Books');
-                            }
-
-                            return;
-                        }
-
-                        if (user.accessLevel !== 1) return;
-
-                        cancelPendingSearch();
-
-                        if (searchQuery.trim()) {
-                            saveSearchHistory(user.idNumber, searchQuery);
-                        }
-
-                        if (activePage === 'Search Books') {
-                            setSelectedBookId(null);
-                            return;
-                        }
-
-                        setSearchCategory('');
-                        setSearchRequestId((current) => current + 1);
-                        navigateTo('Search Books');
-                    }}>
-
-                        <input type="search"
-                            placeholder={
-                                activePage === 'Members'
-                                    ? 'Search name, ID or email...'
-                                    : activePage === 'Search Books'
-                                        ? 'Search books...'
-                                        : 'What do you want to find?'
-                            }
-                            aria-label="Global search" value={searchQuery}
-                            onChange={(event) => {
-                                const query = event.target.value;
-
-                                if (activePage === 'Search Books' && selectedBookId === null) {
-                                    handleCatalogSearchChange(query);
-                                } else {
-                                    setSearchQuery(query);
-                                }
-                            }}
-                        />
-                    </form>
-
-                    {/* Profile menu */}
-                    <div className="ls-profile"
-                        onKeyDown={(event) => {
-                            if (event.key === 'Escape') setProfileOpen(false);
-                        }}
-                        onBlur={(event) => {
-                            if (!event.currentTarget.contains(event.relatedTarget)) {
-                                setProfileOpen(false);
-                            }
-                        }}>
-
-                        <button type="button" className="ls-profile-button"
-                            aria-label={`Open profile for ${user.fullName}`}
-                            aria-expanded={profileOpen} aria-controls="ls-profile-menu"
-                            onClick={() => setProfileOpen(!profileOpen)}>
-
-                            <span className="ls-avatar">{initials}</span>
-                            <span className="ls-profile-name">
-                                <strong>{user.fullName}</strong>
-                                <small>{roleName}</small>
-                            </span>
-                        </button>
-
-                        {profileOpen && (
-                            <div id="ls-profile-menu" className="ls-profile-menu">
-                                <button type="button" onClick={() => navigateTo('My Profile')}>
-                                    My Profile
-                                </button>
-                                <button type="button" onClick={() => navigateTo('Help & Support')}>
-                                    Help & Support
-                                </button>
-                                <button type="button" className="ls-logout" onClick={onLogout}>
-                                    Log Out
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                </header>
-
                 {/* Page content */}
-
                 <main className="ls-content">
 
-                    <div className={`ls-page-heading ls-heading-row ${
-                        isHeadLibrarian &&
-                        (    
-                            activePage === 'Executive Dashboard' ||
-                            activePage === 'Inventory' ||
-                            activePage === 'Analytics'
-                        )
-                            ? 'hd-executive-heading' : ''
-                        }`}
-                    >
+                    <header className="ls-topbar ls-layout-header">
 
-                        <div>
-                            <h1>{selectedBookId !== null ? 'Book Details'
-                                : activePage === 'Search Books' ? 'Search & Availability'
-                                : activePage === 'Book Categories'
-                                    ? selectedCategory || 'All Book Categories'
-                                    : activePage}</h1>
+                        {/* Title and mobile navigation */}
+                        <div className="ls-layout-title-group">
+                            <button type="button" className="ls-header-menu"
+                                aria-label="Open navigation" aria-expanded={sidebarOpen}
+                                aria-controls="ls-sidebar-panel"
+                                onClick={() => setSidebarOpen(true)}>
 
-                            <p>
-                                {activePage === 'Book Categories'
-                                    ? `Home / Book Categories${selectedCategory ? ` / ${selectedCategory}` : ''}`
-                                    : `Home / ${activePage}`}
+                                <svg width="24" height="24" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" strokeWidth="2"
+                                    strokeLinecap="round" aria-hidden="true">
+                                    <path d="M4 6h16" />
+                                    <path d="M4 12h16" />
+                                    <path d="M4 18h16" />
+                                </svg>
+                            </button>
 
-                                {selectedBookId !== null && ' / Book Details'}
-                            </p>
+                            <span className="ls-mobile-brand">LibraSense</span>
+
+                            <div className={`ls-page-heading ${
+                                isHeadLibrarian && (
+                                    activePage === 'Executive Dashboard' ||
+                                    activePage === 'Inventory' ||
+                                    activePage === 'Analytics'
+                                ) ? 'hd-executive-heading' : ''
+                            }`}>
+                                <h1>{selectedBookId !== null ? 'Book Details'
+                                    : activePage === 'Search Books' ? 'Search & Availability'
+                                    : activePage === 'Book Categories'
+                                        ? selectedCategory || 'All Book Categories'
+                                        : activePage === 'My Profile' ? 'Account'
+                                        : activePage}</h1>
+
+                                <p>
+                                    {activePage === 'Book Categories'
+                                        ? `Home / Book Categories${selectedCategory ? ` / ${selectedCategory}` : ''}`
+                                        : `Home / ${activePage === 'My Profile' ? 'Account' : activePage}`}
+
+                                    {selectedBookId !== null && ' / Book Details'}
+                                </p>
+                            </div>
                         </div>
 
-                        {selectedBookId !== null && (
-                            <button type="button" className="lu-outline-button"
-                                onClick={closeBookDetails}>
-                                <ArrowLeft size={16} aria-hidden="true" /> Back
-                            </button>
-                        )}
+                        {/* Profile menu */}
+                        <div className="ls-profile"
+                            onKeyDown={(event) => {
+                                if (event.key === 'Escape') setProfileOpen(false);
+                            }}
+                            onBlur={(event) => {
+                                if (!event.currentTarget.contains(event.relatedTarget)) {
+                                    setProfileOpen(false);
+                                }
+                            }}>
 
-                        {selectedBookId === null &&
-                            user.accessLevel === 1 &&
-                            activePage === 'Search Books' && (
+                            <button type="button" className="ls-profile-button"
+                                aria-label={`Open profile for ${user.fullName}`}
+                                aria-expanded={profileOpen} aria-controls="ls-profile-menu"
+                                onClick={() => setProfileOpen(!profileOpen)}>
+
+                                <span className="ls-avatar">{initials}</span>
+                                <span className="ls-profile-name">
+                                    <strong>{user.fullName}</strong>
+                                    <small>{roleName}</small>
+                                </span>
+                            </button>
+
+                            {profileOpen && (
+                                <div id="ls-profile-menu" className="ls-profile-menu">
+                                    <button
+                                        type="button"
+                                        onClick={() => navigateTo('My Profile')}
+                                    >
+                                        <CircleUserRound
+                                            size={21}
+                                            strokeWidth={1.8}
+                                            aria-hidden="true"
+                                        />
+                                        <span>Account</span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => navigateTo('Help & Support')}
+                                    >
+                                        <CircleHelp
+                                            size={21}
+                                            strokeWidth={1.8}
+                                            aria-hidden="true"
+                                        />
+                                        <span>Help &amp; Support</span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        className="ls-logout"
+                                        onClick={onLogout}
+                                    >
+                                        <LogOut
+                                            size={21}
+                                            strokeWidth={1.8}
+                                            aria-hidden="true"
+                                        />
+                                        <span>Logout</span>
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Global search and page-specific actions */}
+                        <div className="ls-layout-tools">
+                            <form className="ls-global-search" onSubmit={(event) => {
+                                event.preventDefault();
+
+                                if (isLibraryOperator) {
+                                    if (
+                                        activePage !== 'Archiving' &&
+                                        activePage !== 'Books Circulation' &&
+                                        activePage !== 'Books Reservation' &&
+                                        activePage !== 'Penalties' &&
+                                        activePage !== 'Cataloging' &&
+                                        activePage !== 'Members'
+                                    ) {
+                                        navigateTo('Books');
+                                    }
+
+                                    return;
+                                }
+
+                                if (user.accessLevel !== 1) return;
+
+                                cancelPendingSearch();
+
+                                if (searchQuery.trim()) {
+                                    saveSearchHistory(user.idNumber, searchQuery);
+                                }
+
+                                if (activePage === 'Search Books') {
+                                    setSelectedBookId(null);
+                                    return;
+                                }
+
+                                setSearchCategory('');
+                                setSearchRequestId((current) => current + 1);
+                                navigateTo('Search Books');
+                            }}>
+
+                                <input type="search"
+                                    placeholder={
+                                        activePage === 'Members'
+                                            ? 'Search name, ID or email...'
+                                            : activePage === 'Search Books'
+                                                ? 'Search books...'
+                                                : 'What do you want to find?'
+                                    }
+                                    aria-label="Global search" value={searchQuery}
+                                    onChange={(event) => {
+                                        const query = event.target.value;
+
+                                        if (activePage === 'Search Books' && selectedBookId === null) {
+                                            handleCatalogSearchChange(query);
+                                        } else {
+                                            setSearchQuery(query);
+                                        }
+                                    }}
+                                />
+                            </form>
+
+                            {/* My Library — page action */}
+                            {activePage === 'My Library' &&
+                                user.accessLevel === 1 &&
+                                selectedBookId === null &&
+                                !loanData.loadError &&
+                                !reservationData.loadError && (
+                                    <button
+                                        type="button"
+                                        className="lu-primary-button ls-library-borrow-button"
+                                        onClick={() => navigateTo('Book Reservation')}
+                                    >
+                                        <CalendarCheck size={17} aria-hidden="true" />
+                                        Book a Borrow
+                                    </button>
+                                )}
+
+                            {/* My History — page action */}
+                            {activePage === 'My History' &&
+                                user.accessLevel === 1 &&
+                                selectedBookId === null && (
+                                    <div
+                                        className="ls-history-actions"
+                                        ref={setHistoryActionContainer}
+                                    />
+                                )}
+
+                            {selectedBookId !== null && (
                                 <button type="button" className="lu-outline-button"
-                                    onClick={() => navigateTo('Book Categories')}>
-                                    Categories
+                                    onClick={closeBookDetails}>
+                                    <ArrowLeft size={16} aria-hidden="true" /> Back
                                 </button>
                             )}
 
-                        {selectedBookId === null &&
-                            user.accessLevel === 1 &&
-                            activePage === 'Book Categories' && (
-                                <button type="button" className="lu-outline-button"
-                                    onClick={() => {
-                                        setSearchQuery('');
-                                        setSearchCategory(selectedCategory);
-                                        setSearchRequestId((current) => current + 1);
-                                        navigateTo('Search Books');
-                                    }}>
-                                    <Search size={16} aria-hidden="true" /> Search
+                            {/* Head Librarian — View Reports */}
+                            {isHeadLibrarian && activePage === 'Executive Dashboard' && (
+                                <button
+                                    type="button"
+                                    className="lu-primary-button hd-reports-button"
+                                    onClick={() => navigateTo('Reports')}
+                                >
+                                    View Reports
                                 </button>
                             )}
 
-                        {/* Head Librarian — View Reports */}
-                        {isHeadLibrarian && activePage === 'Executive Dashboard' && (
-                            <button
-                                type="button"
-                                className="lu-primary-button hd-reports-button"
-                                onClick={() => navigateTo('Reports')}
-                            >
-                                View Reports
-                            </button>
-                        )}
+                            {/* Head Librarian — Analytics Export */}
+                            {isHeadLibrarian && activePage === 'Analytics' && (
+                                <button
+                                    type="submit"
+                                    form="head-analytics-export-form"
+                                    className="lu-outline-button hd-reports-button ha-export-button"
+                                >
+                                    <Download size={16} aria-hidden="true" />
+                                    Export
+                                </button>
+                            )}
+                        </div>
 
-                        {/* Head Librarian — Analytics Export */}
-                        {isHeadLibrarian && activePage === 'Analytics' && (
-                            <button
-                                type="submit"
-                                form="head-analytics-export-form"
-                                className="lu-outline-button hd-reports-button ha-export-button"
-                            >
-                                <Download size={16} aria-hidden="true" />
-                                Export
-                            </button>
-                        )}
-                    </div>
+                    </header>
 
                     {/* Preserve previous page state */}
                     <div className="lu-details-source" hidden={selectedBookId !== null}>

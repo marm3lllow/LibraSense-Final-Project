@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import {
     Search,
@@ -41,6 +42,7 @@ interface MyHistoryPageProps {
     user: User;
     onNavigate: (page: string) => void;
     onReadOnline: (bookId: string) => void;
+    actionContainer?: HTMLDivElement | null;
 }
 
 interface HistoryData {
@@ -108,7 +110,8 @@ function formatDate(value: string): string {
 export default function MyHistoryPage({
     user,
     onNavigate,
-    onReadOnline
+    onReadOnline,
+    actionContainer = null
 }: MyHistoryPageProps) {
 
     const [historyData, setHistoryData] =
@@ -190,40 +193,45 @@ export default function MyHistoryPage({
         }
     }
 
+    /* ========================================
+       CLEAR HISTORY HEADER ACTION
+    ======================================== */
+
+    const clearHistoryAction = (
+        <div className="mh-page-actions">
+
+            <button
+                type="button"
+                className="mh-clear-button"
+                disabled={
+                    !hasHistory &&
+                    !historyData.loadError
+                }
+                onClick={() => {
+                    setFeedback(null);
+                    setConfirmOpen(true);
+                }}
+            >
+
+                <Trash2
+                    size={17}
+                    aria-hidden="true"
+                />
+
+                Clear My History
+
+            </button>
+
+        </div>
+    );
+
     return (
         <div className="mh-page">
 
-            {/* ========================================
-                PAGE ACTION
-            ======================================== */}
+            {actionContainer
+                ? createPortal(clearHistoryAction, actionContainer)
+                : clearHistoryAction}
 
-            <div className="mh-page-actions">
-
-                <button
-                    type="button"
-                    className="mh-clear-button"
-                    disabled={
-                        !hasHistory &&
-                        !historyData.loadError
-                    }
-                    onClick={() => {
-                        setFeedback(null);
-                        setConfirmOpen(true);
-                    }}
-                >
-
-                    <Trash2
-                        size={17}
-                        aria-hidden="true"
-                    />
-
-                    Clear My History
-
-                </button>
-
-            </div>
-
-            
             {/* ========================================
                 CLEAR HISTORY CONFIRMATION MODAL
             ======================================== */}
@@ -380,17 +388,6 @@ export default function MyHistoryPage({
                                 Your catalog searches
                                 will appear here.
                             </p>
-
-                            <button
-                                type="button"
-                                className="lu-outline-button"
-                                onClick={() =>
-                                    onNavigate('Search Books')
-                                }
-                            >
-                                Browse Books
-                                <ArrowRight size={15} />
-                            </button>
 
                         </div>
 

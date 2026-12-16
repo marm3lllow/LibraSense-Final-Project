@@ -1,4 +1,3 @@
-
 /* ========================================
    LIBRASENSE SHARED BOOK CATALOG
 ======================================== */
@@ -104,30 +103,6 @@ export const bookCategories = [
 ];
 
 /* ========================================
-   SAMPLE BOOK HELPER
-======================================== */
-
-function physicalBook(
-    id: string,
-    title: string,
-    category: string,
-    status: BookStatus = 'Available'
-): Book {
-    return {
-        id,
-        title,
-        author: 'Not specified',
-        category,
-        year: null,
-        format: 'Physical Book',
-        status,
-        callNumber: 'Not assigned',
-        shelfLocation: 'Not assigned',
-        color: 'blue'
-    };
-}
-
-/* ========================================
    ORIGINAL BOOK RECORDS
 ======================================== */
 
@@ -142,7 +117,10 @@ const initialBookCatalog: Book[] = [
         status: 'Online',
         callNumber: 'QA76.5',
         shelfLocation: 'E-resource',
-        color: 'blue'
+        color: 'blue',
+        publisher: 'Rex Book Store',
+        edition: '2nd Edition',
+        isbn: '978-971-23-9001-1'
     },
     {
         id: 'BOOK-002',
@@ -154,7 +132,10 @@ const initialBookCatalog: Book[] = [
         status: 'Available',
         callNumber: 'LB1028.3',
         shelfLocation: 'Section B, Shelf 2',
-        color: 'green'
+        color: 'green',
+        publisher: 'C&E Publishing',
+        edition: '3rd Edition',
+        isbn: '978-971-98-1102-2'
     },
     {
         id: 'BOOK-003',
@@ -166,114 +147,266 @@ const initialBookCatalog: Book[] = [
         status: 'Reserved',
         callNumber: 'QA276',
         shelfLocation: 'Section C, Shelf 5',
-        color: 'orange'
+        color: 'orange',
+        publisher: 'Phoenix Publishing House',
+        edition: '4th Edition',
+        isbn: '978-971-06-4103-3'
     },
-
-    physicalBook(
-        'BOOK-004',
-        'Introduction to Programming',
-        'BSIT (Information Technology)'
-    ),
-
-    physicalBook(
-        'BOOK-005',
-        'General Biology',
-        'BSED – Science'
-    ),
-
-    physicalBook(
-        'BOOK-006',
-        'Academic Writing in English',
-        'BSED – English'
-    ),
-
-    physicalBook(
-        'BOOK-007',
-        'English Grammar and Composition',
-        'BSED – English',
-        'Borrowed'
-    ),
-
-    physicalBook(
-        'BOOK-008',
-        'Introduction to English Literature',
-        'BSED – English'
-    ),
-
-    physicalBook(
-        'BOOK-009',
-        'College Algebra',
-        'BSED – Mathematics',
-        'In Use'
-    ),
-
-    physicalBook(
-        'BOOK-010',
-        'Panitikan ng Pilipinas',
-        'BSED – Filipino'
-    ),
-
-    physicalBook(
-        'BOOK-011',
-        'Marine Ecology',
-        'Marine Science and Biology'
-    ),
-
-    physicalBook(
-        'BOOK-012',
-        'Ecology and Conservation',
-        'Environmental Science',
-        'Reserved'
-    ),
-
-    physicalBook(
-        'BOOK-013',
-        'Principles of Aquaculture',
-        'Aquaculture'
-    ),
-
-    physicalBook(
-        'BOOK-014',
-        'Fish Processing Technology',
-        'Fish Processing'
-    ),
-
-    physicalBook(
-        'BOOK-015',
-        'Introduction to Forestry',
-        'Forestry',
-        'Borrowed'
-    ),
-
-    physicalBook(
-        'BOOK-016',
-        'Introduction to Animal Science',
-        'Animal Science'
-    ),
-
-    physicalBook(
-        'BOOK-017',
-        'Principles of Marketing',
-        'Marketing'
-    ),
-
-    physicalBook(
-        'BOOK-018',
-        'Human Resource Development',
-        'Human Resource Management'
-    ),
-
-    physicalBook(
-        'BOOK-019',
-        'Introduction to Hospitality',
-        'Hospitality Management'
-    ),
-
-    physicalBook(
-        'BOOK-020',
-        'Classic Tales',
-        'Fictional Books'
-    )
+    {
+        id: 'BOOK-004',
+        title: 'Introduction to Programming',
+        author: 'Juan Dela Cruz',
+        category: 'BSIT (Information Technology)',
+        year: 2024,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'QA76.6',
+        shelfLocation: 'Section A, Shelf 1',
+        color: 'blue',
+        publisher: 'Rex Book Store',
+        edition: '3rd Edition',
+        isbn: '978-971-23-9876-5'
+    },
+    {
+        id: 'BOOK-005',
+        title: 'General Biology',
+        author: 'Dr. Elena Navarro',
+        category: 'BSED – Science',
+        year: 2023,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'QH308.2',
+        shelfLocation: 'Section B, Shelf 3',
+        color: 'green',
+        publisher: 'C&E Publishing',
+        edition: '2nd Edition',
+        isbn: '978-971-98-1234-0'
+    },
+    {
+        id: 'BOOK-006',
+        title: 'Academic Writing in English',
+        author: 'Clarissa Bautista',
+        category: 'BSED – English',
+        year: 2022,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'PE1408',
+        shelfLocation: 'Section B, Shelf 1',
+        color: 'blue',
+        publisher: 'Lorimar Publishing',
+        edition: '1st Edition',
+        isbn: '978-621-8035-11-2'
+    },
+    {
+        id: 'BOOK-007',
+        title: 'English Grammar and Composition',
+        author: 'Prof. Ramon Villanueva',
+        category: 'BSED – English',
+        year: 2021,
+        format: 'Physical Book',
+        status: 'Borrowed',
+        callNumber: 'PE1112',
+        shelfLocation: 'Section B, Shelf 1',
+        color: 'orange',
+        publisher: 'Phoenix Publishing House',
+        edition: '4th Edition',
+        isbn: '978-971-06-4421-8'
+    },
+    {
+        id: 'BOOK-008',
+        title: 'Introduction to English Literature',
+        author: 'Teresa Magbanua',
+        category: 'BSED – English',
+        year: 2023,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'PR85',
+        shelfLocation: 'Section B, Shelf 2',
+        color: 'green',
+        publisher: 'Anvil Publishing',
+        edition: '2nd Edition',
+        isbn: '978-971-27-3519-4'
+    },
+    {
+        id: 'BOOK-009',
+        title: 'College Algebra',
+        author: 'Engr. Mark Anthony Lim',
+        category: 'BSED – Mathematics',
+        year: 2022,
+        format: 'Physical Book',
+        status: 'In Use',
+        callNumber: 'QA154.3',
+        shelfLocation: 'Section C, Shelf 4',
+        color: 'orange',
+        publisher: 'C&E Publishing',
+        edition: '5th Edition',
+        isbn: '978-971-98-1890-8'
+    },
+    {
+        id: 'BOOK-010',
+        title: 'Panitikan ng Pilipinas',
+        author: 'Dr. Josefa Mercado',
+        category: 'BSED – Filipino',
+        year: 2023,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'PL6058',
+        shelfLocation: 'Section B, Shelf 4',
+        color: 'blue',
+        publisher: 'Rex Book Store',
+        edition: '3rd Edition',
+        isbn: '978-971-23-8812-4'
+    },
+    {
+        id: 'BOOK-011',
+        title: 'Marine Ecology',
+        author: 'Dr. Roberto Alcantara',
+        category: 'Marine Science and Biology',
+        year: 2024,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'QH541.5.S3',
+        shelfLocation: 'Section D, Shelf 1',
+        color: 'green',
+        publisher: 'UP Press',
+        edition: '2nd Edition',
+        isbn: '978-971-542-910-3'
+    },
+    {
+        id: 'BOOK-012',
+        title: 'Ecology and Conservation',
+        author: 'Lourdes Pangilinan',
+        category: 'Environmental Science',
+        year: 2022,
+        format: 'Physical Book',
+        status: 'Reserved',
+        callNumber: 'QH541',
+        shelfLocation: 'Section D, Shelf 2',
+        color: 'orange',
+        publisher: 'C&E Publishing',
+        edition: '1st Edition',
+        isbn: '978-971-98-1655-3'
+    },
+    {
+        id: 'BOOK-013',
+        title: 'Principles of Aquaculture',
+        author: 'Dr. Danilo Soriano',
+        category: 'Aquaculture',
+        year: 2023,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'SH135',
+        shelfLocation: 'Section D, Shelf 3',
+        color: 'blue',
+        publisher: 'SEAFDEC / AQD',
+        edition: '3rd Edition',
+        isbn: '978-971-8511-94-7'
+    },
+    {
+        id: 'BOOK-014',
+        title: 'Fish Processing Technology',
+        author: 'Marisol Evangelista',
+        category: 'Fish Processing',
+        year: 2021,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'SH335',
+        shelfLocation: 'Section D, Shelf 4',
+        color: 'green',
+        publisher: 'Rex Book Store',
+        edition: '2nd Edition',
+        isbn: '978-971-23-7741-8'
+    },
+    {
+        id: 'BOOK-015',
+        title: 'Introduction to Forestry',
+        author: 'For. Gregorio Dizon',
+        category: 'Forestry',
+        year: 2020,
+        format: 'Physical Book',
+        status: 'Borrowed',
+        callNumber: 'SD373',
+        shelfLocation: 'Section E, Shelf 1',
+        color: 'orange',
+        publisher: 'UPLB Forestry Press',
+        edition: '2nd Edition',
+        isbn: '978-971-547-312-9'
+    },
+    {
+        id: 'BOOK-016',
+        title: 'Introduction to Animal Science',
+        author: 'Dr. Hector Macaraeg',
+        category: 'Animal Science',
+        year: 2023,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'SF61',
+        shelfLocation: 'Section E, Shelf 2',
+        color: 'blue',
+        publisher: 'C&E Publishing',
+        edition: '4th Edition',
+        isbn: '978-971-98-2011-6'
+    },
+    {
+        id: 'BOOK-017',
+        title: 'Principles of Marketing',
+        author: 'Camille Go-Tan',
+        category: 'Marketing',
+        year: 2024,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'HF5415',
+        shelfLocation: 'Section F, Shelf 1',
+        color: 'green',
+        publisher: 'Pearson Education',
+        edition: '18th Edition',
+        isbn: '978-0-13-576659-0'
+    },
+    {
+        id: 'BOOK-018',
+        title: 'Human Resource Development',
+        author: 'Patricia Tolentino',
+        category: 'Human Resource Management',
+        year: 2022,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'HF5549',
+        shelfLocation: 'Section F, Shelf 2',
+        color: 'blue',
+        publisher: 'McGraw-Hill',
+        edition: '3rd Edition',
+        isbn: '978-1-26-057012-4'
+    },
+    {
+        id: 'BOOK-019',
+        title: 'Introduction to Hospitality',
+        author: 'Chef Rafael Ocampo',
+        category: 'Hospitality Management',
+        year: 2023,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'TX911',
+        shelfLocation: 'Section F, Shelf 3',
+        color: 'green',
+        publisher: 'Rex Book Store',
+        edition: '2nd Edition',
+        isbn: '978-971-23-9102-5'
+    },
+    {
+        id: 'BOOK-020',
+        title: 'Classic Tales',
+        author: 'Nick Joaquin',
+        category: 'Fictional Books',
+        year: 2019,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'PR9550.9',
+        shelfLocation: 'Section G, Shelf 1',
+        color: 'blue',
+        publisher: 'Anvil Publishing',
+        edition: '1st Edition',
+        isbn: '978-971-27-2844-8'
+    }
 ];
 
 /* ========================================
@@ -666,7 +799,6 @@ export function updateBookMetadata(
             };
         }
 
-        // Reject duplicate call numbers assigned to different titles.
         const normalize = (value: string) =>
             value.trim().replace(/\s+/g, ' ').toLowerCase();
 
@@ -768,19 +900,13 @@ export function getEffectiveBookStatus(
 
 ): BookStatus {
 
-    /* Electronic resources */
-
     if (book.format === 'E-book') {
         return book.status;
     }
 
-    /* Active borrowing takes priority */
-
     if (borrowedBookIds.includes(book.id)) {
         return 'Borrowed';
     }
-
-    /* Active reservation */
 
     if (
         book.status === 'Available' &&
@@ -788,8 +914,6 @@ export function getEffectiveBookStatus(
     ) {
         return 'Reserved';
     }
-
-    /* Original catalog availability */
 
     return book.status;
 }
@@ -825,7 +949,6 @@ export function applyReservationAvailability(
     }));
 }
 
-
 /* ========================================
    ARCHIVE BOOK AVAILABILITY CHECK
 ======================================== */
@@ -858,9 +981,6 @@ export function archiveBooks(
                 'Please select a valid reason for archiving.'
         };
     }
-
-    /* Prevent archiving when transaction data
-       could not be loaded. */
 
     if (availability.loadError) {
 
@@ -895,9 +1015,6 @@ export function archiveBooks(
 
         const latestCatalog =
             createCatalog(readStoredEdits());
-
-        /* Validate every selected book before
-           saving any archive records. */
 
         for (const bookId of uniqueIds) {
 
@@ -973,8 +1090,6 @@ export function archiveBooks(
             }
         }
 
-        /* All selected books are eligible */
-
         const archivedAt =
             new Date().toISOString();
 
@@ -998,8 +1113,6 @@ export function archiveBooks(
 
         ];
 
-        /* Save archive records first */
-
         window.localStorage.setItem(
 
             ARCHIVE_STORAGE_KEY,
@@ -1007,8 +1120,6 @@ export function archiveBooks(
             JSON.stringify(updatedArchives)
 
         );
-
-        /* Refresh the shared catalog */
 
         publishCatalog(
             latestCatalog,
@@ -1042,11 +1153,338 @@ export function archiveBooks(
     }
 }
 
-
 /* ========================================
    RESTORE ARCHIVED BOOK
 ======================================== */
 
+export interface ArchiveRequest {
+    id: string;
+    bookIds: string[];
+    bookTitles: string[];
+    reason: ArchiveReason;
+    requestedBy: string;
+    requestedAt: string;
+    status: 'Pending' | 'Approved' | 'Rejected';
+    reviewedAt?: string;
+}
+
+export interface StaffNotificationRecord {
+    id: string;
+    recipientRole: 'librarian' | 'head_librarian';
+    title: string;
+    message: string;
+    createdAt: string;
+    bookId?: string;
+    relatedPage?: string;
+}
+
+const ARCHIVE_REQUESTS_KEY =
+    'librasense:archive-requests:v1';
+
+const STAFF_NOTIFICATIONS_KEY =
+    'librasense:staff-notifications:v1';
+
+export function getArchiveRequests(): ArchiveRequest[] {
+    if (typeof window === 'undefined') return [];
+    try {
+        const raw = window.localStorage.getItem(ARCHIVE_REQUESTS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+}
+
+export function getPendingArchiveRequests(): ArchiveRequest[] {
+    return getArchiveRequests().filter((req) => req.status === 'Pending');
+}
+
+export function isBookPendingArchive(bookId: string): boolean {
+    return getPendingArchiveRequests().some((req) =>
+        req.bookIds.includes(bookId)
+    );
+}
+
+export function getStaffNotifications(
+    role?: 'librarian' | 'head_librarian'
+): StaffNotificationRecord[] {
+    if (typeof window === 'undefined') return [];
+    try {
+        const raw = window.localStorage.getItem(STAFF_NOTIFICATIONS_KEY);
+        if (!raw) return [];
+        const parsed: StaffNotificationRecord[] = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return role
+            ? parsed.filter((item) => item.recipientRole === role)
+            : parsed;
+    } catch {
+        return [];
+    }
+}
+
+function pushStaffNotification(
+    entry: Omit<StaffNotificationRecord, 'id' | 'createdAt'>
+): void {
+    if (typeof window === 'undefined') return;
+    const existing = getStaffNotifications();
+    const newItem: StaffNotificationRecord = {
+        ...entry,
+        id: `staff-notif:${Date.now()}:${Math.random().toString(36).slice(2, 7)}`,
+        createdAt: new Date().toISOString()
+    };
+    window.localStorage.setItem(
+        STAFF_NOTIFICATIONS_KEY,
+        JSON.stringify([newItem, ...existing])
+    );
+}
+
+export function requestArchiveBooks(
+    bookIds: readonly string[],
+    availability: ArchiveAvailability,
+    reason: ArchiveReason,
+    requestedBy = 'Librarian'
+): CatalogResult {
+    if (!archiveReasons.includes(reason)) {
+        return {
+            success: false,
+            message: 'Please select a valid reason for archiving.'
+        };
+    }
+
+    if (availability.loadError) {
+        return {
+            success: false,
+            message: 'Unable to verify active library transactions.'
+        };
+    }
+
+    const uniqueIds = [...new Set(bookIds)];
+
+    if (uniqueIds.length === 0) {
+        return {
+            success: false,
+            message: 'Please select at least one book.'
+        };
+    }
+
+    const existingArchives = readArchivedRecords();
+    const pendingRequests = getPendingArchiveRequests();
+    const latestCatalog = createCatalog(readStoredEdits());
+    const titles: string[] = [];
+
+    for (const bookId of uniqueIds) {
+        const book = latestCatalog.find((item) => item.id === bookId);
+
+        if (!book) {
+            return {
+                success: false,
+                message: `Book ${bookId} was not found.`
+            };
+        }
+
+        if (existingArchives.some((record) => record.bookId === bookId)) {
+            return {
+                success: false,
+                message: `"${book.title}" is already archived.`
+            };
+        }
+
+        if (pendingRequests.some((req) => req.bookIds.includes(bookId))) {
+            return {
+                success: false,
+                message: `"${book.title}" already has a pending archive request awaiting Head Librarian approval.`
+            };
+        }
+
+        const status = getEffectiveBookStatus(
+            book,
+            availability.reservedBookIds,
+            availability.borrowedBookIds
+        );
+
+        if (
+            availability.reservedBookIds.includes(bookId) ||
+            availability.borrowedBookIds.includes(bookId) ||
+            status !== 'Available'
+        ) {
+            return {
+                success: false,
+                message: `"${book.title}" cannot be archived while unavailable or connected to an active transaction.`
+            };
+        }
+
+        titles.push(book.title);
+    }
+
+    const newRequest: ArchiveRequest = {
+        id: `arch-req:${Date.now()}`,
+        bookIds: uniqueIds,
+        bookTitles: titles,
+        reason,
+        requestedBy,
+        requestedAt: new Date().toISOString(),
+        status: 'Pending'
+    };
+
+    const allRequests = getArchiveRequests();
+    window.localStorage.setItem(
+        ARCHIVE_REQUESTS_KEY,
+        JSON.stringify([newRequest, ...allRequests])
+    );
+
+    const summaryTitle =
+        titles.length === 1
+            ? `"${titles[0]}"`
+            : `${titles.length} books (${titles.join(', ')})`;
+
+    pushStaffNotification({
+        recipientRole: 'head_librarian',
+        title: 'Archive Approval Requested',
+        message: `${requestedBy} requested to archive ${summaryTitle} (Reason: ${reason}).`,
+        bookId: uniqueIds[0],
+        relatedPage: 'Staff & Users'
+    });
+
+    catalogListeners.forEach((listener) => listener());
+
+    return {
+        success: true,
+        message:
+            uniqueIds.length === 1
+                ? `Archive request for "${titles[0]}" sent to the Head Librarian for approval. The book remains active until approved.`
+                : `Archive request for ${uniqueIds.length} books sent to the Head Librarian for approval.`
+    };
+}
+
+export function approveArchiveRequest(
+    requestId: string
+): CatalogResult {
+    const allRequests = getArchiveRequests();
+    const target = allRequests.find((req) => req.id === requestId);
+
+    if (!target || target.status !== 'Pending') {
+        return {
+            success: false,
+            message: 'Pending archive request not found.'
+        };
+    }
+
+    try {
+        const existingArchives = readArchivedRecords();
+        const latestCatalog = createCatalog(readStoredEdits());
+        const archivedAt = new Date().toISOString();
+
+        const newRecords: ArchivedBookRecord[] = target.bookIds
+            .filter(
+                (bookId) =>
+                    !existingArchives.some((rec) => rec.bookId === bookId)
+            )
+            .map((bookId) => ({
+                bookId,
+                archivedAt,
+                reason: target.reason
+            }));
+
+        const updatedArchives = [...existingArchives, ...newRecords];
+
+        window.localStorage.setItem(
+            ARCHIVE_STORAGE_KEY,
+            JSON.stringify(updatedArchives)
+        );
+
+        const updatedRequests = allRequests.map((req) =>
+            req.id === requestId
+                ? {
+                      ...req,
+                      status: 'Approved' as const,
+                      reviewedAt: archivedAt
+                  }
+                : req
+        );
+
+        window.localStorage.setItem(
+            ARCHIVE_REQUESTS_KEY,
+            JSON.stringify(updatedRequests)
+        );
+
+        const summaryTitle =
+            target.bookTitles.length === 1
+                ? `"${target.bookTitles[0]}"`
+                : `${target.bookTitles.length} books (${target.bookTitles.join(', ')})`;
+
+        pushStaffNotification({
+            recipientRole: 'librarian',
+            title: 'Archive Request Approved',
+            message: `Head Librarian approved your archive request for ${summaryTitle}. The book is now archived.`,
+            bookId: target.bookIds[0],
+            relatedPage: 'Books'
+        });
+
+        publishCatalog(latestCatalog, updatedArchives);
+
+        return {
+            success: true,
+            message: `Approved archive request for ${summaryTitle}. The Librarian has been notified.`
+        };
+    } catch {
+        return {
+            success: false,
+            message: 'Unable to approve the archive request. Please try again.'
+        };
+    }
+}
+
+export function rejectArchiveRequest(
+    requestId: string
+): CatalogResult {
+    const allRequests = getArchiveRequests();
+    const target = allRequests.find((req) => req.id === requestId);
+
+    if (!target || target.status !== 'Pending') {
+        return {
+            success: false,
+            message: 'Pending archive request not found.'
+        };
+    }
+
+    const reviewedAt = new Date().toISOString();
+
+    const updatedRequests = allRequests.map((req) =>
+        req.id === requestId
+            ? {
+                  ...req,
+                  status: 'Rejected' as const,
+                  reviewedAt
+              }
+            : req
+    );
+
+    window.localStorage.setItem(
+        ARCHIVE_REQUESTS_KEY,
+        JSON.stringify(updatedRequests)
+    );
+
+    const summaryTitle =
+        target.bookTitles.length === 1
+            ? `"${target.bookTitles[0]}"`
+            : `${target.bookTitles.length} books (${target.bookTitles.join(', ')})`;
+
+    pushStaffNotification({
+        recipientRole: 'librarian',
+        title: 'Archive Request Rejected',
+        message: `Head Librarian declined your request to archive ${summaryTitle}. The book remains active in the catalog.`,
+        bookId: target.bookIds[0],
+        relatedPage: 'Books'
+    });
+
+    catalogListeners.forEach((listener) => listener());
+
+    return {
+        success: true,
+        message: `Rejected archive request for ${summaryTitle}. The Librarian has been notified.`
+    };
+}
 export function restoreBook(
     bookId: string
 ): CatalogResult {
@@ -1086,14 +1524,10 @@ export function restoreBook(
                 (record) => record.bookId !== bookId
             );
 
-        /* Save updated archive records */
-
         window.localStorage.setItem(
             ARCHIVE_STORAGE_KEY,
             JSON.stringify(updatedArchives)
         );
-
-        /* Restore the shared active catalog */
 
         publishCatalog(
             latestCatalog,

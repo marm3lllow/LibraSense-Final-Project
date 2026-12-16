@@ -1,8 +1,7 @@
 
 import {
     BookOpen,
-    Heart,
-    Search
+    Heart
 } from 'lucide-react';
 
 import {
@@ -29,7 +28,6 @@ export default function FavoritesPage({
     favoriteBookIds,
     onToggleFavorite,
     onViewBook,
-    onNavigate,
     reservedBookIds,
     borrowedBookIds
 }: FavoritesPageProps) {
@@ -120,23 +118,6 @@ export default function FavoritesPage({
                         Add books to your Favorites
                         so you can easily find them again.
                     </p>
-
-                    <button
-                        type="button"
-                        className="lu-primary-button"
-                        onClick={() =>
-                            onNavigate('Search Books')
-                        }
-                    >
-
-                        <Search
-                            size={18}
-                            aria-hidden="true"
-                        />
-
-                        Browse Books
-
-                    </button>
 
                 </section>
 

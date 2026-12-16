@@ -3,7 +3,6 @@ import {
     BookOpen,
     CalendarCheck,
     Receipt,
-    Library,
     ArrowRight
 } from 'lucide-react';
 
@@ -91,24 +90,6 @@ export default function LibraryUserDashboard({
     return (
         <div className="lu-dashboard">
 
-            {/* ========================================
-                QUICK ACTION
-            ======================================== */}
-
-            <div className="lu-dashboard-actions">
-
-                <button
-                    type="button"
-                    className="lu-primary-button"
-                    onClick={() =>
-                        onNavigate('Search Books')
-                    }
-                >
-                    <Library size={18} />
-                    Browse Books
-                </button>
-
-            </div>
 
             {/* ========================================
                 WELCOME BANNER
