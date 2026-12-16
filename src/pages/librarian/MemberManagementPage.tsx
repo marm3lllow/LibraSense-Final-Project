@@ -11,7 +11,6 @@ import {
 } from '../../services/auth.service';
 
 import { getMemberActivity } from '../../services/member-activity.service';
-import AccountApprovalPage from './AccountApprovalPage';
 import MemberConfirmationDialog from './MemberConfirmationDialog';
 
 import type { User } from '../../types/user';
@@ -49,7 +48,6 @@ export default function MemberManagementPage({
     );
 
     const [activity, setActivity] = useState(getMemberActivity);
-    const [tab, setTab] = useState<'members' | 'pending'>('members');
 
     const [roleFilter, setRoleFilter] = useState('all');
     const [statusFilter, setStatusFilter] = useState('all');
@@ -91,16 +89,6 @@ export default function MemberManagementPage({
     function refreshMembers() {
         setMembers(getLevelOneAccounts(user.userId));
         setActivity(getMemberActivity());
-    }
-
-    function changeTab(nextTab: 'members' | 'pending') {
-        setTab(nextTab);
-        setEditing(null);
-        setStatusTarget(null);
-        setSelectedIds([]);
-        setMessage('');
-        setEditError('');
-        refreshMembers();
     }
 
     // Search, filter and sort
@@ -240,34 +228,6 @@ export default function MemberManagementPage({
 
     return (
         <section className="member-management mm-page">
-
-            {/* Member tabs */}
-            <div className="member-tabs">
-
-                <button type="button"
-                    className={`member-tab ${tab === 'members' ? 'selected' : ''}`}
-                    aria-pressed={tab === 'members'}
-                    onClick={() => changeTab('members')}>
-                    All Members
-                </button>
-
-                <button type="button"
-                    className={`member-tab ${tab === 'pending' ? 'selected' : ''}`}
-                    aria-pressed={tab === 'pending'}
-                    onClick={() => changeTab('pending')}>
-                    Pending Registrations
-                </button>
-
-            </div>
-
-            {tab === 'pending' ? (
-
-                <AccountApprovalPage
-                    user={user}
-                    searchQuery={searchQuery}
-                />
-
-            ) : (
 
                 <section className="accounts-section mm-panel">
 
@@ -555,7 +515,6 @@ export default function MemberManagementPage({
                     </p>
 
                 </section>
-            )}
 
             {/* Account confirmation modal */}
             {statusTarget && (

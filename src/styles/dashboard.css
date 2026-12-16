@@ -1202,3 +1202,49 @@
         font-size: 0.6rem;
     }
 }
+
+/* ========================================
+   LAZY PAGE LOADING
+======================================== */
+
+.ls-page-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: .75rem;
+    min-height: 220px;
+    padding: 1.5rem;
+
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+
+    background: var(--color-surface);
+    color: var(--color-muted);
+
+    font-size: .85rem;
+    text-align: center;
+}
+
+.ls-page-loading-icon {
+    color: var(--color-brand);
+
+    animation: ls-page-loading-spin .85s linear infinite;
+}
+
+@keyframes ls-page-loading-spin {
+
+    to {
+        transform: rotate(360deg);
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ls-page-loading-icon {
+        animation: none;
+    }
+
+}

@@ -1,4 +1,5 @@
 import { sampleUsers } from '../data/users';
+import { campusUsers } from '../data/campus-users';
 import { recordMemberVisit } from './member-activity.service';
 import type { User, DemoUser } from '../types/user';
 
@@ -18,10 +19,16 @@ interface RegistrationData {
     acceptedPrivacy: boolean;
 }
 
-// Account storage
+/* ========================================
+   ACCOUNT STORAGE
+======================================== */
+
 function getAccounts(): StoredUser[] {
     const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) as StoredUser[] : [...sampleUsers];
+
+    return saved
+        ? JSON.parse(saved) as StoredUser[]
+        : sampleUsers.map((user) => ({ ...user }));
 }
 
 function saveAccounts(accounts: StoredUser[]) {
@@ -41,88 +48,233 @@ function toUser(account: StoredUser): User {
     };
 }
 
-// Login
-export function login(idNumber: string, password: string): User | null {
-    const account = getAccounts().find((user) =>
-        user.idNumber.toLowerCase() === idNumber.trim().toLowerCase() &&
-        user.password === password
-    );
+/* ========================================
+   AUTOMATIC CAMPUS VERIFICATION
+======================================== */
 
-    if (!account || account.status !== 'active') return null;
-
-    // Record successful Level 1 online visits
-    if (account.accessLevel === 1) {
-        recordMemberVisit(account.userId);
-    }
-
-    return toUser(account);
+function normalizeIdentity(value: string): string {
+    return value.trim().replace(/\s+/g, ' ').toLowerCase();
 }
 
-// Registration
-export function register(data: RegistrationData): string | null {
+function verifyCampusEligibility(data: {
+    idNumber: string;
+    fullName: string;
+    email: string;
+    role: User['role'];
+}): boolean {
+
+    return campusUsers.some((member) =>
+        member.eligible &&
+        normalizeIdentity(member.idNumber) ===
+            normalizeIdentity(data.idNumber) &&
+        normalizeIdentity(member.fullName) ===
+            normalizeIdentity(data.fullName) &&
+        normalizeIdentity(member.email) ===
+            normalizeIdentity(data.email) &&
+        member.role === data.role
+    );
+}
+
+/* ========================================
+   LOGIN
+======================================== */
+
+export function login(
+    idNumber: string,
+    password: string
+): User | null {
+
+    try {
+        const accounts = getAccounts();
+
+        const account = accounts.find((user) =>
+            normalizeIdentity(user.idNumber) ===
+                normalizeIdentity(idNumber) &&
+            user.password === password
+        );
+
+        if (!account) return null;
+
+        // Verify previously pending Level 1 accounts
+        if (
+            account.accessLevel === 1 &&
+            account.status === 'pending'
+        ) {
+            if (!verifyCampusEligibility(account)) {
+                return null;
+            }
+
+            account.status = 'active';
+
+            saveAccounts(accounts);
+        }
+
+        // Block rejected and deactivated accounts
+        if (account.status !== 'active') {
+            return null;
+        }
+
+        // Record successful Level 1 online visits
+        if (account.accessLevel === 1) {
+            recordMemberVisit(account.userId);
+        }
+
+        return toUser(account);
+
+    } catch {
+        return null;
+    }
+}
+
+/* ========================================
+   AUTOMATIC ACCOUNT REGISTRATION
+======================================== */
+
+export function register(
+    data: RegistrationData
+): string | null {
+
     const idNumber = data.idNumber.trim();
-    const fullName = data.fullName.trim();
+    const fullName = data.fullName.trim().replace(/\s+/g, ' ');
     const email = data.email.trim().toLowerCase();
 
+    // Validate required fields
     if (!idNumber || !fullName || !email || !data.password) {
         return 'Please complete all required fields.';
     }
 
+    // Restrict public registration to Level 1
     if (!['student', 'faculty', 'staff'].includes(data.role)) {
         return 'Invalid registration role.';
     }
 
-    if (data.role === 'student' && !/^\d{7}$/.test(idNumber)) {
+    // Validate student ID number
+    if (
+        data.role === 'student' &&
+        !/^\d{7}$/.test(idNumber)
+    ) {
         return 'Student ID must contain exactly 7 digits.';
     }
 
+    // Validate institutional email
     if (!/^[^\s@]+@mycampus\.com$/i.test(email)) {
         return 'Email must end with @myCampus.com.';
     }
 
+    // Validate password
     if (data.password.length < 8) {
         return 'Password must contain at least 8 characters.';
     }
 
+    // Validate privacy consent
     if (!data.acceptedPrivacy) {
         return 'Please accept the privacy notice.';
     }
 
-    const accounts = getAccounts();
-
-    if (accounts.some((user) =>
-        user.idNumber.toLowerCase() === idNumber.toLowerCase()
-    )) {
-        return 'This ID number is already registered.';
-    }
-
-    if (accounts.some((user) => user.email.toLowerCase() === email)) {
-        return 'This email address is already registered.';
-    }
-
-    const newUser: StoredUser = {
-        userId: Math.max(0, ...accounts.map((user) => user.userId)) + 1,
+    // Verify campus eligibility before creating an account
+    if (!verifyCampusEligibility({
         idNumber,
         fullName,
         email,
-        password: data.password,
-        role: data.role,
-        accessLevel: 1,
-        status: 'pending',
-        privacyAcceptedAt: new Date().toISOString()
-    };
+        role: data.role
+    })) {
+        return 'Unable to verify your campus eligibility. Please check your registration details.';
+    }
 
     try {
+        const accounts = getAccounts();
+
+        const existingAccount = accounts.find((user) =>
+            normalizeIdentity(user.idNumber) ===
+                normalizeIdentity(idNumber)
+        );
+
+        // Prevent duplicate email addresses
+        const duplicateEmail = accounts.some((user) =>
+            user.userId !== existingAccount?.userId &&
+            normalizeIdentity(user.email) ===
+                normalizeIdentity(email)
+        );
+
+        if (duplicateEmail) {
+            return 'This email address is already registered.';
+        }
+
+        /* ========================================
+           COMPLETE LEGACY PENDING REGISTRATION
+        ======================================== */
+
+        if (existingAccount) {
+
+            // Only existing pending Level 1 accounts
+            // may complete their registration
+            if (
+                existingAccount.accessLevel !== 1 ||
+                existingAccount.status !== 'pending'
+            ) {
+                return 'This ID number is already registered.';
+            }
+
+            // Preserve the original account role
+            if (existingAccount.role !== data.role) {
+                return 'The account type does not match your existing account.';
+            }
+
+            // Verify the existing account password
+            if (existingAccount.password !== data.password) {
+                return 'Please enter your original account password to complete registration.';
+            }
+
+            // Update verified campus information
+            existingAccount.idNumber = idNumber;
+            existingAccount.fullName = fullName;
+            existingAccount.email = email;
+            existingAccount.status = 'active';
+            existingAccount.privacyAcceptedAt =
+                new Date().toISOString();
+
+            saveAccounts(accounts);
+
+            return null;
+        }
+
+        /* ========================================
+           CREATE NEW VERIFIED ACCOUNT
+        ======================================== */
+
+        const newUser: StoredUser = {
+            userId: Math.max(
+                0,
+                ...accounts.map((user) => user.userId)
+            ) + 1,
+
+            idNumber,
+            fullName,
+            email,
+            password: data.password,
+            role: data.role,
+            accessLevel: 1,
+            status: 'active',
+            privacyAcceptedAt: new Date().toISOString()
+        };
+
         saveAccounts([...accounts, newUser]);
+
+        return null;
+
     } catch {
         return 'Unable to save the account in this browser.';
     }
-
-    return null;
 }
 
-// Librarian-only authorization for specialized actions
-export function isAuthorizedLibrarian(actorId: number): boolean {
+/* ========================================
+   LIBRARIAN-ONLY AUTHORIZATION
+======================================== */
+
+export function isAuthorizedLibrarian(
+    actorId: number
+): boolean {
+
     return getAccounts().some((user) =>
         user.userId === actorId &&
         user.role === 'librarian' &&
@@ -131,58 +283,81 @@ export function isAuthorizedLibrarian(actorId: number): boolean {
     );
 }
 
-// Shared Level 2 authorization: Librarian and Library Staff
-export function isAuthorizedLibraryOperator(actorId: number): boolean {
+/* ========================================
+   SHARED LEVEL 2 AUTHORIZATION
+======================================== */
+
+export function isAuthorizedLibraryOperator(
+    actorId: number
+): boolean {
+
     return getAccounts().some((user) =>
         user.userId === actorId &&
-        (user.role === 'librarian' || user.role === 'library_staff') &&
+        (
+            user.role === 'librarian' ||
+            user.role === 'library_staff'
+        ) &&
         user.accessLevel === 2 &&
         user.status === 'active'
     );
 }
 
-// Retrieve pending Level 1 accounts
-export function getPendingAccounts(actorId: number): User[] {
-    if (!isAuthorizedLibraryOperator(actorId)) return [];
+/* ========================================
+   LEGACY PENDING ACCOUNTS
+======================================== */
+
+export function getPendingAccounts(
+    actorId: number
+): User[] {
+
+    if (!isAuthorizedLibraryOperator(actorId)) {
+        return [];
+    }
 
     return getAccounts()
-        .filter((user) => user.accessLevel === 1 && user.status === 'pending')
+        .filter((user) =>
+            user.accessLevel === 1 &&
+            user.status === 'pending'
+        )
         .map(toUser);
 }
 
-// Approve or reject pending accounts
+/* ========================================
+   RETIRED MANUAL REGISTRATION APPROVAL
+======================================== */
+
+// Retained for compatibility with existing components.
+// Manual registration approval is no longer permitted.
+
 export function reviewAccount(
     actorId: number,
     userId: number,
     decision: 'active' | 'rejected'
 ): string | null {
-    if (!isAuthorizedLibraryOperator(actorId)) return 'Unauthorized action.';
+
+    if (!isAuthorizedLibraryOperator(actorId)) {
+        return 'Unauthorized action.';
+    }
 
     if (decision !== 'active' && decision !== 'rejected') {
         return 'Invalid account decision.';
     }
 
-    const accounts = getAccounts();
-    const account = accounts.find((user) => user.userId === userId);
+    const account = getAccounts().find((user) =>
+        user.userId === userId
+    );
 
-    if (!account) return 'Account not found.';
-
-    if (account.accessLevel !== 1 || account.status !== 'pending') {
-        return 'This account cannot be reviewed.';
+    if (!account) {
+        return 'Account not found.';
     }
 
-    account.status = decision;
-
-    try {
-        saveAccounts(accounts);
-    } catch {
-        return 'Unable to save the account decision.';
-    }
-
-    return null;
+    return 'Manual registration review is no longer available. Users must complete automatic campus verification.';
 }
 
-// Password reset
+/* ========================================
+   PASSWORD RESET
+======================================== */
+
 interface PasswordResetRequest {
     userId: number;
     expiresAt: number;
@@ -190,11 +365,17 @@ interface PasswordResetRequest {
 }
 
 const RESET_EXPIRATION = 30 * 60 * 1000;
-const resetRequests = new Map<string, PasswordResetRequest>();
 
-export function requestPasswordReset(email: string): string | null {
+const resetRequests =
+    new Map<string, PasswordResetRequest>();
+
+export function requestPasswordReset(
+    email: string
+): string | null {
+
     const account = getAccounts().find((user) =>
-        user.email.toLowerCase() === email.trim().toLowerCase() &&
+        user.email.toLowerCase() ===
+            email.trim().toLowerCase() &&
         user.status === 'active'
     );
 
@@ -202,7 +383,9 @@ export function requestPasswordReset(email: string): string | null {
 
     // Invalidate previous reset requests
     for (const request of resetRequests.values()) {
-        if (request.userId === account.userId) request.used = true;
+        if (request.userId === account.userId) {
+            request.used = true;
+        }
     }
 
     const token = crypto.randomUUID();
@@ -216,7 +399,11 @@ export function requestPasswordReset(email: string): string | null {
     return token;
 }
 
-export function resetPassword(token: string, newPassword: string): string | null {
+export function resetPassword(
+    token: string,
+    newPassword: string
+): string | null {
+
     const request = resetRequests.get(token);
 
     if (!request || request.used) {
@@ -232,25 +419,34 @@ export function resetPassword(token: string, newPassword: string): string | null
     }
 
     const accounts = getAccounts();
+
     const account = accounts.find((user) =>
-        user.userId === request.userId && user.status === 'active'
+        user.userId === request.userId &&
+        user.status === 'active'
     );
 
-    if (!account) return 'Unable to reset this account password.';
+    if (!account) {
+        return 'Unable to reset this account password.';
+    }
 
     account.password = newPassword;
 
     try {
         saveAccounts(accounts);
+
     } catch {
         return 'Unable to save the new password.';
     }
 
     request.used = true;
+
     return null;
 }
 
-// Level 2 personnel management
+/* ========================================
+   LEVEL 2 PERSONNEL MANAGEMENT
+======================================== */
+
 interface PersonnelAuditEntry {
     actorId: number;
     action: 'created' | 'updated' | 'activated' | 'deactivated';
@@ -265,8 +461,14 @@ interface PersonnelData {
     password?: string;
 }
 
-// Head Librarian authorization
-function isAuthorizedHeadLibrarian(actorId: number): boolean {
+/* ========================================
+   HEAD LIBRARIAN AUTHORIZATION
+======================================== */
+
+function isAuthorizedHeadLibrarian(
+    actorId: number
+): boolean {
+
     return getAccounts().some((user) =>
         user.userId === actorId &&
         user.role === 'head_librarian' &&
@@ -275,29 +477,46 @@ function isAuthorizedHeadLibrarian(actorId: number): boolean {
     );
 }
 
-// Retrieve Level 2 personnel
-export function getLevelTwoAccounts(actorId: number): User[] {
-    if (!isAuthorizedHeadLibrarian(actorId)) return [];
+/* ========================================
+   RETRIEVE LEVEL 2 PERSONNEL
+======================================== */
+
+export function getLevelTwoAccounts(
+    actorId: number
+): User[] {
+
+    if (!isAuthorizedHeadLibrarian(actorId)) {
+        return [];
+    }
 
     return getAccounts()
         .filter((user) => user.accessLevel === 2)
         .map(toUser);
 }
 
-// Personnel audit history
+/* ========================================
+   PERSONNEL AUDIT HISTORY
+======================================== */
+
 function savePersonnelChange(
     accounts: StoredUser[],
     account: StoredUser,
     actorId: number,
     action: PersonnelAuditEntry['action']
 ): string | null {
+
     account.personnelHistory = [
         ...(account.personnelHistory ?? []),
-        { actorId, action, loggedAt: new Date().toISOString() }
+        {
+            actorId,
+            action,
+            loggedAt: new Date().toISOString()
+        }
     ];
 
     try {
         saveAccounts(accounts);
+
     } catch {
         return 'Unable to save account changes.';
     }
@@ -305,15 +524,22 @@ function savePersonnelChange(
     return null;
 }
 
-// Create or update Level 2 accounts
+/* ========================================
+   CREATE OR UPDATE LEVEL 2 ACCOUNTS
+======================================== */
+
 export function saveLevelTwoAccount(
     actorId: number,
     data: PersonnelData,
     userId?: number
 ): string | null {
-    if (!isAuthorizedHeadLibrarian(actorId)) return 'Unauthorized action.';
+
+    if (!isAuthorizedHeadLibrarian(actorId)) {
+        return 'Unauthorized action.';
+    }
 
     const accounts = getAccounts();
+
     const idNumber = data.idNumber.trim();
     const fullName = data.fullName.trim();
     const email = data.email.trim().toLowerCase();
@@ -322,16 +548,23 @@ export function saveLevelTwoAccount(
         return 'Please complete all required fields.';
     }
 
-    if (data.role !== 'librarian' && data.role !== 'library_staff') {
+    if (
+        data.role !== 'librarian' &&
+        data.role !== 'library_staff'
+    ) {
         return 'Invalid personnel role.';
     }
 
     const account = accounts.find((user) =>
-        user.userId === userId && user.accessLevel === 2
+        user.userId === userId &&
+        user.accessLevel === 2
     );
 
-    if (userId !== undefined && !account) return 'Account not found.';
+    if (userId !== undefined && !account) {
+        return 'Account not found.';
+    }
 
+    // Validate institutional email
     if (
         email !== account?.email.toLowerCase() &&
         !/^[^\s@]+@mycampus\.com$/i.test(email)
@@ -339,6 +572,7 @@ export function saveLevelTwoAccount(
         return 'Email must end with @myCampus.com.';
     }
 
+    // Prevent duplicate ID numbers
     if (accounts.some((user) =>
         user.userId !== userId &&
         user.idNumber.toLowerCase() === idNumber.toLowerCase()
@@ -346,19 +580,27 @@ export function saveLevelTwoAccount(
         return 'This ID number is already registered.';
     }
 
+    // Prevent duplicate email addresses
     if (accounts.some((user) =>
-        user.userId !== userId && user.email.toLowerCase() === email
+        user.userId !== userId &&
+        user.email.toLowerCase() === email
     )) {
         return 'This email address is already registered.';
     }
 
     // Update existing personnel
     if (account) {
+
         account.idNumber = idNumber;
         account.fullName = fullName;
         account.email = email;
 
-        return savePersonnelChange(accounts, account, actorId, 'updated');
+        return savePersonnelChange(
+            accounts,
+            account,
+            actorId,
+            'updated'
+        );
     }
 
     // Create new personnel
@@ -367,7 +609,11 @@ export function saveLevelTwoAccount(
     }
 
     const newAccount: StoredUser = {
-        userId: Math.max(0, ...accounts.map((user) => user.userId)) + 1,
+        userId: Math.max(
+            0,
+            ...accounts.map((user) => user.userId)
+        ) + 1,
+
         idNumber,
         fullName,
         email,
@@ -379,63 +625,107 @@ export function saveLevelTwoAccount(
 
     accounts.push(newAccount);
 
-    return savePersonnelChange(accounts, newAccount, actorId, 'created');
+    return savePersonnelChange(
+        accounts,
+        newAccount,
+        actorId,
+        'created'
+    );
 }
 
-// Activate or deactivate Level 2 accounts
+/* ========================================
+   ACTIVATE OR DEACTIVATE LEVEL 2 ACCOUNTS
+======================================== */
+
 export function setLevelTwoAccountStatus(
     actorId: number,
     userId: number,
     status: 'active' | 'deactivated'
 ): string | null {
-    if (!isAuthorizedHeadLibrarian(actorId)) return 'Unauthorized action.';
+
+    if (!isAuthorizedHeadLibrarian(actorId)) {
+        return 'Unauthorized action.';
+    }
 
     if (status !== 'active' && status !== 'deactivated') {
         return 'Invalid account status.';
     }
 
     const accounts = getAccounts();
+
     const account = accounts.find((user) =>
-        user.userId === userId && user.accessLevel === 2
+        user.userId === userId &&
+        user.accessLevel === 2
     );
 
-    if (!account) return 'Account not found.';
+    if (!account) {
+        return 'Account not found.';
+    }
 
-    if (account.status !== 'active' && account.status !== 'deactivated') {
+    if (
+        account.status !== 'active' &&
+        account.status !== 'deactivated'
+    ) {
         return 'Invalid account state.';
     }
 
     account.status = status;
 
     return savePersonnelChange(
-        accounts, account, actorId,
-        status === 'active' ? 'activated' : 'deactivated'
+        accounts,
+        account,
+        actorId,
+        status === 'active'
+            ? 'activated'
+            : 'deactivated'
     );
 }
 
-// Retrieve Level 1 members: Shared Level 2 access
-export function getLevelOneAccounts(actorId: number): User[] {
-    if (!isAuthorizedLibraryOperator(actorId)) return [];
+/* ========================================
+   RETRIEVE LEVEL 1 MEMBERS
+======================================== */
+
+export function getLevelOneAccounts(
+    actorId: number
+): User[] {
+
+    if ( !isAuthorizedLibraryOperator(actorId) && !isAuthorizedHeadLibrarian(actorId) ) {
+        return [];
+    }
 
     return getAccounts()
         .filter((user) => user.accessLevel === 1)
         .map(toUser);
 }
 
-// Update Level 1 accounts: Shared Level 2 access
+/* ========================================
+   UPDATE LEVEL 1 ACCOUNTS
+======================================== */
+
 export function updateLevelOneAccount(
     actorId: number,
     userId: number,
-    data: { idNumber: string; fullName: string; email: string }
+    data: {
+        idNumber: string;
+        fullName: string;
+        email: string;
+    }
 ): string | null {
-    if (!isAuthorizedLibraryOperator(actorId)) return 'Unauthorized action.';
+
+    if (!isAuthorizedLibraryOperator(actorId)) {
+        return 'Unauthorized action.';
+    }
 
     const accounts = getAccounts();
+
     const account = accounts.find((user) =>
-        user.userId === userId && user.accessLevel === 1
+        user.userId === userId &&
+        user.accessLevel === 1
     );
 
-    if (!account) return 'Account not found.';
+    if (!account) {
+        return 'Account not found.';
+    }
 
     const idNumber = data.idNumber.trim();
     const fullName = data.fullName.trim();
@@ -445,7 +735,10 @@ export function updateLevelOneAccount(
         return 'Please complete all required fields.';
     }
 
-    if (account.role === 'student' && !/^\d{7}$/.test(idNumber)) {
+    if (
+        account.role === 'student' &&
+        !/^\d{7}$/.test(idNumber)
+    ) {
         return 'Student ID must contain exactly 7 digits.';
     }
 
@@ -456,6 +749,7 @@ export function updateLevelOneAccount(
         return 'Email must end with @myCampus.com.';
     }
 
+    // Prevent duplicate ID numbers
     if (accounts.some((user) =>
         user.userId !== userId &&
         user.idNumber.toLowerCase() === idNumber.toLowerCase()
@@ -463,8 +757,10 @@ export function updateLevelOneAccount(
         return 'This ID number is already registered.';
     }
 
+    // Prevent duplicate email addresses
     if (accounts.some((user) =>
-        user.userId !== userId && user.email.toLowerCase() === email
+        user.userId !== userId &&
+        user.email.toLowerCase() === email
     )) {
         return 'This email address is already registered.';
     }
@@ -475,6 +771,7 @@ export function updateLevelOneAccount(
 
     try {
         saveAccounts(accounts);
+
     } catch {
         return 'Unable to save account changes.';
     }
@@ -482,33 +779,53 @@ export function updateLevelOneAccount(
     return null;
 }
 
-// Activate or deactivate Level 1 accounts: Shared Level 2 access
+/* ========================================
+   ACTIVATE OR DEACTIVATE LEVEL 1 ACCOUNTS
+======================================== */
+
 export function setLevelOneAccountStatus(
     actorId: number,
     userId: number,
     status: 'active' | 'deactivated'
 ): string | null {
-    if (!isAuthorizedLibraryOperator(actorId)) return 'Unauthorized action.';
+
+    if (!isAuthorizedLibraryOperator(actorId)) {
+        return 'Unauthorized action.';
+    }
 
     const accounts = getAccounts();
+
     const account = accounts.find((user) =>
-        user.userId === userId && user.accessLevel === 1
+        user.userId === userId &&
+        user.accessLevel === 1
     );
 
-    if (!account) return 'Account not found.';
+    if (!account) {
+        return 'Account not found.';
+    }
 
     if (status !== 'active' && status !== 'deactivated') {
         return 'Invalid account status.';
     }
 
-    if (account.status !== 'active' && account.status !== 'deactivated') {
-        return 'This account requires a separate review.';
+    // Pending accounts require automatic campus verification
+    if (account.status === 'pending') {
+        return 'This account must complete automatic campus verification.';
+    }
+
+    // Do not bypass rejected accounts
+    if (
+        account.status !== 'active' &&
+        account.status !== 'deactivated'
+    ) {
+        return 'Invalid account state.';
     }
 
     account.status = status;
 
     try {
         saveAccounts(accounts);
+
     } catch {
         return 'Unable to update account status.';
     }
@@ -516,11 +833,72 @@ export function setLevelOneAccountStatus(
     return null;
 }
 
-// Retrieve active account information
-export function getActiveUser(userId: number): User | null {
+/* ========================================
+   RETRIEVE ACTIVE ACCOUNT INFORMATION
+======================================== */
+
+export function getActiveUser(
+    userId: number
+): User | null {
+
     const account = getAccounts().find((user) =>
-        user.userId === userId && user.status === 'active'
+        user.userId === userId &&
+        user.status === 'active'
     );
 
     return account ? toUser(account) : null;
+}
+
+/* ========================================
+   READ ADMINISTRATIVE ACCOUNT HISTORY
+======================================== */
+
+export function getAccountAuditHistory(
+    actorId: number
+) {
+
+    if (!isAuthorizedHeadLibrarian(actorId)) {
+
+        throw new Error(
+            'Unauthorized account history request.'
+        );
+
+    }
+
+    const accounts = getAccounts();
+
+    return accounts.flatMap(account =>
+        (account.personnelHistory ?? []).map(
+            (entry, index) => {
+
+                if (
+                    !Number.isFinite(
+                        Date.parse(entry.loggedAt)
+                    )
+                ) {
+                    throw new Error(
+                        'Invalid account history date.'
+                    );
+                }
+
+                return {
+
+                    id: `${account.userId}:${index}:${entry.loggedAt}`,
+
+                    accountId: account.idNumber,
+
+                    actor: accounts.find(
+                        user => user.userId === entry.actorId
+                    )?.fullName ?? 'Unknown staff',
+
+                    action: entry.action,
+
+                    loggedAt: entry.loggedAt
+
+                };
+
+            }
+        )
+    );
+
 }

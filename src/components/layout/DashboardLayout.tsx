@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+    lazy,
+    Suspense,
+    useEffect,
+    useRef,
+    useState,
+    useSyncExternalStore
+} from 'react';
 
 import {
     subscribeCatalog, getCatalogSnapshot, bookCategories
@@ -8,7 +15,11 @@ import {
     LayoutDashboard, Search, LibraryBig, BookOpen, CalendarCheck,
     Library, Heart, History, Bell, Book, ArrowLeftRight, Users,
     ClipboardList, Archive, Receipt, Package, ChartNoAxesCombined,
+<<<<<<< HEAD
   FileText, ShieldCheck, Settings, PanelLeftClose, ArrowLeft
+=======
+    FileText, ShieldCheck, Settings, ChevronDown, PanelLeftClose, ArrowLeft, Download, LoaderCircle
+>>>>>>> feature/head-librarian-part2
 } from 'lucide-react';
 
 import type { User } from '../../types/user';
@@ -36,10 +47,19 @@ import {
     markNotificationAsRead, markAllNotificationsAsRead
 } from '../../services/notification.service';
 
+import {
+    getHeadNotificationData
+} from '../../services/head-notifications.service';
+
+import {
+    subscribeArchiveDecisions
+} from '../../services/archive-review.service';
+
 import { saveSearchHistory } from '../../services/search-history.service';
 import type { LibraryNotification } from '../../types/notification';
 import { getEBookById } from '../../data/ebooks';
 
+<<<<<<< HEAD
 import MemberManagementPage from '../../pages/librarian/MemberManagementPage';
 
 import LibraryUserDashboard from '../../pages/library-user/LibraryUserDashboard';
@@ -63,7 +83,160 @@ import CatalogingPage from '../../pages/librarian/CatalogingPage';
 import PersonnelManagementPage from '../../pages/head-librarian/PersonnelManagementPage';
 import PolicySettingsPage from '../../pages/head-librarian/PolicySettingsPage';
 
+=======
+/* Shared styles are available even while a lazy page is loading. */
+import '../../styles/library-user.css';
+import '../../styles/head-librarian-dashboard.css';
+>>>>>>> feature/head-librarian-part2
 import '../../styles/dashboard.css';
+
+/* ========================================
+   LAZY-LOADED DASHBOARD PAGES
+======================================== */
+// Level 1 — Library Users
+const LibraryUserDashboard = lazy(
+    () => import('../../pages/library-user/LibraryUserDashboard')
+);
+
+const SearchBooksPage = lazy(
+    () => import('../../pages/library-user/SearchBooksPage')
+);
+
+const BookCategoriesPage = lazy(
+    () => import('../../pages/library-user/BookCategoriesPage')
+);
+
+const BookDetailsPage = lazy(
+    () => import('../../pages/library-user/BookDetailsPage')
+);
+
+const FavoritesPage = lazy(
+    () => import('../../pages/library-user/FavoritesPage')
+);
+
+const BookReservationPage = lazy(
+    () => import('../../pages/library-user/BookReservationPage')
+);
+
+const MyLibraryPage = lazy(
+    () => import('../../pages/library-user/MyLibraryPage')
+);
+
+const OnlineReaderPage = lazy(
+    () => import('../../pages/library-user/OnlineReaderPage')
+);
+
+const MyHistoryPage = lazy(
+    () => import('../../pages/library-user/MyHistoryPage')
+);
+
+const NotificationsPage = lazy(
+    () => import('../../pages/library-user/NotificationsPage')
+);
+
+// Level 2 — Library Operators
+const MemberManagementPage = lazy(
+    () => import('../../pages/librarian/MemberManagementPage')
+);
+
+const LibrarianDashboard = lazy(
+    () => import('../../pages/librarian/LibrarianDashboard')
+);
+
+const BooksManagementPage = lazy(
+    () => import('../../pages/librarian/BooksManagementPage')
+);
+
+const ArchivingPage = lazy(
+    () => import('../../pages/librarian/ArchivingPage')
+);
+
+const BooksCirculationPage = lazy(
+    () => import('../../pages/librarian/BooksCirculationPage')
+);
+
+const BooksReservationPage = lazy(
+    () => import('../../pages/librarian/BooksReservationPage')
+);
+
+const PenaltiesPage = lazy(
+    () => import('../../pages/librarian/PenaltiesPage')
+);
+
+const CatalogingPage = lazy(
+    () => import('../../pages/librarian/CatalogingPage')
+);
+
+// Level 3 — Head Librarian
+const PersonnelManagementPage = lazy(
+    () => import('../../pages/head-librarian/PersonnelManagementPage')
+);
+
+const HeadLibrarianDashboard = lazy(
+    () => import('../../pages/head-librarian/HeadLibrarianDashboard')
+);
+
+const CollectionOversightPage = lazy(
+    () => import('../../pages/head-librarian/CollectionOversightPage')
+);
+
+const InventoryPage = lazy(
+    () => import('../../pages/head-librarian/InventoryPage')
+);
+
+const CirculationOversightPage = lazy(
+    () => import('../../pages/head-librarian/CirculationOversightPage')
+);
+
+const AnalyticsPage = lazy(
+    () => import('../../pages/head-librarian/AnalyticsPage')
+);
+
+const ReportsPage = lazy(
+    () => import('../../pages/head-librarian/ReportsPage')
+);
+
+const ArchiveReviewPage = lazy(
+    () => import('../../pages/head-librarian/ArchiveReviewPage')
+);
+
+const EResourcesAccountsPage = lazy(
+    () => import('../../pages/head-librarian/EResourcesAccountsPage')
+);
+
+const AuditHistoryPage = lazy(
+    () => import('../../pages/head-librarian/AuditHistoryPage')
+);
+
+const PolicySettingsPage = lazy(
+    () => import('../../pages/head-librarian/PolicySettingsPage')
+);
+
+const HeadNotificationsPage = lazy(
+    () => import('../../pages/head-librarian/HeadNotificationsPage')
+);
+
+/* ========================================
+   PAGE LOADING STATE
+======================================== */
+
+function PageLoading() {
+    return (
+        <div
+            className="ls-page-loading"
+            role="status"
+            aria-live="polite"
+        >
+            <LoaderCircle
+                className="ls-page-loading-icon"
+                size={28}
+                strokeWidth={1.8}
+                aria-hidden="true"
+            />
+            <span>Loading page...</span>
+        </div>
+    );
+}
 
 interface DashboardLayoutProps {
     user: User;
@@ -251,6 +424,31 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
             window.removeEventListener('storage', handleStorage);
         };
     }, [user.idNumber]);
+
+    /* ========================================
+       REFRESH HEAD LIBRARIAN RECORDS
+    ======================================== */
+
+    useEffect(() => {
+        if (!isHeadLibrarian) return;
+
+        function refreshHeadRecords() {
+            setLoanData(loadLoanData(user.idNumber));
+            setReservationData(loadReservationData(user.idNumber));
+            setLoanClock(new Date());
+        }
+
+        // Includes same-tab archive decisions, cross-tab decisions and focus.
+        const unsubscribe = subscribeArchiveDecisions(refreshHeadRecords);
+
+        // Other storage changes (accounts, reports, reservations, etc.).
+        window.addEventListener('storage', refreshHeadRecords);
+
+        return () => {
+            unsubscribe();
+            window.removeEventListener('storage', refreshHeadRecords);
+        };
+    }, [isHeadLibrarian, user.idNumber]);
 
     // Dynamic statistics
     const unpaidFines = loanData.loadError ? null : loanData.loans.reduce(
@@ -462,6 +660,23 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
         notificationData.notifications
     );
 
+    /* HEAD LIBRARIAN NOTIFICATIONS */
+
+    const headNotificationData = isHeadLibrarian
+        ? getHeadNotificationData(user, loanClock)
+        : null;
+
+    const headUnreadCount =
+        headNotificationData?.readStateAvailable
+            ? headNotificationData.notifications.filter(
+                (notification) => !notification.read
+            ).length
+            : 0;
+
+    const sidebarUnreadCount = isHeadLibrarian
+        ? headUnreadCount
+        : unreadNotificationCount;
+
     function handleMarkNotificationRead(notificationId: string): boolean {
         if (user.accessLevel !== 1) return false;
 
@@ -492,6 +707,250 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
 
     // Page content rendering
     function renderPage() {
+
+        /* LEVEL 3 — NOTIFICATIONS */
+
+        if (
+            activePage === 'Notifications' &&
+            isHeadLibrarian &&
+            headNotificationData
+        ) {
+
+            return (
+
+                <HeadNotificationsPage
+                    user={user}
+                    data={headNotificationData}
+                    searchQuery={searchQuery}
+
+                    onRefresh={() =>
+                        setLoanClock(new Date())
+                    }
+
+                    onNavigate={(page) => {
+                        setSearchQuery('');
+                        navigateTo(page);
+                    }}
+                />
+
+            );
+
+        }
+
+        /* LEVEL 3 — POLICY SETTINGS */
+
+        if (
+            activePage === 'Policy Settings' && isHeadLibrarian
+        ) {
+            return (
+                <PolicySettingsPage user={user} />
+            );
+        }
+
+        /* LEVEL 3 — AUDIT HISTORY */
+
+        if (
+            activePage === 'Audit History' &&
+            isHeadLibrarian
+        ) {
+
+            return (
+
+                <AuditHistoryPage
+                    user={user}
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                />
+
+            );
+
+        }
+
+        /* LEVEL 3 — E-RESOURCES & ACCOUNTS */
+
+        if (
+            activePage === 'E-Resources & Accounts' &&
+            isHeadLibrarian
+        ) {
+
+            return (
+
+                <EResourcesAccountsPage
+                    user={user}
+                    searchQuery={searchQuery}
+                />
+
+            );
+
+        }
+
+        /* LEVEL 3 — ARCHIVE REVIEW */
+
+        if (
+            activePage === 'Archive Review' &&
+            isHeadLibrarian
+        ) {
+
+            return (
+
+                <ArchiveReviewPage
+
+                    user={user}
+
+                    searchQuery={searchQuery}
+
+                />
+
+            );
+
+        }
+
+        /* LEVEL 3 — REPORTS */
+
+        if (
+            activePage === 'Reports' &&
+            isHeadLibrarian
+        ) {
+            return <ReportsPage user={user} />;
+        }
+
+        /* LEVEL 3 — ANALYTICS */
+
+        if (
+            activePage === 'Analytics' && isHeadLibrarian
+        ) {
+
+            return (
+                <AnalyticsPage user={user} />
+            );
+
+        }
+
+        /* LEVEL 3 — CIRCULATION OVERSIGHT */
+
+        if (
+            activePage === 'Circulation Oversight' &&
+            isHeadLibrarian
+        ) {
+
+            return (
+
+                <CirculationOversightPage
+
+                    user={user}
+
+                    searchQuery={searchQuery}
+
+                />
+
+            );
+
+        }
+
+        /* LEVEL 3 — INVENTORY */
+
+        if (
+            activePage === 'Inventory' &&
+            isHeadLibrarian
+        ) {
+
+            return (
+
+                <InventoryPage
+
+                    user={user}
+
+                    searchQuery={searchQuery}
+
+                    onSearchChange={setSearchQuery}
+
+                    reservedBookIds={
+                        reservationData.reservedBookIds
+                    }
+
+                    borrowedBookIds={
+                        loanData.borrowedBookIds
+                    }
+
+                    reservationLoadError={
+                        reservationData.loadError
+                    }
+
+                    loanLoadError={
+                        loanData.loadError
+                    }
+
+                />
+
+            );
+
+        }
+
+        /* LEVEL 3 — COLLECTION OVERSIGHT */
+
+        if (
+            activePage === 'Collection Oversight' &&
+            isHeadLibrarian
+        ) {
+
+            return (
+
+                <CollectionOversightPage
+
+                    searchQuery={searchQuery}
+
+                    reservedBookIds={
+                        reservationData.reservedBookIds
+                    }
+
+                    borrowedBookIds={
+                        loanData.borrowedBookIds
+                    }
+
+                    reservationLoadError={
+                        reservationData.loadError
+                    }
+
+                    loanLoadError={
+                        loanData.loadError
+                    }
+
+                />
+
+            );
+
+        }
+
+        /* LEVEL 3 — EXECUTIVE DASHBOARD */
+
+        if (
+            activePage === 'Executive Dashboard' &&
+            isHeadLibrarian
+        ) {
+
+            return (
+
+                <HeadLibrarianDashboard
+
+                    pendingArchiveCount={
+                        headNotificationData?.counts.archive ?? null
+                    }
+
+                    reservedBookIds={
+                        reservationData.reservedBookIds
+                    }
+
+                    reservationLoadError={
+                        reservationData.loadError
+                    }
+
+                    onNavigate={navigateTo}
+
+                />
+
+            );
+
+        }
 
         // Shared Level 2: Smart Cataloging
         if (activePage === 'Cataloging' && isLibraryOperator) {
@@ -609,9 +1068,19 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
             );
         }
 
-        // Head Librarian personnel management
-        if (activePage === 'Staff & Users' && isHeadLibrarian) {
-            return <PersonnelManagementPage user={user} />;
+        /* LEVEL 3 — STAFF & USERS */
+
+        if (
+            activePage === 'Staff & Users' &&
+            isHeadLibrarian
+        ) {
+            return (
+                <PersonnelManagementPage
+                    user={user}
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                />
+            );
         }
 
         // My Profile
@@ -949,6 +1418,7 @@ return (
 
                                     <span className="ls-nav-label">{page}</span>
 
+<<<<<<< HEAD
                                     {page === 'Notifications' &&
                                         user.accessLevel === 1 &&
                                         unreadNotificationCount > 0 && (
@@ -957,6 +1427,25 @@ return (
                                                 {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
                                             </span>
                                         )}
+=======
+                                    {page === 'Notifications' && (
+                                        user.accessLevel === 1 || isHeadLibrarian) && sidebarUnreadCount > 0 && (
+                                        
+                                        <span
+                                            className="ls-notification-count"
+                                            aria-label={`${sidebarUnreadCount} unread notifications`}
+                                        >
+                                            {sidebarUnreadCount > 99 ? '99+' : sidebarUnreadCount}
+                                        </span>
+                                    )}
+
+                                    {isCategoryMenu && (
+                                        <ChevronDown size={16}
+                                            className={`ls-category-arrow ${categoriesOpen ? 'is-open' : ''}`}
+                                            aria-hidden="true"
+                                        />
+                                    )}
+>>>>>>> feature/head-librarian-part2
                                 </button>
 
                                 {isCategoryMenu && (
@@ -1101,8 +1590,19 @@ return (
                 </header>
 
                 {/* Page content */}
+
                 <main className="ls-content">
-                    <div className="ls-page-heading ls-heading-row">
+
+                    <div className={`ls-page-heading ls-heading-row ${
+                        isHeadLibrarian &&
+                        (    
+                            activePage === 'Executive Dashboard' ||
+                            activePage === 'Inventory' ||
+                            activePage === 'Analytics'
+                        )
+                            ? 'hd-executive-heading' : ''
+                        }`}
+                    >
 
                         <div>
                             <h1>{selectedBookId !== null ? 'Book Details'
@@ -1149,23 +1649,52 @@ return (
                                     <Search size={16} aria-hidden="true" /> Search
                                 </button>
                             )}
+
+                        {/* Head Librarian — View Reports */}
+                        {isHeadLibrarian && activePage === 'Executive Dashboard' && (
+                            <button
+                                type="button"
+                                className="lu-primary-button hd-reports-button"
+                                onClick={() => navigateTo('Reports')}
+                            >
+                                View Reports
+                            </button>
+                        )}
+
+                        {/* Head Librarian — Analytics Export */}
+                        {isHeadLibrarian && activePage === 'Analytics' && (
+                            <button
+                                type="submit"
+                                form="head-analytics-export-form"
+                                className="lu-outline-button hd-reports-button ha-export-button"
+                            >
+                                <Download size={16} aria-hidden="true" />
+                                Export
+                            </button>
+                        )}
                     </div>
 
                     {/* Preserve previous page state */}
                     <div className="lu-details-source" hidden={selectedBookId !== null}>
-                        {renderPage()}
+                        <Suspense fallback={<PageLoading />}>
+                            {renderPage()}
+                        </Suspense>
                     </div>
 
                     {/* Book details */}
                     {selectedBookId !== null && user.accessLevel === 1 && (
-                        <BookDetailsPage bookId={selectedBookId} user={user}
-                            isFavorite={favoriteBookIds.includes(selectedBookId)}
-                            onToggleFavorite={toggleFavorite}
-                            isReserved={reservationData.reservedBookIds.includes(selectedBookId)}
-                            borrowedBookIds={loanData.borrowedBookIds}
-                            onReserveBook={openReservation}
-                            onReadOnline={openOnlineReader}
-                        />
+                        <Suspense fallback={<PageLoading />}>
+                            <BookDetailsPage
+                                bookId={selectedBookId}
+                                user={user}
+                                isFavorite={favoriteBookIds.includes(selectedBookId)}
+                                onToggleFavorite={toggleFavorite}
+                                isReserved={reservationData.reservedBookIds.includes(selectedBookId)}
+                                borrowedBookIds={loanData.borrowedBookIds}
+                                onReserveBook={openReservation}
+                                onReadOnline={openOnlineReader}
+                            />
+                        </Suspense>
                     )}
                 </main>
             </div>

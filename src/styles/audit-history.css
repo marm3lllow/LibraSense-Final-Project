@@ -1,0 +1,223 @@
+/* ========================================
+   AUDIT HISTORY PANEL
+======================================== */
+
+.ah-page {
+    width: 100%;
+    min-width: 0;
+}
+
+.ah-panel {
+    width: 100%;
+    min-width: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.ah-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.ah-heading h2 {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.ah-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.ah-count {
+    color: var(--color-muted);
+    font-size: .75rem;
+}
+
+.ah-export {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    width: auto;
+    white-space: nowrap;
+}
+
+.ah-export:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   SEARCH AND FILTER
+======================================== */
+
+.ah-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 340px) minmax(0, 200px);
+    gap: .75rem;
+    padding: 1rem 1.25rem;
+}
+
+.ah-toolbar input,
+.ah-toolbar select {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: .65rem .85rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: .8rem;
+}
+
+.ah-toolbar input:focus-visible,
+.ah-toolbar select:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+}
+
+.ah-select-wrapper {
+    position: relative;
+    display: flex;
+    min-width: 0;
+}
+
+.ah-select-wrapper select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: none;
+    padding-right: 2.5rem;
+    cursor: pointer;
+}
+
+.ah-chevron {
+    position: absolute;
+    right: .85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-brand);
+    pointer-events: none;
+}
+
+/* ========================================
+   AUDIT RECORDS TABLE
+======================================== */
+
+.ah-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.ah-table {
+    width: 100%;
+    min-width: 600px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: .8rem;
+}
+
+.ah-table th {
+    padding: .85rem 1.25rem;
+    background: var(--color-background);
+    color: var(--color-brand);
+    font-size: .75rem;
+    white-space: nowrap;
+}
+
+.ah-table td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text);
+    line-height: 1.5;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.ah-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.ah-date {
+    white-space: nowrap;
+}
+
+.ah-result {
+    display: inline-flex;
+    padding: .3rem .6rem;
+    border-radius: 4px;
+    background: #e2f3eb;
+    color: #16744e;
+    font-size: .7rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ah-result-rejected {
+    background: #fce8e8;
+    color: #c33d47;
+}
+
+.ah-result-generated {
+    background: #e9edfa;
+    color: #40519d;
+}
+
+.ah-empty {
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--color-muted);
+    font-size: .8rem;
+}
+
+.ah-empty svg {
+    color: #8997b6;
+}
+
+.ah-empty strong {
+    color: var(--color-brand);
+}
+
+.ah-empty p {
+    margin: 0;
+}
+
+@media (max-width: 767px) {
+    .ah-heading,
+    .ah-toolbar {
+        padding: 1rem;
+    }
+
+    .ah-toolbar {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 160px);
+    }
+
+    .ah-table th,
+    .ah-table td {
+        padding: .85rem 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .ah-toolbar {
+        grid-template-columns: 1fr;
+    }
+}
