@@ -165,11 +165,12 @@
 }
 
 .ls-global-search {
-    flex: 1;
-    min-width: 0;
-    max-width: 320px;
+  flex: 0 1 320px;
+  min-width: 0;
+  max-width: 320px;
+  margin-top: 12px;
+  margin-right: auto;
 }
-
 .ls-global-search input {
     width: 100%;
     min-height: 44px;

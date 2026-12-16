@@ -88,83 +88,8 @@ import '../../styles/dashboard.css';
    LAZY-LOADED DASHBOARD PAGES
 ======================================== */
 // Level 1 — Library Users
-const LibraryUserDashboard = lazy(
-    () => import('../../pages/library-user/LibraryUserDashboard')
-);
-
-const SearchBooksPage = lazy(
-    () => import('../../pages/library-user/SearchBooksPage')
-);
-
-const BookCategoriesPage = lazy(
-    () => import('../../pages/library-user/BookCategoriesPage')
-);
-
-const BookDetailsPage = lazy(
-    () => import('../../pages/library-user/BookDetailsPage')
-);
-
-const FavoritesPage = lazy(
-    () => import('../../pages/library-user/FavoritesPage')
-);
-
-const BookReservationPage = lazy(
-    () => import('../../pages/library-user/BookReservationPage')
-);
-
-const MyLibraryPage = lazy(
-    () => import('../../pages/library-user/MyLibraryPage')
-);
-
-const OnlineReaderPage = lazy(
-    () => import('../../pages/library-user/OnlineReaderPage')
-);
-
-const MyHistoryPage = lazy(
-    () => import('../../pages/library-user/MyHistoryPage')
-);
-
-const NotificationsPage = lazy(
-    () => import('../../pages/library-user/NotificationsPage')
-);
-
-// Level 2 — Library Operators
-const MemberManagementPage = lazy(
-    () => import('../../pages/librarian/MemberManagementPage')
-);
-
-const LibrarianDashboard = lazy(
-    () => import('../../pages/librarian/LibrarianDashboard')
-);
-
-const BooksManagementPage = lazy(
-    () => import('../../pages/librarian/BooksManagementPage')
-);
-
-const ArchivingPage = lazy(
-    () => import('../../pages/librarian/ArchivingPage')
-);
-
-const BooksCirculationPage = lazy(
-    () => import('../../pages/librarian/BooksCirculationPage')
-);
-
-const BooksReservationPage = lazy(
-    () => import('../../pages/librarian/BooksReservationPage')
-);
-
-const PenaltiesPage = lazy(
-    () => import('../../pages/librarian/PenaltiesPage')
-);
-
-const CatalogingPage = lazy(
-    () => import('../../pages/librarian/CatalogingPage')
-);
 
 // Level 3 — Head Librarian
-const PersonnelManagementPage = lazy(
-    () => import('../../pages/head-librarian/PersonnelManagementPage')
-);
 
 const HeadLibrarianDashboard = lazy(
     () => import('../../pages/head-librarian/HeadLibrarianDashboard')
@@ -200,10 +125,6 @@ const EResourcesAccountsPage = lazy(
 
 const AuditHistoryPage = lazy(
     () => import('../../pages/head-librarian/AuditHistoryPage')
-);
-
-const PolicySettingsPage = lazy(
-    () => import('../../pages/head-librarian/PolicySettingsPage')
 );
 
 const HeadNotificationsPage = lazy(
@@ -1484,7 +1405,79 @@ return (
                     <span className="ls-mobile-brand">LibraSense</span>
 
                     {/* Global search */}
-                    <form className="ls-global-search" onSubmit={(event) => {
+
+                    {/* Profile menu */}
+                    <div className="ls-profile"
+                        onKeyDown={(event) => {
+                            if (event.key === 'Escape') setProfileOpen(false);
+                        }}
+                        onBlur={(event) => {
+                            if (!event.currentTarget.contains(event.relatedTarget)) {
+                                setProfileOpen(false);
+                            }
+                        }}>
+
+                        <button type="button" className="ls-profile-button"
+                            aria-label={`Open profile for ${user.fullName}`}
+                            aria-expanded={profileOpen} aria-controls="ls-profile-menu"
+                            onClick={() => setProfileOpen(!profileOpen)}>
+
+                            <span className="ls-avatar">{initials}</span>
+                            <span className="ls-profile-name">
+                                <strong>{user.fullName}</strong>
+                                <small>{roleName}</small>
+                            </span>
+                        </button>
+
+                        {profileOpen && (
+                            <div id="ls-profile-menu" className="ls-profile-menu">
+                                <button type="button" onClick={() => navigateTo('My Profile')}>
+                                    My Profile
+                                </button>
+                                <button type="button" onClick={() => navigateTo('Help & Support')}>
+                                    Help & Support
+                                </button>
+                                <button type="button" className="ls-logout" onClick={onLogout}>
+                                    Log Out
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </header>
+
+                {/* Page content */}
+
+                <main className="ls-content">
+
+                    <div className={`ls-page-heading ls-heading-row ${
+                        isHeadLibrarian &&
+                        (    
+                            activePage === 'Executive Dashboard' ||
+                            activePage === 'Inventory' ||
+                            activePage === 'Analytics'
+                        )
+                            ? 'hd-executive-heading' : ''
+                        }`}
+                    >
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '12px' }}></div>
+                        <div>
+                            <h1>{selectedBookId !== null ? 'Book Details'
+                                : activePage === 'Search Books' ? 'Search & Availability'
+                                : activePage === 'Book Categories'
+                                    ? selectedCategory || 'All Book Categories'
+                                    : activePage}</h1>
+
+                            <p>
+                                {activePage === 'Book Categories'
+                                    ? `Home / Book Categories${selectedCategory ? ` / ${selectedCategory}` : ''}`
+                                    : `Home / ${activePage}`}
+
+                                {selectedBookId !== null && ' / Book Details'}
+                            </p>
+                        </div>
+                    
+
+  <form className="ls-global-search" onSubmit={(event) => {
                         event.preventDefault();
 
                         if (isLibraryOperator) {
@@ -1540,77 +1533,6 @@ return (
                             }}
                         />
                     </form>
-
-                    {/* Profile menu */}
-                    <div className="ls-profile"
-                        onKeyDown={(event) => {
-                            if (event.key === 'Escape') setProfileOpen(false);
-                        }}
-                        onBlur={(event) => {
-                            if (!event.currentTarget.contains(event.relatedTarget)) {
-                                setProfileOpen(false);
-                            }
-                        }}>
-
-                        <button type="button" className="ls-profile-button"
-                            aria-label={`Open profile for ${user.fullName}`}
-                            aria-expanded={profileOpen} aria-controls="ls-profile-menu"
-                            onClick={() => setProfileOpen(!profileOpen)}>
-
-                            <span className="ls-avatar">{initials}</span>
-                            <span className="ls-profile-name">
-                                <strong>{user.fullName}</strong>
-                                <small>{roleName}</small>
-                            </span>
-                        </button>
-
-                        {profileOpen && (
-                            <div id="ls-profile-menu" className="ls-profile-menu">
-                                <button type="button" onClick={() => navigateTo('My Profile')}>
-                                    My Profile
-                                </button>
-                                <button type="button" onClick={() => navigateTo('Help & Support')}>
-                                    Help & Support
-                                </button>
-                                <button type="button" className="ls-logout" onClick={onLogout}>
-                                    Log Out
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                </header>
-
-                {/* Page content */}
-
-                <main className="ls-content">
-
-                    <div className={`ls-page-heading ls-heading-row ${
-                        isHeadLibrarian &&
-                        (    
-                            activePage === 'Executive Dashboard' ||
-                            activePage === 'Inventory' ||
-                            activePage === 'Analytics'
-                        )
-                            ? 'hd-executive-heading' : ''
-                        }`}
-                    >
-
-                        <div>
-                            <h1>{selectedBookId !== null ? 'Book Details'
-                                : activePage === 'Search Books' ? 'Search & Availability'
-                                : activePage === 'Book Categories'
-                                    ? selectedCategory || 'All Book Categories'
-                                    : activePage}</h1>
-
-                            <p>
-                                {activePage === 'Book Categories'
-                                    ? `Home / Book Categories${selectedCategory ? ` / ${selectedCategory}` : ''}`
-                                    : `Home / ${activePage}`}
-
-                                {selectedBookId !== null && ' / Book Details'}
-                            </p>
-                        </div>
-
                         {selectedBookId !== null && (
                             <button type="button" className="lu-outline-button"
                                 onClick={closeBookDetails}>
