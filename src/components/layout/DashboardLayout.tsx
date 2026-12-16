@@ -12,14 +12,11 @@ import {
 } from '../../data/books';
 
 import {
-    LayoutDashboard, Search, LibraryBig, BookOpen, CalendarCheck,
-    Library, Heart, History, Bell, Book, ArrowLeftRight, Users,
-    ClipboardList, Archive, Receipt, Package, ChartNoAxesCombined,
-<<<<<<< HEAD
-  FileText, ShieldCheck, Settings, PanelLeftClose, ArrowLeft
-=======
-    FileText, ShieldCheck, Settings, ChevronDown, PanelLeftClose, ArrowLeft, Download, LoaderCircle
->>>>>>> feature/head-librarian-part2
+  LayoutDashboard, Search, LibraryBig, BookOpen, CalendarCheck,
+  Library, Heart, History, Bell, Book, ArrowLeftRight, Users,
+  ClipboardList, Archive, Receipt, Package, ChartNoAxesCombined,
+  FileText, ShieldCheck, Settings, PanelLeftClose, ArrowLeft,
+  ChevronDown, Download, LoaderCircle
 } from 'lucide-react';
 
 import type { User } from '../../types/user';
@@ -59,7 +56,6 @@ import { saveSearchHistory } from '../../services/search-history.service';
 import type { LibraryNotification } from '../../types/notification';
 import { getEBookById } from '../../data/ebooks';
 
-<<<<<<< HEAD
 import MemberManagementPage from '../../pages/librarian/MemberManagementPage';
 
 import LibraryUserDashboard from '../../pages/library-user/LibraryUserDashboard';
@@ -83,11 +79,9 @@ import CatalogingPage from '../../pages/librarian/CatalogingPage';
 import PersonnelManagementPage from '../../pages/head-librarian/PersonnelManagementPage';
 import PolicySettingsPage from '../../pages/head-librarian/PolicySettingsPage';
 
-=======
 /* Shared styles are available even while a lazy page is loading. */
 import '../../styles/library-user.css';
 import '../../styles/head-librarian-dashboard.css';
->>>>>>> feature/head-librarian-part2
 import '../../styles/dashboard.css';
 
 /* ========================================
@@ -1418,7 +1412,6 @@ return (
 
                                     <span className="ls-nav-label">{page}</span>
 
-<<<<<<< HEAD
                                     {page === 'Notifications' &&
                                         user.accessLevel === 1 &&
                                         unreadNotificationCount > 0 && (
@@ -1427,7 +1420,6 @@ return (
                                                 {unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}
                                             </span>
                                         )}
-=======
                                     {page === 'Notifications' && (
                                         user.accessLevel === 1 || isHeadLibrarian) && sidebarUnreadCount > 0 && (
                                         
@@ -1445,7 +1437,6 @@ return (
                                             aria-hidden="true"
                                         />
                                     )}
->>>>>>> feature/head-librarian-part2
                                 </button>
 
                                 {isCategoryMenu && (
