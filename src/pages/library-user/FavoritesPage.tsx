@@ -121,23 +121,6 @@ export default function FavoritesPage({
                         so you can easily find them again.
                     </p>
 
-                    <button
-                        type="button"
-                        className="lu-primary-button"
-                        onClick={() =>
-                            onNavigate('Search Books')
-                        }
-                    >
-
-                        <Search
-                            size={18}
-                            aria-hidden="true"
-                        />
-
-                        Browse Books
-
-                    </button>
-
                 </section>
 
             ) : (

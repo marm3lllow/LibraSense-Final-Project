@@ -440,16 +440,6 @@ export default function MyLibraryPage({
                                     library will appear here.
                                 </p>
 
-                                <button
-                                    type="button"
-                                    className="lu-primary-button"
-                                    onClick={() =>
-                                        onNavigate('Search Books')
-                                    }
-                                >
-                                    Browse Books
-                                </button>
-
                             </div>
                         ) : (
                             <div className="ml-record-list">

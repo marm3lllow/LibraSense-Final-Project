@@ -381,17 +381,6 @@ export default function MyHistoryPage({
                                 will appear here.
                             </p>
 
-                            <button
-                                type="button"
-                                className="lu-outline-button"
-                                onClick={() =>
-                                    onNavigate('Search Books')
-                                }
-                            >
-                                Browse Books
-                                <ArrowRight size={15} />
-                            </button>
-
                         </div>
 
                     ) : (
