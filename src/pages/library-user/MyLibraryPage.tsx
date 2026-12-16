@@ -681,17 +681,6 @@ export default function MyLibraryPage({
 
             <div className="ml-page-actions">
 
-                <button
-                    type="button"
-                    className="lu-primary-button"
-                    onClick={() =>
-                        onNavigate('Book Reservation')
-                    }
-                >
-                    <CalendarCheck size={18} />
-                    Book a Borrow
-                </button>
-
             </div>
 
             {/* Statistics */}

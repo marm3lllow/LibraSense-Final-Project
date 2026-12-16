@@ -3,7 +3,6 @@ import {
     BookOpen,
     CalendarCheck,
     Receipt,
-    Library,
     ArrowRight
 } from 'lucide-react';
 

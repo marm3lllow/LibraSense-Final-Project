@@ -1,8 +1,7 @@
 
 import {
     BookOpen,
-    Heart,
-    Search
+    Heart
 } from 'lucide-react';
 
 import {
@@ -29,7 +28,6 @@ export default function FavoritesPage({
     favoriteBookIds,
     onToggleFavorite,
     onViewBook,
-    onNavigate,
     reservedBookIds,
     borrowedBookIds
 }: FavoritesPageProps) {
