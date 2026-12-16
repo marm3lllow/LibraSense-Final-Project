@@ -165,9 +165,10 @@
 }
 
 .ls-global-search {
-  flex: 0 1 320px;
-  min-width: 0;
-  max-width: 320px;
+  display: block;
+  flex: 1 1 100%;
+  width: 100%;
+  max-width: 420px;
   margin-top: 12px;
   margin-right: auto;
 }
@@ -287,11 +288,12 @@
 .ls-content {
     flex: 1;
     min-width: 0;
-    padding: 0.5rem 1rem 2rem;
+    padding: 0.25rem 1rem 2rem;
 }
 
 .ls-page-heading {
-    margin-bottom: 1.5rem;
+    margin-bottom: 0 ;
+    margin-top: 0;
 }
 
 .ls-page-heading h1 {
@@ -397,11 +399,13 @@
     }
 
     .ls-topbar {
-        padding: 1rem 1.5rem;
+        padding: 0.5rem 1.5rem 0;
     }
 
     .ls-content {
-        padding: 1rem 1.5rem 2rem;
+        margin-top: -4.25rem;
+        padding-left: 1.5rem; 
+        padding-right: 1.5rem;
     }
 }
 
@@ -424,11 +428,11 @@
     }
 
     .ls-topbar {
-        padding: 1rem 2rem;
+        padding: 0.5rem 2rem;
     }
 
     .ls-content {
-        padding: 1rem 2rem 2rem;
+        padding: 0 2rem 2rem;
     }
 
     .ls-page-heading h1 {
@@ -577,6 +581,9 @@
 ======================================== */
 
 @media (min-width: 768px) {
+    .ls-profile {
+        margin-left: auto;
+    }
 
     .ls-dashboard {
         grid-template-columns:
@@ -716,12 +723,23 @@
 
     /* Search bar below header */
 
-    .ls-global-search {
-        order: 3;
-        flex: 1 1 100%;
-        width: 100%;
-        max-width: none;
-    }
+    .ls-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.ls-global-search {
+    display: block;
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: 420px;
+    margin-top: 12px;
+    margin-right: auto;
+}
 
     /* ====================================
        OPENED MOBILE SIDEBAR

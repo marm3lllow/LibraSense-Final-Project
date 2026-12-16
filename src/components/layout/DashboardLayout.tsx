@@ -1388,13 +1388,21 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                 </nav>
             </aside>
 
-            {/* Main dashboard */}
-            <div className="ls-main">
+   {/* Main dashboard */}
+      <div className="ls-main">
+        <header className="ls-topbar ls-layout-header">
+        
+        </header>
 
-                {/* Page content */}
-                <main className="ls-content">
-
-                    <header className="ls-topbar ls-layout-header">
+        {/* Page content */}
+        <main className="ls-content">
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: '12px', width: '100%' }}>
+                            
+                            <h1>{selectedBookId !== null ? 'Book Details'
+                                : activePage === 'Search Books' ? 'Search & Availability'
+                                : activePage === 'Book Categories'
+                                    ? selectedCategory || 'All Book Categories'
+                                    : activePage}</h1>
 
                         {/* Title and mobile navigation */}
                         <div className="ls-layout-title-group">
@@ -1438,16 +1446,74 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                             </div>
                         </div>
 
-                        {/* Profile menu */}
-                        <div className="ls-profile"
-                            onKeyDown={(event) => {
-                                if (event.key === 'Escape') setProfileOpen(false);
+            {/* Profile menu */}
+      <div
+        className="ls-profile"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setProfileOpen(false);
+        }}
+      >
+      </div>
+
+      <form className="ls-global-search" onSubmit={(event) => {
+                        event.preventDefault();
+
+                        if (isLibraryOperator) {
+                            if (
+                                activePage !== 'Archiving' &&
+                                activePage !== 'Books Circulation' &&
+                                activePage !== 'Books Reservation' &&
+                                activePage !== 'Penalties' &&
+                                activePage !== 'Cataloging' &&
+                                activePage !== 'Members'
+                            ) {
+                                navigateTo('Books');
+                            }
+
+                            return;
+                        }
+
+                        if (user.accessLevel !== 1) return;
+
+                        cancelPendingSearch();
+
+                        if (searchQuery.trim()) {
+                            saveSearchHistory(user.idNumber, searchQuery);
+                        }
+
+                        if (activePage === 'Search Books') {
+                            setSelectedBookId(null);
+                            return;
+                        }
+
+                        setSearchCategory('');
+                        setSearchRequestId((current) => current + 1);
+                        navigateTo('Search Books');
+                    }}>
+
+                        <input type="search"
+                            placeholder={
+                                activePage === 'Members'
+                                    ? 'Search name, ID or email...'
+                                    : activePage === 'Search Books'
+                                        ? 'Search books...'
+                                        : 'What do you want to find?'
+                            }
+                            aria-label="Global search" value={searchQuery}
+                            onChange={(event) => {
+                                const query = event.target.value;
+
+                                if (activePage === 'Search Books' && selectedBookId === null) {
+                                    handleCatalogSearchChange(query);
+                                } else {
+                                    setSearchQuery(query);
+                                }
                             }}
                             onBlur={(event) => {
                                 if (!event.currentTarget.contains(event.relatedTarget)) {
                                     setProfileOpen(false);
                                 }
-                            }}>
+                            }}/> 
 
                             <button type="button" className="ls-profile-button"
                                 aria-label={`Open profile for ${user.fullName}`}
@@ -1462,7 +1528,8 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                             </button>
 
                             {profileOpen && (
-                                <div id="ls-profile-menu" className="ls-profile-menu">
+                      
+                        <div id="ls-profile-menu" className="ls-profile-menu">
                                     <button
                                         type="button"
                                         onClick={() => navigateTo('My Profile')}
@@ -1501,7 +1568,6 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                     </button>
                                 </div>
                             )}
-                        </div>
 
                         {/* Global search and page-specific actions */}
                         <div className="ls-layout-tools">
@@ -1617,9 +1683,10 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                     Export
                                 </button>
                             )}
-                        </div>
-
-                    </header>
+                      </div>
+                    </form>
+                      
+              </div>
 
                     {/* Preserve previous page state */}
                     <div className="lu-details-source" hidden={selectedBookId !== null}>
