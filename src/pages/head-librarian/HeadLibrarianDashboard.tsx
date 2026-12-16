@@ -31,6 +31,7 @@ import '../../styles/head-librarian-dashboard.css';
 ======================================== */
 
 interface HeadLibrarianDashboardProps {
+    pendingArchiveCount: number | null;
     reservedBookIds: string[];
     reservationLoadError?: boolean;
     onNavigate: (page: string) => void;
@@ -42,6 +43,7 @@ interface HeadLibrarianDashboardProps {
 
 export default function HeadLibrarianDashboard({
 
+    pendingArchiveCount,
     reservedBookIds,
     reservationLoadError = false,
     onNavigate
@@ -207,7 +209,7 @@ export default function HeadLibrarianDashboard({
         },
         {
             label: 'Archive Requests',
-            value: '—',
+            value: pendingArchiveCount ?? '—',
             page: 'Archive Review',
             color: 'lavender'
         }
@@ -270,7 +272,7 @@ export default function HeadLibrarianDashboard({
     const attentionItems = [
         {
             title: 'Archive requests to review',
-            value: '—',
+            value: pendingArchiveCount ?? '—',
             page: 'Archive Review',
             color: 'warning'
         },

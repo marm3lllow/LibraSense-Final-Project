@@ -1,0 +1,228 @@
+/* ========================================
+   HEAD LIBRARIAN NOTIFICATIONS
+======================================== */
+
+.hn-page {
+    width: 100%;
+    min-width: 0;
+}
+
+.hn-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.hn-tab {
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-brand);
+    padding: .55rem 1rem;
+    font: inherit;
+    font-size: .8rem;
+    cursor: pointer;
+}
+
+.hn-tab-active {
+    background: #3168e9;
+    border-color: #3168e9;
+    color: #fff;
+}
+
+.hn-tab:focus-visible,
+.hn-action:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+}
+
+/* ========================================
+   RECENT NOTIFICATIONS PANEL
+======================================== */
+
+.hn-panel {
+    width: 100%;
+    min-width: 0;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.hn-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.hn-heading h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text);
+}
+
+.hn-heading-actions,
+.hn-item-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.hn-heading-actions span {
+    font-size: .75rem;
+    color: var(--color-muted);
+}
+
+.hn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    width: auto;
+    min-height: 36px;
+    font-size: .75rem;
+    white-space: nowrap;
+}
+
+.hn-action:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   NOTIFICATION LIST
+======================================== */
+
+.hn-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.hn-item {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+    border-left: 3px solid transparent;
+}
+
+.hn-item:last-child {
+    border-bottom: 0;
+}
+
+.hn-unread {
+    background: #f7f9ff;
+    border-left-color: #3168e9;
+}
+
+.hn-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 8px;
+    background: #edf1fc;
+    color: var(--color-brand);
+}
+
+.hn-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    overflow-wrap: anywhere;
+}
+
+.hn-content h3 {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+    color: var(--color-text);
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.hn-dot {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #3168e9;
+}
+
+.hn-content p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: .8rem;
+    line-height: 1.5;
+}
+
+.hn-content small {
+    color: var(--color-muted);
+    font-size: .7rem;
+}
+
+/* ========================================
+   EMPTY STATE AND RESPONSIVE LAYOUT
+======================================== */
+
+.hn-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 180px;
+    gap: .5rem;
+    padding: 1.5rem;
+    color: var(--color-muted);
+    font-size: .8rem;
+    text-align: center;
+}
+
+.hn-empty svg {
+    color: #8997b6;
+}
+
+.hn-empty strong {
+    color: var(--color-brand);
+}
+
+.hn-empty p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+@media (max-width: 767px) {
+    .hn-heading {
+        padding: 1rem;
+    }
+
+    .hn-item {
+        padding: 1rem;
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .hn-item-actions {
+        width: 100%;
+        padding-left: 50px;
+        box-sizing: border-box;
+    }
+}
+
+@media (max-width: 420px) {
+    .hn-item-actions {
+        padding-left: 0;
+    }
+}

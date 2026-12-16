@@ -1,8 +1,8 @@
 import type { Loan, LoanStatus } from '../types/loan';
 import { isAuthorizedLibrarian, isAuthorizedLibraryOperator } from './auth.service';
+import { getDailyFineForLoan } from './policy.service';
 
 const STORAGE_KEY = 'librasense:loans';
-const DAILY_OVERDUE_FINE = 25;
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export interface FinePayment {
@@ -145,8 +145,24 @@ export function getOverdueDays(loan: Loan, now: Date = new Date()): number {
     return overdueTime <= 0 ? 0 : Math.ceil(overdueTime / MILLISECONDS_PER_DAY);
 }
 
-export function getLoanFine(loan: Loan, now: Date = new Date()): number {
-    return getOverdueDays(loan, now) * DAILY_OVERDUE_FINE;
+// POLICY-BASED FINE CALCULATION
+
+export function getLoanFine(
+    loan: Loan,
+    now: Date = new Date()
+): number {
+
+    const dailyFine = getDailyFineForLoan(
+        loan.borrowedAt
+    );
+
+    const overdueDays = getOverdueDays(
+        loan,
+        now
+    );
+
+    return overdueDays * dailyFine;
+
 }
 
 export function getOutstandingFine(loan: Loan, now: Date = new Date()): number {

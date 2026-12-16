@@ -848,3 +848,57 @@ export function getActiveUser(
 
     return account ? toUser(account) : null;
 }
+
+/* ========================================
+   READ ADMINISTRATIVE ACCOUNT HISTORY
+======================================== */
+
+export function getAccountAuditHistory(
+    actorId: number
+) {
+
+    if (!isAuthorizedHeadLibrarian(actorId)) {
+
+        throw new Error(
+            'Unauthorized account history request.'
+        );
+
+    }
+
+    const accounts = getAccounts();
+
+    return accounts.flatMap(account =>
+        (account.personnelHistory ?? []).map(
+            (entry, index) => {
+
+                if (
+                    !Number.isFinite(
+                        Date.parse(entry.loggedAt)
+                    )
+                ) {
+                    throw new Error(
+                        'Invalid account history date.'
+                    );
+                }
+
+                return {
+
+                    id: `${account.userId}:${index}:${entry.loggedAt}`,
+
+                    accountId: account.idNumber,
+
+                    actor: accounts.find(
+                        user => user.userId === entry.actorId
+                    )?.fullName ?? 'Unknown staff',
+
+                    action: entry.action,
+
+                    loggedAt: entry.loggedAt
+
+                };
+
+            }
+        )
+    );
+
+}
