@@ -1,4 +1,3 @@
-
 /* ========================================
    SHARED DASHBOARD VARIABLES
 ======================================== */
@@ -155,23 +154,7 @@
    TOP NAVIGATION BAR
 ======================================== */
 
-.ls-topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    padding: 1rem;
-}
 
-.ls-global-search {
-  display: block;
-  flex: 1 1 100%;
-  width: 100%;
-  max-width: 420px;
-  margin-top: 12px;
-  margin-right: auto;
-}
 .ls-global-search input {
     width: 100%;
     min-height: 44px;
@@ -285,11 +268,6 @@
    PAGE CONTENT
 ======================================== */
 
-.ls-content {
-    flex: 1;
-    min-width: 0;
-    padding: 0.25rem 1rem 2rem;
-}
 
 .ls-page-heading {
     margin-bottom: 0 ;
@@ -398,15 +376,7 @@
         margin-top: 2rem;
     }
 
-    .ls-topbar {
-        padding: 0.5rem 1.5rem 0;
-    }
 
-    .ls-content {
-        margin-top: -4.25rem;
-        padding-left: 1.5rem; 
-        padding-right: 1.5rem;
-    }
 }
 
 /* ========================================
@@ -427,13 +397,6 @@
         font-size: 1.5rem;
     }
 
-    .ls-topbar {
-        padding: 0.5rem 2rem;
-    }
-
-    .ls-content {
-        padding: 0 2rem 2rem;
-    }
 
     .ls-page-heading h1 {
         font-size: 2rem;
@@ -674,14 +637,6 @@
 
     /* Mobile header */
 
-    .ls-topbar {
-        display: flex;
-        align-items: center;
-        justify-content: flex-start;
-        flex-wrap: wrap;
-        gap: 0.75rem;
-        padding: 1rem;
-    }
 
     /* Three-line hamburger button */
 
@@ -723,23 +678,6 @@
 
     /* Search bar below header */
 
-    .ls-topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    padding: 1rem;
-}
-
-.ls-global-search {
-    display: block;
-    flex: 1 1 100%;
-    width: 100%;
-    max-width: 420px;
-    margin-top: 12px;
-    margin-right: auto;
-}
 
     /* ====================================
        OPENED MOBILE SIDEBAR
@@ -875,9 +813,6 @@
 
     /* Mobile content */
 
-    .ls-content {
-        padding: 0.75rem 1rem 2rem;
-    }
 
     .ls-page-heading h1 {
         font-size: 1.4rem;
@@ -904,10 +839,6 @@
         height: 32px;
     }
 
-    .ls-topbar {
-        gap: 0.5rem;
-        padding: 0.75rem;
-    }
 }
 
 
@@ -1102,47 +1033,6 @@
         box-sizing: border-box;
     }
 
-    /* Mobile header layout */
-
-    .ls-topbar {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 0.75rem;
-
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
-    }
-
-    .ls-header-menu {
-        grid-column: 1;
-        grid-row: 1;
-    }
-
-    .ls-mobile-brand {
-        grid-column: 2;
-        grid-row: 1;
-        min-width: 0;
-    }
-
-    .ls-profile {
-        grid-column: 3;
-        grid-row: 1;
-        justify-self: end;
-        min-width: 0;
-    }
-
-    .ls-global-search {
-        grid-column: 1 / -1;
-        grid-row: 2;
-
-        width: 100%;
-        max-width: 100%;
-        min-width: 0;
-        box-sizing: border-box;
-    }
 
     .ls-global-search input {
         width: 100%;
@@ -1341,18 +1231,30 @@
 }
 
 /* ========================================
-   DASHBOARD HEADER LAYOUT
+   RESPONSIVE DASHBOARD HEADER
 ======================================== */
 
-.ls-content .ls-layout-header {
+.ls-content {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 1rem 1rem 2rem;
+}
+
+.ls-content > .ls-layout-header {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
+    grid-template-areas:
+        "heading profile"
+        "search actions";
+    align-items: center;
     gap: 1.25rem 1rem;
 
     position: relative;
     top: auto;
     width: 100%;
+    min-width: 0;
     min-height: 0;
     margin: 0 0 1.5rem;
     padding: 0;
@@ -1363,31 +1265,31 @@
     overflow: visible;
 }
 
-.ls-layout-title-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .5rem;
-    min-width: 0;
+.ls-layout-header > .ls-layout-title-group {
+    display: none;
 }
 
-.ls-layout-header .ls-page-heading {
-    flex: 1 1 180px;
+.ls-content .ls-layout-header > .ls-page-heading {
+    grid-area: heading;
+    display: block;
     min-width: 0;
     margin: 0;
     padding: 0;
 }
 
-.ls-layout-header .ls-page-heading h1 {
+.ls-layout-header .ls-page-heading h1,
+.ls-layout-header .ls-page-heading p {
     overflow-wrap: anywhere;
 }
 
-.ls-layout-header .ls-profile {
+.ls-layout-header > .ls-profile {
+    grid-area: profile;
     position: relative;
     justify-self: end;
     align-self: start;
-    margin: 0;
     min-width: 0;
+    max-width: 240px;
+    margin: 0;
 }
 
 .ls-layout-header .ls-profile-menu {
@@ -1395,22 +1297,19 @@
     top: calc(100% + .5rem);
     right: 0;
     left: auto;
-    z-index: 50;
+    z-index: 100;
     max-width: calc(100vw - 2rem);
 }
 
-.ls-layout-tools {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: .75rem;
-    min-width: 0;
+/* The search and actions participate in the header grid directly. */
+
+.ls-layout-header > .ls-layout-tools {
+    display: contents;
 }
 
 .ls-layout-header .ls-global-search {
-    flex: 0 1 320px;
+    grid-area: search;
+    display: block;
     width: 100%;
     max-width: 320px;
     min-width: 0;
@@ -1418,97 +1317,173 @@
 }
 
 .ls-layout-header .ls-global-search input {
+    display: block;
     width: 100%;
+    max-width: 100%;
     min-width: 0;
+    min-height: 46px;
     box-sizing: border-box;
 }
 
+.ls-layout-header .ls-layout-actions {
+    grid-area: actions;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    justify-self: end;
+    gap: .5rem;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+}
+
+.ls-layout-header .ls-layout-actions > button,
+.ls-layout-header .ls-layout-actions .mh-clear-button {
+    min-height: 46px;
+    width: auto;
+    max-width: 100%;
+    margin: 0;
+}
+
+.ls-layout-header .ls-library-borrow-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+}
+
+.ls-layout-header .ls-history-actions,
+.ls-layout-header .ls-history-actions .mh-page-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.ls-layout-header .ls-layout-actions:empty {
+    display: none;
+}
+
 /* ========================================
-   MOBILE HEADER
+   TABLET AND DESKTOP HEADER
+======================================== */
+
+@media (min-width: 768px) {
+
+    .ls-content {
+        padding: 1.25rem 1.5rem 2rem;
+    }
+
+}
+
+@media (min-width: 1024px) {
+
+    .ls-content {
+        padding: 1.25rem 2rem 2rem;
+    }
+
+}
+
+/* ========================================
+   MOBILE HEADER AND PAGE ACTIONS
 ======================================== */
 
 @media (max-width: 767px) {
 
-    .ls-content .ls-layout-header {
-        gap: 1rem .75rem;
+    .ls-content > .ls-layout-header {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "brand profile"
+            "heading actions"
+            "search search";
+        gap: .85rem .5rem;
         margin-bottom: 1.25rem;
     }
 
-    .ls-layout-header .ls-page-heading {
-        flex-basis: 100%;
+    .ls-layout-header > .ls-layout-title-group {
+        grid-area: brand;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+        min-width: 0;
     }
 
-    .ls-layout-header .ls-page-heading h1 {
-        font-size: 1.35rem;
+    .ls-layout-header .ls-mobile-brand {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .ls-layout-header > .ls-profile {
+        align-self: center;
     }
 
     .ls-layout-header .ls-profile-name {
         display: none;
     }
 
+    .ls-layout-header .ls-profile-button {
+        padding: 0;
+    }
+
+    .ls-layout-header .ls-page-heading h1 {
+        font-size: 1.35rem;
+    }
+
+    .ls-layout-header .ls-page-heading p {
+        font-size: .75rem;
+    }
+
+    .ls-content > .ls-layout-header:not(:has(.ls-layout-actions > *)) > .ls-page-heading {
+        grid-column: 1 / -1;
+    }
+
+    .ls-layout-header .ls-layout-actions {
+        align-self: center;
+        max-width: min(46vw, 200px);
+    }
+
+    .ls-layout-header .ls-layout-actions > button,
+    .ls-layout-header .ls-layout-actions .mh-clear-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .4rem;
+        min-height: 44px;
+        min-width: 0;
+        padding: .6rem .7rem;
+        font-size: .75rem;
+        line-height: 1.3;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .ls-layout-header .ls-layout-actions button svg {
+        flex-shrink: 0;
+    }
+
     .ls-layout-header .ls-global-search {
-        flex: 1 1 100%;
+        grid-column: 1 / -1;
+        width: 100%;
         max-width: none;
-    }
-
-    .ls-layout-tools > button {
-        margin-left: auto;
+        margin: 0;
     }
 
 }
 
-/* ========================================
-   MY HISTORY — HEADER ACTION ALIGNMENT
-======================================== */
+@media (max-width: 350px) {
 
-.ls-layout-tools > .ls-history-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    margin-left: auto;
-    min-width: 0;
-    max-width: 100%;
-}
-
-.ls-layout-tools .ls-history-actions .mh-page-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    margin: 0;
-    padding: 0;
-    min-height: 0;
-}
-
-.ls-layout-tools .ls-history-actions .mh-clear-button {
-    min-height: 46px;
-    width: auto;
-    max-width: 100%;
-    margin: 0;
-}
-
-@media (max-width: 767px) {
-
-    .ls-layout-tools > .ls-history-actions {
-        margin-left: auto;
+    .ls-content {
+        padding: .75rem .75rem 1.5rem;
     }
 
-}
+    .ls-layout-header .ls-page-heading h1 {
+        font-size: 1.2rem;
+    }
 
-/* ========================================
-   MY LIBRARY — HEADER ACTION ALIGNMENT
-======================================== */
-
-.ls-layout-tools .ls-library-borrow-button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: .5rem;
-    min-height: 46px;
-    width: auto;
-
-    margin: 0;
-    margin-left: auto;
-
-    white-space: nowrap;
 }
