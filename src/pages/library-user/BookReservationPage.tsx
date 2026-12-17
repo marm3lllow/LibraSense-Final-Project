@@ -1,12 +1,13 @@
-
 import { useState } from 'react';
 
 import {
     CalendarCheck,
     Search,
-    Info,
     CheckCircle2,
-    BookOpen
+    BookOpen,
+    Layers,
+    MessageSquare,
+    Info
 } from 'lucide-react';
 
 import type { User } from '../../types/user';
@@ -31,11 +32,6 @@ import {
 import '../../styles/library-user.css';
 import '../../styles/reservation.css';
 
-/* ========================================
-   RESERVATION PAGE PROPERTIES
-======================================== */
-
-
 interface BookReservationPageProps {
     user: User;
     reservations: Reservation[];
@@ -50,7 +46,6 @@ interface BookReservationPageProps {
     ) => ReservationResult;
 }
 
-
 export default function BookReservationPage({
     user,
     reservations,
@@ -60,10 +55,6 @@ export default function BookReservationPage({
     onCreateReservation,
     onCancelReservation
 }: BookReservationPageProps) {
-
-    /* ========================================
-       FORM STATES
-    ======================================== */
 
     const [query, setQuery] = useState(
         getBookById(initialBookId)?.title ?? ''
@@ -91,10 +82,6 @@ export default function BookReservationPage({
     const activeReservations =
         reservations.filter(isActiveReservation);
 
-    /* ========================================
-       BOOK AVAILABILITY
-    ======================================== */
-    
     function getEffectiveStatus(bookId: string) {
 
         const book = getBookById(bookId);
@@ -112,23 +99,28 @@ export default function BookReservationPage({
 
     const term = query.trim().toLowerCase();
 
-    const matchingBooks = bookCatalog.filter(
-        (book) =>
-            book.format === 'Physical Book' &&
-            (
-                book.title.toLowerCase().includes(term) ||
-                book.category.toLowerCase().includes(term) ||
-                book.callNumber.toLowerCase().includes(term)
-            )
-    );
+   const restrictedCategories = [
+    'Filipiniana',
+    'Fiction and Novels',
+    'E-Book',
+    'Reference Materials'
+];
 
-    const canReserve =
-        selectedBook?.format === 'Physical Book' &&
-        getEffectiveStatus(selectedBookId) === 'Available';
+        const matchingBooks = bookCatalog.filter(
+            (book) =>
+                book.format === 'Physical Book' &&
+                !restrictedCategories.includes(book.category) &&
+                (
+                    book.title.toLowerCase().includes(term) ||
+                    book.category.toLowerCase().includes(term) ||
+                    book.callNumber.toLowerCase().includes(term)
+                )
+        );
 
-    /* ========================================
-       SELECT BOOK
-    ======================================== */
+   const canReserve =
+    selectedBook?.format === 'Physical Book' &&
+    !restrictedCategories.includes(selectedBook.category) &&
+    getEffectiveStatus(selectedBookId) === 'Available';
 
     function selectBook(bookId: string) {
 
@@ -147,10 +139,6 @@ export default function BookReservationPage({
         setFeedback(null);
     }
 
-    /* ========================================
-       SUBMIT RESERVATION
-    ======================================== */
-
     function submitReservation() {
 
         setFeedback(null);
@@ -168,7 +156,8 @@ export default function BookReservationPage({
         if (!pickupDate || pickupDate < getTodayDate()) {
             setFeedback({
                 type: 'error',
-                message: 'Please select a valid pickup date.'
+                message:
+                    'Please select a valid pickup date.'
             });
 
             return;
@@ -201,10 +190,6 @@ export default function BookReservationPage({
         setRemarks('');
     }
 
-    /* ========================================
-       CANCEL RESERVATION
-    ======================================== */
-
     function handleCancel(reservationId: string) {
 
         const confirmed = window.confirm(
@@ -233,25 +218,7 @@ export default function BookReservationPage({
     return (
         <div className="lu-reservation-page">
 
-            {/* Reservation information */}
-
-            <div className="lu-reservation-notice">
-
-                <Info size={20} aria-hidden="true" />
-
-                <p>
-                    Reserve a physical book for pickup
-                    at the library. The librarian records
-                    the actual loan when you collect the book.
-                </p>
-
-            </div>
-
-            
-
-            {/* ========================================
-                RESERVATION FORM
-            ======================================== */}
+            {/* RESERVATION DETAILS */}
 
             <form
                 className="lu-section lu-reservation-form"
@@ -261,15 +228,19 @@ export default function BookReservationPage({
                 }}
             >
 
-                <h2>Reserve a Book</h2>
+                <h2 className="lu-reservation-heading">
+                    <BookOpen size={24} aria-hidden="true" />
+                    Reservation Details
+                </h2>
 
                 <div className="lu-reservation-grid">
 
-                    {/* Book search */}
+                    {/* LEFT SIDE - BOOK SEARCH */}
 
                     <div className="lu-reservation-field">
 
                         <label htmlFor="reservation-book">
+                            <BookOpen size={18} aria-hidden="true" />
                             Search Book Title / Availability
                         </label>
 
@@ -317,6 +288,7 @@ export default function BookReservationPage({
                                             getEffectiveStatus(book.id);
 
                                         return (
+
                                             <button
                                                 key={book.id}
                                                 type="button"
@@ -326,6 +298,13 @@ export default function BookReservationPage({
                                                     selectBook(book.id)
                                                 }
                                             >
+
+                                                <span className="lu-reservation-option-icon">
+                                                    <BookOpen
+                                                        size={21}
+                                                        aria-hidden="true"
+                                                    />
+                                                </span>
 
                                                 <span className="lu-reservation-option-info">
 
@@ -373,71 +352,93 @@ export default function BookReservationPage({
 
                     </div>
 
-                    {/* Pickup date */}
+                    {/* RIGHT SIDE - RESERVATION POLICIES */}
 
-                    <div className="lu-reservation-field">
+                    <div className="lu-reservation-policy-column">
 
-                        <label htmlFor="reservation-pickup">
-                            Pickup Date
-                        </label>
+                        {/* PICKUP DATE */}
 
-                        <input
-                            id="reservation-pickup"
-                            name="reservation-pickup"
-                            type="date"
-                            min={getTodayDate()}
-                            value={pickupDate}
-                            required
-                            onChange={(event) =>
-                                setPickupDate(event.target.value)
-                            }
-                        />
+                        <div className="lu-reservation-field">
+
+                            <label htmlFor="reservation-pickup">
+                                <CalendarCheck
+                                    size={18}
+                                    aria-hidden="true"
+                                />
+                                Pickup Date
+                            </label>
+
+                            <input
+                                id="reservation-pickup"
+                                name="reservation-pickup"
+                                type="date"
+                                min={getTodayDate()}
+                                value={pickupDate}
+                                required
+                                onChange={(event) =>
+                                    setPickupDate(event.target.value)
+                                }
+                            />
+
+                        </div>
+
+                        {/* STUDENT BORROWING POLICIES */}
+
+                        {isStudent && (
+                            <>
+                                <div className="lu-reservation-field">
+
+                                    <label htmlFor="reservation-period">
+                                        <Layers
+                                            size={18}
+                                            aria-hidden="true"
+                                        />
+                                        Borrowing Period (Student)
+                                    </label>
+
+                                    <input
+                                        id="reservation-period"
+                                        type="text"
+                                        value="Overnight — fixed by policy"
+                                        readOnly
+                                    />
+
+                                </div>
+
+                                <div className="lu-reservation-field">
+
+                                    <label htmlFor="reservation-limit">
+                                        <Layers
+                                            size={18}
+                                            aria-hidden="true"
+                                        />
+                                        Active Loan + Reservation Limit
+                                    </label>
+
+                                    <input
+                                        id="reservation-limit"
+                                        type="text"
+                                        value="Maximum of 1 book"
+                                        readOnly
+                                    />
+
+                                </div>
+                            </>
+                        )}
 
                     </div>
 
-                    {/* Student-specific policies */}
-
-                    {isStudent && (
-                        <>
-                            <div className="lu-reservation-field">
-
-                                <label htmlFor="reservation-period">
-                                    Borrowing Period (Student)
-                                </label>
-
-                                <input
-                                    id="reservation-period"
-                                    type="text"
-                                    value="Overnight — fixed by policy"
-                                    readOnly
-                                />
-
-                            </div>
-
-                            <div className="lu-reservation-field">
-
-                                <label htmlFor="reservation-limit">
-                                    Active Loan + Reservation Limit
-                                </label>
-
-                                <input
-                                    id="reservation-limit"
-                                    type="text"
-                                    value="Maximum of 1 book"
-                                    readOnly
-                                />
-
-                            </div>
-                        </>
-                    )}
-
                 </div>
 
-                {/* Remarks */}
+                {/* OPTIONAL REMARKS */}
 
                 <div className="lu-reservation-field">
 
                     <label htmlFor="reservation-remarks">
+                        <MessageSquare
+                            size={18}
+                            aria-hidden="true"
+                        />
                         Optional Remarks
                     </label>
 
@@ -446,7 +447,7 @@ export default function BookReservationPage({
                         name="reservation-remarks"
                         rows={3}
                         maxLength={500}
-                        placeholder="Optional message to librarian"
+                        placeholder="Optional message to librarian..."
                         value={remarks}
                         onChange={(event) =>
                             setRemarks(event.target.value)
@@ -455,7 +456,7 @@ export default function BookReservationPage({
 
                 </div>
 
-                {/* Reservation feedback */}
+                {/* RESERVATION FEEDBACK */}
 
                 {feedback && (
                     <div
@@ -470,11 +471,15 @@ export default function BookReservationPage({
                     </div>
                 )}
 
-                {/* Submit button */}
+                {/* SUBMIT RESERVATION */}
 
                 <div className="lu-reservation-footer">
 
                     <p>
+                        <Info
+                            size={17}
+                            aria-hidden="true"
+                        />
                         Due time is calculated when
                         the actual loan is issued.
                     </p>
@@ -492,9 +497,7 @@ export default function BookReservationPage({
 
             </form>
 
-            {/* ========================================
-                ACTIVE RESERVATION RECORDS
-            ======================================== */}
+            {/* MY RESERVATIONS */}
 
             <section className="lu-section lu-reservation-records">
 
@@ -539,6 +542,7 @@ export default function BookReservationPage({
                                 getBookById(reservation.bookId);
 
                             return (
+
                                 <article
                                     key={reservation.id}
                                     className="lu-reservation-record"
@@ -546,10 +550,10 @@ export default function BookReservationPage({
 
                                     <div className="lu-reservation-record-info">
 
-                                        <div className={`lu-book-cover ${book?.color ?? 'blue'}`}>
-
+                                        <div
+                                            className={`lu-book-cover ${book?.color ?? 'blue'}`}
+                                        >
                                             <BookOpen size={25} />
-
                                         </div>
 
                                         <div className="lu-reservation-record-text">

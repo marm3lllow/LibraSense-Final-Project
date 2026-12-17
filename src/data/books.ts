@@ -98,8 +98,10 @@ export const bookCategories = [
     'Marketing',
     'Human Resource Management',
     'Hospitality Management',
-    'Fictional Books',
-    'Research'
+   'Filipiniana',
+    'Fiction and Novels',
+    'E-Book',
+    'Reference Materials'
 ];
 
 /* ========================================
@@ -107,6 +109,158 @@ export const bookCategories = [
 ======================================== */
 
 const initialBookCatalog: Book[] = [
+        // FILIPINIANA
+    {
+        id: 'BOOK-FIL-001',
+        title: 'Noli Me Tangere',
+        author: 'Jose Rizal',
+        category: 'Filipiniana',
+        year: 1887,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'FIL-001',
+        shelfLocation: 'Filipiniana Section',
+        color: 'blue'
+    },
+    {
+        id: 'BOOK-FIL-002',
+        title: 'El Filibusterismo',
+        author: 'Jose Rizal',
+        category: 'Filipiniana',
+        year: 1891,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'FIL-002',
+        shelfLocation: 'Filipiniana Section',
+        color: 'green'
+    },
+    {
+        id: 'BOOK-FIL-003',
+        title: 'The Philippines a Century Hence',
+        author: 'Jose Rizal',
+        category: 'Filipiniana',
+        year: 1912,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'FIL-003',
+        shelfLocation: 'Filipiniana Section',
+        color: 'orange'
+    },
+
+    // FICTION AND NOVELS
+    {
+        id: 'BOOK-FIC-001',
+        title: 'Pride and Prejudice',
+        author: 'Jane Austen',
+        category: 'Fiction and Novels',
+        year: 1813,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'FIC-001',
+        shelfLocation: 'Fiction Section',
+        color: 'blue'
+    },
+    {
+        id: 'BOOK-FIC-002',
+        title: 'The Little Prince',
+        author: 'Antoine de Saint-Exupery',
+        category: 'Fiction and Novels',
+        year: 1943,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'FIC-002',
+        shelfLocation: 'Fiction Section',
+        color: 'orange'
+    },
+    {
+        id: 'BOOK-FIC-003',
+        title: 'Little Women',
+        author: 'Louisa May Alcott',
+        category: 'Fiction and Novels',
+        year: 1868,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'FIC-003',
+        shelfLocation: 'Fiction Section',
+        color: 'green'
+    },
+
+    // E-BOOKS
+    {
+        id: 'BOOK-EB-001',
+        title: "Alice's Adventures in Wonderland",
+        author: 'Lewis Carroll',
+        category: 'E-Book',
+        year: 1865,
+        format: 'E-book',
+        status: 'Online',
+        callNumber: 'EB-001',
+        shelfLocation: 'E-resource',
+        color: 'blue'
+    },
+    {
+        id: 'BOOK-EB-002',
+        title: 'The Time Machine',
+        author: 'H. G. Wells',
+        category: 'E-Book',
+        year: 1895,
+        format: 'E-book',
+        status: 'Online',
+        callNumber: 'EB-002',
+        shelfLocation: 'E-resource',
+        color: 'green'
+    },
+    {
+        id: 'BOOK-EB-003',
+        title: 'The Adventures of Sherlock Holmes',
+        author: 'Arthur Conan Doyle',
+        category: 'E-Book',
+        year: 1892,
+        format: 'E-book',
+        status: 'Online',
+        callNumber: 'EB-003',
+        shelfLocation: 'E-resource',
+        color: 'orange'
+    },
+
+    // REFERENCE MATERIALS
+    {
+        id: 'BOOK-REF-001',
+        title: 'Oxford English Dictionary',
+        author: 'Oxford University Press',
+        category: 'Reference Materials',
+        year: 1989,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'REF-001',
+        shelfLocation: 'Reference Section',
+        color: 'blue'
+    },
+    {
+        id: 'BOOK-REF-002',
+        title: 'Encyclopaedia Britannica',
+        author: 'Encyclopaedia Britannica',
+        category: 'Reference Materials',
+        year: 2010,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'REF-002',
+        shelfLocation: 'Reference Section',
+        color: 'green'
+    },
+    {
+        id: 'BOOK-REF-003',
+        title: 'World Atlas',
+        author: 'National Geographic',
+        category: 'Reference Materials',
+        year: 2023,
+        format: 'Physical Book',
+        status: 'Available',
+        callNumber: 'REF-003',
+        shelfLocation: 'Reference Section',
+        color: 'orange'
+    },
+
     {
         id: 'BOOK-001',
         title: 'Introduction to IT',

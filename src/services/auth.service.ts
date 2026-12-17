@@ -902,3 +902,124 @@ export function getAccountAuditHistory(
     );
 
 }
+/* ========================================
+   UPDATE PERSONAL PROFILE
+======================================== */
+
+export function updatePersonalProfile(
+    userId: number,
+    fullName: string,
+    email: string,
+    currentPassword: string
+): string | null {
+
+    try {
+        const accounts = getAccounts();
+
+        const account = accounts.find(
+            (user) =>
+                user.userId === userId &&
+                user.status === 'active'
+        );
+
+        if (!account) {
+            return 'Account not found.';
+        }
+
+        if (account.password !== currentPassword) {
+            return 'Incorrect current password.';
+        }
+
+        fullName = fullName.trim();
+        email = email.trim().toLowerCase();
+
+        if (!fullName || !email) {
+            return 'Please complete all required fields.';
+        }
+
+        if (
+            email !== account.email.toLowerCase() &&
+            !/^[^\s@]+@mycampus\.com$/i.test(email)
+        ) {
+            return 'Email must end with @mycampus.com.';
+        }
+
+        const duplicateEmail = accounts.some(
+            (user) =>
+                user.userId !== userId &&
+                user.email.toLowerCase() === email
+        );
+
+        if (duplicateEmail) {
+            return 'This email is already registered.';
+        }
+
+        account.fullName = fullName;
+        account.email = email;
+
+        saveAccounts(accounts);
+
+        return null;
+
+    } catch {
+        return 'Unable to save profile changes.';
+    }
+}
+
+
+/* ========================================
+   CHANGE PERSONAL PASSWORD
+======================================== */
+
+export function changePersonalPassword(
+    userId: number,
+    currentPassword: string,
+    newPassword: string,
+    confirmPassword: string
+): string | null {
+
+    try {
+        const accounts = getAccounts();
+
+        const account = accounts.find(
+            (user) =>
+                user.userId === userId &&
+                user.status === 'active'
+        );
+
+        if (!account) {
+            return 'Account not found.';
+        }
+
+        if (account.password !== currentPassword) {
+            return 'Current password is incorrect.';
+        }
+
+        if (newPassword.length < 8) {
+            return 'Password must contain at least 8 characters.';
+        }
+
+        if (newPassword !== confirmPassword) {
+            return 'New passwords do not match.';
+        }
+
+        if (currentPassword === newPassword) {
+            return 'Please choose a different password.';
+        }
+
+        account.password = newPassword;
+
+        saveAccounts(accounts);
+
+        for (const request of resetRequests.values()) {
+            if (request.userId === userId) {
+                request.used = true;
+            }
+        }
+
+        return null;
+
+    } catch {
+        return 'Unable to update password.';
+    }
+}

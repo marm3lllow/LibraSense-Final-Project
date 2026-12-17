@@ -156,3 +156,15 @@ export function clearSearchHistory(
         return false;
     }
 }
+
+export function removeSearchHistory(userId: string, query: string): boolean {
+    try {
+        const records = getSearchHistory(userId).filter(
+            record => record.query.toLowerCase() !== query.trim().toLowerCase()
+        );
+        localStorage.setItem(getStorageKey(userId), JSON.stringify(records));
+        return true;
+    } catch {
+        return false;
+    }
+}
