@@ -5,7 +5,7 @@ import {
 
 import {
     bookCatalog,
-    applyReservationAvailability
+    applyReservationAvailability, getBookSubjects, bookMatchesCategory
 } from '../../data/books';
 
 import '../../styles/library-user.css';
@@ -41,7 +41,7 @@ export default function BookCategoriesPage({
 
     const displayedBooks = category
         ? updatedCatalog.filter(
-            (book) => book.category === category
+            (book) => bookMatchesCategory(book, category)
         )
         : updatedCatalog;
 
@@ -132,7 +132,7 @@ export default function BookCategoriesPage({
 
                                     <h3>{book.title}</h3>
 
-                                    <p>{book.category}</p>
+                                    <p>{getBookSubjects(book).join(', ')}</p>
 
                                     {/* Dynamic availability */}
 

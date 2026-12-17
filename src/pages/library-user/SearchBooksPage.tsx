@@ -12,7 +12,7 @@ import {
 import {
     bookCatalog,
     bookCategories,
-    applyReservationAvailability
+    applyReservationAvailability, getBookSubjects, bookMatchesCategory
 } from '../../data/books';
 
 import '../../styles/library-user.css';
@@ -79,7 +79,7 @@ export default function SearchBooksPage({
 
         const matchesCategory =
             !category ||
-            book.category === category;
+            bookMatchesCategory(book, category);
 
         const matchesYear =
             !year ||
@@ -446,7 +446,7 @@ export default function SearchBooksPage({
                                     </span>
 
                                     <span className="lu-mobile-book-category">
-                                        {book.category}
+                                        {getBookSubjects(book).join(', ')}
                                     </span>
 
                                     {/* Book format */}

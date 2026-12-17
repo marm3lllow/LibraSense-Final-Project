@@ -651,3 +651,135 @@
     }
 
 }
+
+/* Add Book workflow */
+.cat-add-dialog {
+    width: min(760px, calc(100vw - 32px));
+    max-height: 90vh;
+    overflow: auto;
+}
+
+.cat-add-dialog .cat-form-grid textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+    resize: vertical;
+}
+
+.cat-add-dialog .cat-form-grid small,
+.cat-add-local-note {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.cat-add-review dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+.cat-add-review dl div {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 10px;
+    overflow-wrap: anywhere;
+}
+.cat-add-review dt { color: #64748b; font-size: 12px; }
+.cat-add-review dd { margin: 4px 0 0; font-weight: 600; }
+.cat-add-confirm-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #166534;
+    background: #f0fdf4;
+    padding: 14px;
+    border-radius: 8px;
+}
+.cat-attachment-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #1d4ed8;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    padding: 4px 0;
+    font: inherit;
+    font-size: 12px;
+    text-decoration: underline;
+}
+@media (max-width: 600px) {
+    .cat-add-review dl { grid-template-columns: 1fr; }
+}
+
+/* Add Book: related academic subjects */
+.cat-subjects-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.cat-subjects-fieldset legend {
+    font-size: 14px;
+    font-weight: 600;
+    color: #494783;
+    margin-bottom: 8px;
+}
+.cat-subjects-picker {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    padding: 10px 12px;
+}
+.cat-subjects-picker summary {
+    cursor: pointer;
+    font-size: 14px;
+    color: #334155;
+}
+.cat-subjects-checklist {
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 10px;
+    display: grid;
+    gap: 4px;
+}
+.cat-add-dialog .cat-subjects-picker .cat-subject-option {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 2px;
+    font-weight: 400;
+    color: #334155;
+    cursor: pointer;
+}
+.cat-add-dialog .cat-subject-option input[type="checkbox"] {
+    width: 17px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0;
+    margin: 0;
+    accent-color: #5146c5;
+}
+.cat-subject-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0;
+}
+.cat-subject-chips button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid #d7d4f7;
+    border-radius: 20px;
+    padding: 5px 9px;
+    background: #efedff;
+    color: #494783;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+}

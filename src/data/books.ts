@@ -24,6 +24,7 @@ export interface Book {
     title: string;
     author: string;
     category: string;
+    additionalSubjects?: string[];
     year: number | null;
     format: BookFormat;
     status: BookStatus;
@@ -35,6 +36,11 @@ export interface Book {
     edition?: string;
     isbn?: string;
     catalogVerification?: CatalogVerification | null;
+    description?: string;
+    fileName?: string;
+    coverFileName?: string;
+    views?: number;
+    uploadDate?: string;
 }
 
 /* ========================================
@@ -103,6 +109,25 @@ export const bookCategories = [
     'E-Book',
     'Reference Materials'
 ];
+
+// Additional academic subjects are independent of the primary circulation category.
+export const additionalSubjectCategories: string[] = bookCategories.filter(
+    (category) => !['E-Book', 'Filipiniana', 'Fiction and Novels', 'Reference Materials'].includes(category)
+);
+
+export function getBookSubjects(book: Pick<Book, 'category' | 'additionalSubjects'>): string[] {
+    return [...new Set([
+        book.category,
+        ...(book.additionalSubjects ?? []).filter(
+            (subject) => additionalSubjectCategories.includes(subject)
+        )
+    ])];
+}
+
+export function bookMatchesCategory(book: Pick<Book, 'category' | 'additionalSubjects'>, category: string): boolean {
+    return getBookSubjects(book).includes(category);
+}
+
 
 /* ========================================
    ORIGINAL BOOK RECORDS
@@ -567,6 +592,96 @@ const initialBookCatalog: Book[] = [
    VALIDATE STORED BOOK INFORMATION
 ======================================== */
 
+// Newly added records are stored separately from edits to the original catalog.
+const ADDED_BOOKS_KEY = 'librasense:catalog-added:v1';
+
+function isAddedBook(value: unknown): value is Book {
+    if (typeof value !== 'object' || value === null) return false;
+    const book = value as Partial<Book>;
+    return typeof book.id === 'string' && book.id.startsWith('BOOK-NEW-') &&
+        typeof book.title === 'string' && !!book.title.trim() &&
+        typeof book.author === 'string' && !!book.author.trim() &&
+        typeof book.category === 'string' && !!book.category &&
+        (book.additionalSubjects === undefined ||
+            (Array.isArray(book.additionalSubjects) &&
+                book.additionalSubjects.every((subject) =>
+                    typeof subject === 'string' &&
+                    additionalSubjectCategories.includes(subject)
+                ) &&
+                new Set(book.additionalSubjects).size === book.additionalSubjects.length
+            )) &&
+        (book.year === null || (typeof book.year === 'number' &&
+            Number.isInteger(book.year) && book.year >= 1 &&
+            book.year <= 9999)) &&
+        (book.format === 'Physical Book' || book.format === 'E-book') &&
+        (book.status === 'Available' || book.status === 'Online') &&
+        typeof book.callNumber === 'string' &&
+        typeof book.shelfLocation === 'string' &&
+        (book.color === 'blue' || book.color === 'green' || book.color === 'orange') &&
+        [book.publisher, book.edition, book.isbn, book.description,
+            book.fileName, book.coverFileName, book.uploadDate].every(
+            (field) => field === undefined || typeof field === 'string') &&
+        (book.views === undefined || (typeof book.views === 'number' &&
+            Number.isFinite(book.views) && book.views >= 0));
+}
+
+function readAddedBooks(): Book[] {
+    if (typeof window === 'undefined') return [];
+    const raw = window.localStorage.getItem(ADDED_BOOKS_KEY);
+    if (!raw) return [];
+    const data: unknown = JSON.parse(raw);
+    if (!Array.isArray(data) || !data.every(isAddedBook) ||
+        new Set(data.map((book) => book.id)).size !== data.length) {
+        throw new Error('Invalid saved added books.');
+    }
+    return data;
+}
+
+function loadAddedBooks(): Book[] {
+    try { return readAddedBooks(); } catch { return []; }
+}
+
+let addedBooks = loadAddedBooks();
+
+function getBaseCatalog(): Book[] {
+    return [...initialBookCatalog, ...addedBooks];
+}
+
+export function addCatalogBook(book: Book): CatalogResult {
+    try {
+        const saved = readAddedBooks();
+        const existingEdits = readStoredEdits();
+        const existing = createCatalog(existingEdits, [...initialBookCatalog, ...saved]);
+
+        if (!isAddedBook(book) || !bookCategories.includes(book.category) ||
+            (book.format === 'E-book' && (book.status !== 'Online' || !book.fileName)) ||
+            (book.format === 'Physical Book' && book.status !== 'Available')) {
+            return { success: false, message: 'Please provide valid book details.' };
+        }
+
+        if (existing.some((item) => item.id === book.id)) {
+            return { success: false, message: 'This Book ID already exists.' };
+        }
+
+        const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLowerCase();
+        const call = normalize(book.callNumber);
+        if (call && call !== 'not assigned' && existing.some((item) =>
+            normalize(item.callNumber) === call &&
+            normalize(item.title) !== normalize(book.title))) {
+            return { success: false, message: 'This call number is already assigned to another title.' };
+        }
+
+        const next = [...saved, book];
+        const updated = createCatalog(existingEdits, [...initialBookCatalog, ...next]);
+        window.localStorage.setItem(ADDED_BOOKS_KEY, JSON.stringify(next));
+        addedBooks = next;
+        publishCatalog(updated);
+        return { success: true, message: 'Book added successfully.', book };
+    } catch {
+        return { success: false, message: 'Unable to save the book. Check browser storage and try again.' };
+    }
+}
+
 function isValidStoredEdit(
     value: unknown
 ): value is StoredBookEdit {
@@ -585,7 +700,7 @@ function isValidStoredEdit(
 
         typeof record.id === 'string' &&
 
-        initialBookCatalog.some(
+        getBaseCatalog().some(
             (book) => book.id === record.id
         ) &&
 
@@ -668,10 +783,10 @@ function readStoredEdits(): StoredBookEdit[] {
    APPLY SAVED CHANGES TO ORIGINAL BOOKS
 ======================================== */
 
-function createCatalog(edits: StoredBookEdit[]): Book[] {
+function createCatalog(edits: StoredBookEdit[], base: Book[] = getBaseCatalog()): Book[] {
     const editsById = new Map(edits.map((edit) => [edit.id, edit]));
 
-    return initialBookCatalog.map((book) => {
+    return base.map((book) => {
         const edit = editsById.get(book.id);
 
         if (!edit) return { ...book };
@@ -733,7 +848,7 @@ function isValidArchivedRecord(
 
         typeof record.bookId === 'string' &&
 
-        initialBookCatalog.some(
+        getBaseCatalog().some(
             (book) => book.id === record.bookId
         ) &&
 
@@ -916,7 +1031,7 @@ export function updateBookMetadata(
     bookId: string,
     metadata: BookMetadata
 ): CatalogResult {
-    const originalBook = initialBookCatalog.find((book) => book.id === bookId);
+    const originalBook = getBaseCatalog().find((book) => book.id === bookId);
 
     if (!originalBook) {
         return { success: false, message: 'Book record not found.' };
@@ -1018,7 +1133,7 @@ export function getBooksByCategory(
 ): Book[] {
 
     return bookCatalog.filter(
-        (book) => book.category === category
+        (book) => bookMatchesCategory(book, category)
     );
 }
 
@@ -1229,7 +1344,7 @@ export function archiveBooks(
 
                 hasReservation ||
                 hasLoan ||
-                status !== 'Available'
+                (status !== 'Available' && !(book.format === 'E-book' && status === 'Online'))
 
             ) {
 
@@ -1460,7 +1575,7 @@ export function requestArchiveBooks(
         if (
             availability.reservedBookIds.includes(bookId) ||
             availability.borrowedBookIds.includes(bookId) ||
-            status !== 'Available'
+            (status !== 'Available' && !(book.format === 'E-book' && status === 'Online'))
         ) {
             return {
                 success: false,

@@ -233,12 +233,14 @@ const libraryUserNavigation = [
     'Notifications'
 ];
 
-// Shared Level 2 navigation: Librarian and Library Staff
 const librarianNavigation = [
-    'Dashboard', 'Books', 'Books Circulation', 'Books Reservation',
-    'Members', 'Cataloging', 'Archiving', 'Penalties'
+    'Dashboard',
+    'Books',
+    'Books Circulation',
+    'Books Reservation',
+    'Members',
+    'Penalties'
 ];
-
 // Level 3 navigation
 const headLibrarianNavigation = [
     'Executive Dashboard', 'Collection Oversight', 'Inventory',
@@ -1012,12 +1014,14 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
         // Shared Level 2: Books Management
         if (activePage === 'Books' && isLibraryOperator) {
             return (
-                <BooksManagementPage searchQuery={searchQuery}
-                    onSearchChange={setSearchQuery}
-                    reservedBookIds={reservationData.reservedBookIds}
-                    borrowedBookIds={loanData.borrowedBookIds}
-                    loadError={reservationData.loadError || loanData.loadError}
-                />
+               <BooksManagementPage
+    user={user}
+    searchQuery={searchQuery}
+    onSearchChange={setSearchQuery}
+    reservedBookIds={reservationData.reservedBookIds}
+    borrowedBookIds={loanData.borrowedBookIds}
+    loadError={reservationData.loadError || loanData.loadError}
+/>
             );
         }
 
@@ -1792,6 +1796,9 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                         <div className="ls-layout-tools">
                        {activePage !== 'Search Books' &&
                         activePage !== 'Book Reservation' &&
+                        activePage !== 'Books Reservation' &&
+                        activePage !== 'Books' &&
+                        activePage !== 'Penalties' &&
                         activePage !== 'My Library' &&
                         activePage !== 'My Profile' && (
                             <form className="ls-global-search"
@@ -1809,7 +1816,7 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                     if (
                                         activePage !== 'Archiving' &&
                                         activePage !== 'Books Circulation' &&
-                                        activePage !== 'Books Reservation' &&
+                                        activePage !== 'Books' &&
                                         activePage !== 'Penalties' &&
                                         activePage !== 'Cataloging' &&
                                         activePage !== 'Members'

@@ -32,7 +32,7 @@ function formatDate(value: string): string {
     }).format(new Date(value));
 }
 
-export default function PenaltiesPage({ user, searchQuery, onSearchChange, onTransactionChange }: PenaltiesPageProps) {
+export default function PenaltiesPage({ user, searchQuery, onTransactionChange }: PenaltiesPageProps) {
     const canWaive = isAuthorizedLibrarian(user.userId);
     const [filter, setFilter] = useState<FineFilter>('All');
     const [feedback, setFeedback] = useState('');
@@ -87,6 +87,12 @@ export default function PenaltiesPage({ user, searchQuery, onSearchChange, onTra
         else if (!isSettlementOpen && dialog.open) dialog.close();
     }, [isSettlementOpen]);
 
+    // Recalculate active penalties while the page is open.
+    useEffect(() => {
+        const timer = window.setInterval(() => setRevision((value) => value + 1), 60_000);
+        return () => window.clearInterval(timer);
+    }, []);
+
     function closeSettlement() {
         setPaymentLoanId(null);
         setWaiverLoanId(null);
@@ -139,34 +145,175 @@ export default function PenaltiesPage({ user, searchQuery, onSearchChange, onTra
             <section className="bm-panel">
                 <div className="bm-heading">
                     <h2>Penalty Records</h2>
-                    <input type="search" className="bm-search" placeholder="Search by book or member" aria-label="Search penalties" value={searchQuery} onChange={(event) => onSearchChange(event.target.value)} />
                 </div>
                 <div className="ar-filters">
                     {filters.map((item) => <button type="button" key={item} className={`bm-sort-button ${filter === item ? 'is-active' : ''}`} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}
                 </div>
                 <div className="bm-sort-note">{filteredRecords.length} records found</div>
-                {filteredRecords.length === 0 ? <div className="bm-empty">
-                    <Wallet size={38} />
-                    <h3>{loadError ? 'Records unavailable' : records.length ? 'No matching records' : 'No penalty records'}</h3>
-                    <p>{records.length ? 'Try another search or status filter.' : 'Overdue borrowing fines will appear here.'}</p>
-                </div> : <div style={{ overflowX: 'auto' }}>
-                    <table className="cc-table br-table">
-                        <thead><tr>
-                            <th>Member</th><th>Book Title</th><th>Reason</th><th>Date Issued / Accruing</th>
-                            <th>Total Fine</th><th>Paid Amount</th><th>Balance</th><th>Status</th><th>Settlement Details</th><th>Action</th>
-                        </tr></thead>
-                        <tbody>{filteredRecords.map((record) => <tr key={record.loan.id}>
-                            <td><div className="cc-member">{record.memberName}<small>{record.loan.userId}</small></div></td>
-                            <td>{record.title}{record.loan.id.startsWith('demo-penalty-') && <small style={{ display: 'block' }}>Sample record</small>}</td>
-                            <td>Overdue ({record.days} {record.days === 1 ? 'day' : 'days'})</td>
-                            <td>{record.loan.returnedAt ? formatDate(record.loan.returnedAt) : `Since ${formatDate(record.loan.dueAt)}`}</td>
-                            <td>{formatMoney(record.totalFine)}</td><td>{formatMoney(record.loan.paidFine)}</td><td>{formatMoney(record.outstanding)}</td>
-                            <td><span className={`cc-status ${record.status === 'Unpaid' ? 'overdue' : record.status === 'Paid' ? 'returned' : 'waived'}`} style={record.status === 'Waived' ? { background: '#eeeafd', color: '#6251a7' } : undefined}>{record.status}</span></td>
-                            <td>{record.loan.fineWaiver && <div>Waived: {formatMoney(record.loan.fineWaiver.amount)}<small style={{ display: 'block' }}>{record.loan.fineWaiver.reason}</small><small style={{ display: 'block' }}>{formatDate(record.loan.fineWaiver.waivedAt)} — Librarian ID: {record.loan.fineWaiver.librarianId}</small></div>}{record.loan.finePayments?.length ? record.loan.finePayments.map((payment, index) => <div key={`${payment.receiptNumber}-${index}`}>{payment.receiptNumber}<small style={{ display: 'block' }}>{formatDate(payment.paidAt)}</small><small style={{ display: 'block' }}>Recorded by ID: {payment.librarianId}</small></div>) : record.loan.paidFine > 0 ? 'Legacy payment; receipt not recorded' : record.loan.fineWaiver ? null : '\u2014'}</td>
-                            <td>{record.outstanding > 0 ? record.loan.returnedAt === null ? <span>Awaiting return</span> : <div className="cc-record-actions">{canWaive && <button type="button" className="bm-sort-button" onClick={() => { setPaymentLoanId(null); setWaiverLoanId(record.loan.id); setWaiverReason(''); setFeedback(''); setError(''); }}>Waive</button>}<button type="button" className="lu-primary-button" onClick={() => { setWaiverLoanId(null); setPaymentLoanId(record.loan.id); setReceiptNumber(''); setFeedback(''); setError(''); }}>Mark Paid</button></div> : <span className="cc-completed">Completed</span>}</td>
-                        </tr>)}</tbody>
+                <div style={{ overflowX: 'auto' }}>
+                   <table
+    className="bm-table"
+    style={{
+        minWidth: 1050,
+        width: '100%',
+        tableLayout: 'fixed'
+    }}
+>
+    <colgroup>
+        <col style={{ width: '16%' }} />
+        <col style={{ width: '20%' }} />
+        <col style={{ width: '12%' }} />
+        <col style={{ width: '12%' }} />
+        <col style={{ width: '9%' }} />
+        <col style={{ width: '10%' }} />
+        <col style={{ width: '8%' }} />
+        <col style={{ width: '13%' }} />
+    </colgroup>
+                        <thead>
+                            <tr>
+                                <th scope="col">Name</th>
+                                <th scope="col">Book Title</th>
+                                <th scope="col">Pickup Date</th>
+                                <th scope="col">Due Date</th>
+                                <th scope="col">Days Overdue</th>
+                                <th scope="col">Total Fees</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {filteredRecords.length === 0 ? (
+                                <tr>
+                                    <td colSpan={8}>
+                                        <div className="bm-empty">
+                                            <Wallet size={38} />
+                                            <h3>{loadError ? 'Records unavailable' : records.length ? 'No matching records' : 'No penalty records'}</h3>
+                                            <p>{loadError ? 'Please try again.' : records.length ? 'Try another search or status filter.' : 'Overdue borrowing fines will appear here.'}</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ) : filteredRecords.map((record) => (
+                                <tr key={record.loan.id}>
+                                    <td>
+                                        <div className="cc-member">
+                                            {record.memberName}
+                                            <small>{record.loan.userId}</small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <strong>{record.title}</strong>
+                                        {record.loan.id.startsWith('demo-penalty-') && (
+                                            <small style={{ display: 'block' }}>Sample record</small>
+                                        )}
+                                    </td>
+                                    <td>{formatDate(record.loan.borrowedAt)}</td>
+                                    <td>{formatDate(record.loan.dueAt)}</td>
+                                    <td>
+                                        <strong style={{ color: record.status === 'Unpaid' ? '#b91c1c' : 'inherit' }}>
+                                            {record.days} {record.days === 1 ? 'day' : 'days'}
+                                        </strong>
+                                        <small style={{ display: 'block', marginTop: 4 }}>
+                                            {record.loan.returnedAt
+                                                ? `Returned ${formatDate(record.loan.returnedAt)}`
+                                                : 'Still unreturned'}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <strong>{formatMoney(record.totalFine)}</strong>
+                                        {(record.loan.paidFine > 0 || record.loan.fineWaiver) && (
+                                            <small style={{ display: 'block', marginTop: 4 }}>
+                                                Paid: {formatMoney(record.loan.paidFine)}
+                                            </small>
+                                        )}
+                                        {record.outstanding !== record.totalFine && (
+                                            <small style={{ display: 'block', marginTop: 4 }}>
+                                                Balance: {formatMoney(record.outstanding)}
+                                            </small>
+                                        )}
+                                    </td>
+                                    <td>
+                                        <span
+                                            className={`cc-status ${record.status === 'Unpaid' ? 'overdue' : record.status === 'Paid' ? 'returned' : 'waived'}`}
+                                            style={record.status === 'Waived' ? { background: '#eeeafd', color: '#6251a7' } : undefined}
+                                        >
+                                            {record.status}
+                                        </span>
+
+                                        {(record.loan.fineWaiver || record.loan.paidFine > 0 || record.loan.finePayments?.length) ? (
+                                            <details style={{ marginTop: 8, fontSize: 12 }}>
+                                                <summary style={{ cursor: 'pointer' }}>Settlement details</summary>
+                                                {record.loan.fineWaiver && (
+                                                    <div>
+                                                        Waived: {formatMoney(record.loan.fineWaiver.amount)}
+                                                        <small style={{ display: 'block' }}>{record.loan.fineWaiver.reason}</small>
+                                                        <small style={{ display: 'block' }}>
+                                                            {formatDate(record.loan.fineWaiver.waivedAt)} — Librarian ID: {record.loan.fineWaiver.librarianId}
+                                                        </small>
+                                                    </div>
+                                                )}
+                                                {record.loan.finePayments?.length
+                                                    ? record.loan.finePayments.map((payment, index) => (
+                                                        <div key={`${payment.receiptNumber}-${index}`}>
+                                                            Receipt: {payment.receiptNumber}
+                                                            <small style={{ display: 'block' }}>
+                                                                {formatDate(payment.paidAt)}
+                                                            </small>
+                                                            <small style={{ display: 'block' }}>
+                                                                Recorded by ID: {payment.librarianId}
+                                                            </small>
+                                                        </div>
+                                                    ))
+                                                    : record.loan.paidFine > 0
+                                                        ? 'Legacy payment; receipt not recorded'
+                                                        : null}
+                                            </details>
+                                        ) : null}
+                                    </td>
+                                    <td>
+                                        {record.outstanding > 0 ? (
+                                            record.loan.returnedAt === null ? (
+                                                <span>Awaiting return</span>
+                                            ) : (
+                                                <div className="cc-record-actions">
+                                                    {canWaive && (
+                                                        <button
+                                                            type="button"
+                                                            className="bm-sort-button"
+                                                            onClick={() => {
+                                                                setPaymentLoanId(null);
+                                                                setWaiverLoanId(record.loan.id);
+                                                                setWaiverReason('');
+                                                                setFeedback('');
+                                                                setError('');
+                                                            }}
+                                                        >
+                                                            Waive
+                                                        </button>
+                                                    )}
+                                                    <button
+                                                        type="button"
+                                                        className="lu-primary-button"
+                                                        onClick={() => {
+                                                            setWaiverLoanId(null);
+                                                            setPaymentLoanId(record.loan.id);
+                                                            setReceiptNumber('');
+                                                            setFeedback('');
+                                                            setError('');
+                                                        }}
+                                                    >
+                                                        Mark Paid
+                                                    </button>
+                                                </div>
+                                            )
+                                        ) : (
+                                            <span className="cc-completed">Completed</span>
+                                        )}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
                     </table>
-                </div>}
+                </div>
             </section>
             <dialog
                 ref={settlementDialog}
