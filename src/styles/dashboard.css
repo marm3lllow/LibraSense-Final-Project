@@ -1483,15 +1483,10 @@
 
 @media (max-width: 350px) {
 
-    .ls-content {
-        padding: .75rem .75rem 1.5rem;
-    }
-
     .ls-layout-header .ls-page-heading h1 {
-        font-size: 1.2rem;
-    }
-
+    font-size: 1.2rem;
     white-space: nowrap;
+}
 }
 
 /* Keep the shared header inside the page content. */
