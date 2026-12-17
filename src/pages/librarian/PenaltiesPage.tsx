@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { Wallet, Clock, CheckCircle, AlertCircle, BookOpen } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Wallet, Clock, CheckCircle, AlertCircle, ShieldCheck, X } from 'lucide-react';
 import type { User } from '../../types/user';
 import { getBookById } from '../../data/books';
-import { getLevelOneAccounts } from '../../services/auth.service';
+import { getLevelOneAccounts, isAuthorizedLibrarian } from '../../services/auth.service';
 import {
-    getAllLoans, getLoanFine, getOutstandingFine, getOverdueDays, getLoanStatus,
+    getAllLoans, getLoanFine, getOutstandingFine, getOverdueDays,
     recordFinePayment, waiveFine, type PenaltyLoan
 } from '../../services/loan.service';
 import '../../styles/books-management.css';
@@ -33,6 +33,7 @@ function formatDate(value: string): string {
 }
 
 export default function PenaltiesPage({ user, searchQuery, onSearchChange, onTransactionChange }: PenaltiesPageProps) {
+    const canWaive = isAuthorizedLibrarian(user.userId);
     const [filter, setFilter] = useState<FineFilter>('All');
     const [feedback, setFeedback] = useState('');
     const [error, setError] = useState('');
@@ -41,6 +42,7 @@ export default function PenaltiesPage({ user, searchQuery, onSearchChange, onTra
     const [waiverLoanId, setWaiverLoanId] = useState<string | null>(null);
     const [waiverReason, setWaiverReason] = useState('');
     const [, setRevision] = useState(0);
+    const settlementDialog = useRef<HTMLDialogElement>(null);
     let loans: PenaltyLoan[] = [];
     let members: User[] = [];
     let loadError = false;
@@ -61,13 +63,12 @@ export default function PenaltiesPage({ user, searchQuery, onSearchChange, onTra
     })).filter((record) => record.totalFine > 0 || record.loan.paidFine > 0);
     const unpaidRecords = records.filter((record) => record.status === 'Unpaid').length;
     const paidRecords = records.filter((record) => record.status === 'Paid').length;
-    // Count active overdue loans, not historical late returns.
-    const overdueBooks = loans.filter((loan) => getLoanStatus(loan, now) === 'Overdue').length;
+    const waivedRecords = records.filter((record) => record.status === 'Waived').length;
     const statistics = [
         { label: 'Total Penalties', value: records.length, icon: Wallet },
         { label: 'Unpaid', value: unpaidRecords, icon: Clock },
         { label: 'Paid', value: paidRecords, icon: CheckCircle },
-        { label: 'Overdue Books', value: overdueBooks, icon: BookOpen }
+        { label: 'Waived', value: waivedRecords, icon: ShieldCheck }
     ];
     const term = searchQuery.trim().toLowerCase();
     const filteredRecords = records.filter((record) => {
@@ -77,6 +78,23 @@ export default function PenaltiesPage({ user, searchQuery, onSearchChange, onTra
     });
     const paymentRecord = records.find((record) => record.loan.id === paymentLoanId);
     const waiverRecord = records.find((record) => record.loan.id === waiverLoanId);
+    const isSettlementOpen = Boolean(paymentRecord || (canWaive && waiverRecord));
+
+    useEffect(() => {
+        const dialog = settlementDialog.current;
+        if (!dialog) return;
+        if (isSettlementOpen && !dialog.open) dialog.showModal();
+        else if (!isSettlementOpen && dialog.open) dialog.close();
+    }, [isSettlementOpen]);
+
+    function closeSettlement() {
+        setPaymentLoanId(null);
+        setWaiverLoanId(null);
+        setReceiptNumber('');
+        setWaiverReason('');
+        setError('');
+    }
+
 
     function refreshRecords(message: string) {
         setFeedback(message);
@@ -88,18 +106,16 @@ export default function PenaltiesPage({ user, searchQuery, onSearchChange, onTra
     function handlePayment() {
         if (!paymentRecord) return;
         if (!receiptNumber.trim()) { setError('Enter the official receipt number.'); return; }
-        if (!window.confirm(`Confirm that ${formatMoney(paymentRecord.outstanding)} was received and verified?`)) return;
         const result = recordFinePayment(user.userId, paymentRecord.loan.id, receiptNumber);
         if (!result.success) { setError(result.message); return; }
         setPaymentLoanId(null);
         setReceiptNumber('');
         refreshRecords(result.message);
-            }
+    }
 
     function handleWaiver() {
-        if (!waiverRecord) return;
+        if (!canWaive || !waiverRecord) return;
         if (!waiverReason.trim()) { setError('Enter a reason for the waiver.'); return; }
-        if (!window.confirm(`Waive the remaining fine of ${formatMoney(waiverRecord.outstanding)}? No payment will be recorded.`)) return;
         const result = waiveFine(user.userId, waiverRecord.loan.id, waiverReason);
         if (!result.success) { setError(result.message); return; }
         setWaiverLoanId(null);
@@ -110,7 +126,7 @@ export default function PenaltiesPage({ user, searchQuery, onSearchChange, onTra
     return (
         <div className="bm-page cc-page penalties-page">
             {feedback && <div className="cc-issue-feedback" role="status">{feedback}</div>}
-            {(loadError || error) && <div className="cc-issue-error" role="alert"><AlertCircle size={18} />{loadError ? 'Unable to load penalty records.' : error}</div>}
+            {(loadError || (error && !isSettlementOpen)) && <div className="cc-issue-error" role="alert"><AlertCircle size={18} />{loadError ? 'Unable to load penalty records.' : error}</div>}
             <section className="ar-statistics">
                 {statistics.map((stat) => {
                     const Icon = stat.icon;
@@ -129,28 +145,6 @@ export default function PenaltiesPage({ user, searchQuery, onSearchChange, onTra
                     {filters.map((item) => <button type="button" key={item} className={`bm-sort-button ${filter === item ? 'is-active' : ''}`} aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}
                 </div>
                 <div className="bm-sort-note">{filteredRecords.length} records found</div>
-                {paymentRecord && <form className="bm-panel" onSubmit={(event) => { event.preventDefault(); handlePayment(); }}>
-                    <h3>Record verified payment</h3>
-                    <p>{paymentRecord.memberName} — {paymentRecord.title}</p>
-                    <p>Amount: {formatMoney(paymentRecord.outstanding)}</p>
-                    <label htmlFor="penalty-receipt">Official receipt number</label>
-                    <input id="penalty-receipt" className="bm-search" value={receiptNumber} onChange={(event) => setReceiptNumber(event.target.value)} required placeholder="Enter receipt number" />
-                    <div className="cc-record-actions" style={{ marginTop: '12px' }}>
-                        <button type="submit" className="lu-primary-button">Confirm Payment</button>
-                        <button type="button" className="bm-sort-button" onClick={() => { setPaymentLoanId(null); setReceiptNumber(''); setError(''); }}>Cancel</button>
-                    </div>
-                </form>}
-                {waiverRecord && <form className="bm-panel" onSubmit={(event) => { event.preventDefault(); handleWaiver(); }}>
-                    <h3>Waive penalty</h3>
-                    <p>{waiverRecord.memberName} — {waiverRecord.title}</p>
-                    <p>Outstanding amount: {formatMoney(waiverRecord.outstanding)}</p>
-                    <label htmlFor="penalty-waiver-reason">Reason for waiver</label>
-                    <input id="penalty-waiver-reason" className="bm-search" value={waiverReason} onChange={(event) => setWaiverReason(event.target.value)} required placeholder="Enter reason" />
-                    <div className="cc-record-actions" style={{ marginTop: '12px' }}>
-                        <button type="submit" className="lu-primary-button">Confirm Waiver</button>
-                        <button type="button" className="bm-sort-button" onClick={() => { setWaiverLoanId(null); setWaiverReason(''); setError(''); }}>Cancel</button>
-                    </div>
-                </form>}
                 {filteredRecords.length === 0 ? <div className="bm-empty">
                     <Wallet size={38} />
                     <h3>{loadError ? 'Records unavailable' : records.length ? 'No matching records' : 'No penalty records'}</h3>
@@ -168,12 +162,71 @@ export default function PenaltiesPage({ user, searchQuery, onSearchChange, onTra
                             <td>{record.loan.returnedAt ? formatDate(record.loan.returnedAt) : `Since ${formatDate(record.loan.dueAt)}`}</td>
                             <td>{formatMoney(record.totalFine)}</td><td>{formatMoney(record.loan.paidFine)}</td><td>{formatMoney(record.outstanding)}</td>
                             <td><span className={`cc-status ${record.status === 'Unpaid' ? 'overdue' : record.status === 'Paid' ? 'returned' : 'waived'}`} style={record.status === 'Waived' ? { background: '#eeeafd', color: '#6251a7' } : undefined}>{record.status}</span></td>
-                            <td>{record.loan.fineWaiver && <div>Waived: {formatMoney(record.loan.fineWaiver.amount)}<small style={{ display: 'block' }}>{record.loan.fineWaiver.reason}</small><small style={{ display: 'block' }}>{formatDate(record.loan.fineWaiver.waivedAt)} — Librarian ID: {record.loan.fineWaiver.librarianId}</small></div>}{record.loan.finePayments?.length ? record.loan.finePayments.map((payment, index) => <div key={`${payment.receiptNumber}-${index}`}>{payment.receiptNumber}<small style={{ display: 'block' }}>{formatDate(payment.paidAt)}</small><small style={{ display: 'block' }}>Librarian ID: {payment.librarianId}</small></div>) : record.loan.paidFine > 0 ? 'Legacy payment; receipt not recorded' : record.loan.fineWaiver ? null : '\u2014'}</td>
-                            <td>{record.outstanding > 0 ? record.loan.returnedAt === null ? <span>Awaiting return</span> : <div className="cc-record-actions"><button type="button" className="bm-sort-button" onClick={() => { setPaymentLoanId(null); setWaiverLoanId(record.loan.id); setWaiverReason(''); setFeedback(''); setError(''); }}>Waive</button><button type="button" className="lu-primary-button" onClick={() => { setWaiverLoanId(null); setPaymentLoanId(record.loan.id); setReceiptNumber(''); setFeedback(''); setError(''); }}>Mark Paid</button></div> : <span className="cc-completed">Completed</span>}</td>
+                            <td>{record.loan.fineWaiver && <div>Waived: {formatMoney(record.loan.fineWaiver.amount)}<small style={{ display: 'block' }}>{record.loan.fineWaiver.reason}</small><small style={{ display: 'block' }}>{formatDate(record.loan.fineWaiver.waivedAt)} — Librarian ID: {record.loan.fineWaiver.librarianId}</small></div>}{record.loan.finePayments?.length ? record.loan.finePayments.map((payment, index) => <div key={`${payment.receiptNumber}-${index}`}>{payment.receiptNumber}<small style={{ display: 'block' }}>{formatDate(payment.paidAt)}</small><small style={{ display: 'block' }}>Recorded by ID: {payment.librarianId}</small></div>) : record.loan.paidFine > 0 ? 'Legacy payment; receipt not recorded' : record.loan.fineWaiver ? null : '\u2014'}</td>
+                            <td>{record.outstanding > 0 ? record.loan.returnedAt === null ? <span>Awaiting return</span> : <div className="cc-record-actions">{canWaive && <button type="button" className="bm-sort-button" onClick={() => { setPaymentLoanId(null); setWaiverLoanId(record.loan.id); setWaiverReason(''); setFeedback(''); setError(''); }}>Waive</button>}<button type="button" className="lu-primary-button" onClick={() => { setWaiverLoanId(null); setPaymentLoanId(record.loan.id); setReceiptNumber(''); setFeedback(''); setError(''); }}>Mark Paid</button></div> : <span className="cc-completed">Completed</span>}</td>
                         </tr>)}</tbody>
                     </table>
                 </div>}
             </section>
+            <dialog
+                ref={settlementDialog}
+                className="penalty-dialog"
+                aria-labelledby="penalty-dialog-title"
+                onCancel={(event) => {
+                    event.preventDefault();
+                    closeSettlement();
+                }}
+            >
+                {isSettlementOpen && (
+                    <>
+                        <div className="penalty-dialog-heading">
+                            <h2 id="penalty-dialog-title">
+                                {paymentRecord ? 'Record Verified Payment' : 'Waive Penalty'}
+                            </h2>
+                            <button type="button" className="penalty-dialog-close" aria-label="Close dialog" onClick={closeSettlement}>
+                                <X size={20} aria-hidden="true" />
+                            </button>
+                        </div>
+                        {paymentRecord ? (
+                            <form className="penalty-dialog-form" onSubmit={(event) => { event.preventDefault(); handlePayment(); }}>
+                                <div className="penalty-dialog-details">
+                                    <div><span>Member</span><strong>{paymentRecord.memberName}</strong></div>
+                                    <div><span>Book Title</span><strong>{paymentRecord.title}</strong></div>
+                                </div>
+                                <div className="penalty-dialog-amount">
+                                    <span>Outstanding fine</span><strong>{formatMoney(paymentRecord.outstanding)}</strong>
+                                </div>
+                                <label htmlFor="penalty-receipt">Official receipt number <span aria-hidden="true">*</span></label>
+                                <input id="penalty-receipt" value={receiptNumber} onChange={(event) => setReceiptNumber(event.target.value)} required placeholder="Enter receipt number" />
+                                <p className="penalty-dialog-note">Confirm only after the full amount has been received and the official receipt verified.</p>
+                                {error && <div className="cc-issue-error" role="alert">{error}</div>}
+                                <div className="penalty-dialog-actions">
+                                    <button type="button" className="lu-outline-button" onClick={closeSettlement}>Cancel</button>
+                                    <button type="submit" className="lu-primary-button">Confirm Payment</button>
+                                </div>
+                            </form>
+                        ) : canWaive && waiverRecord ? (
+                            <form className="penalty-dialog-form" onSubmit={(event) => { event.preventDefault(); handleWaiver(); }}>
+                                <div className="penalty-dialog-details">
+                                    <div><span>Member</span><strong>{waiverRecord.memberName}</strong></div>
+                                    <div><span>Book Title</span><strong>{waiverRecord.title}</strong></div>
+                                </div>
+                                <div className="penalty-dialog-amount">
+                                    <span>Outstanding fine</span><strong>{formatMoney(waiverRecord.outstanding)}</strong>
+                                </div>
+                                <label htmlFor="penalty-waiver-reason">Reason for waiver <span aria-hidden="true">*</span></label>
+                                <textarea id="penalty-waiver-reason" value={waiverReason} onChange={(event) => setWaiverReason(event.target.value)} required rows={3} placeholder="Enter reason..." />
+                                <p className="penalty-dialog-note">Confirming waives the outstanding fine. No payment will be recorded.</p>
+                                {error && <div className="cc-issue-error" role="alert">{error}</div>}
+                                <div className="penalty-dialog-actions">
+                                    <button type="button" className="lu-outline-button" onClick={closeSettlement}>Cancel</button>
+                                    <button type="submit" className="lu-primary-button">Confirm Waiver</button>
+                                </div>
+                            </form>
+                        ) : null}
+                    </>
+                )}
+            </dialog>
         </div>
     );
 }

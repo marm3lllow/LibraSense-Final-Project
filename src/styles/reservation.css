@@ -515,10 +515,9 @@
     margin-bottom: -0.5rem;
     overflow-wrap: anywhere;
 }
-/* ========================================
+/* =================================
    BOOK RESERVATION REDESIGN
-======================================== */
-
+   ================================= */
 .lu-reservation-page .lu-reservation-form {
     padding: 24px;
     border-radius: 14px;
@@ -691,5 +690,36 @@
         align-items: stretch;
         flex-direction: column;
     }
+}
+/* =================================
+   FLOATING BOOK SEARCH DROPDOWN
+   ================================= */
 
+.lu-reservation-grid > .lu-reservation-field:first-child {
+    position: relative;
+    min-width: 0;
+}
+
+.lu-reservation-options {
+    position: absolute;
+
+    top: 100%;
+    left: 0;
+    right: 0;
+
+    width: 100%;
+    max-height: 240px;
+
+    margin-top: 4px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    background: var(--color-surface, #ffffff);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+
+    box-shadow: 0 8px 24px rgba(27, 42, 73, 0.12);
+
+    z-index: 50;
 }

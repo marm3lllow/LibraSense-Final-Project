@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
     CalendarCheck,
@@ -62,6 +62,33 @@ export default function BookReservationPage({
 
     const [selectedBookId, setSelectedBookId] =
         useState(initialBookId);
+
+    const [isDropdownOpen, setIsDropdownOpen] =
+        useState(false);
+
+    const searchFieldRef = useRef<HTMLDivElement>(null);
+
+    /* ========================================
+       CLOSE BOOK DROPDOWN ON OUTSIDE TAP
+    ======================================== */
+
+    useEffect(() => {
+        function handleOutsidePointer(event: PointerEvent) {
+            if (
+                event.target instanceof Node &&
+                searchFieldRef.current &&
+                !searchFieldRef.current.contains(event.target)
+            ) {
+                setIsDropdownOpen(false);
+            }
+        }
+
+        document.addEventListener('pointerdown', handleOutsidePointer);
+
+        return () => {
+            document.removeEventListener('pointerdown', handleOutsidePointer);
+        };
+    }, []);
 
     const [pickupDate, setPickupDate] =
         useState('');
@@ -136,6 +163,7 @@ export default function BookReservationPage({
 
         setSelectedBookId(book.id);
         setQuery(book.title);
+        setIsDropdownOpen(false);
         setFeedback(null);
     }
 
@@ -185,6 +213,7 @@ export default function BookReservationPage({
         });
 
         setQuery('');
+        setIsDropdownOpen(false);
         setSelectedBookId('');
         setPickupDate('');
         setRemarks('');
@@ -237,7 +266,27 @@ export default function BookReservationPage({
 
                     {/* LEFT SIDE - BOOK SEARCH */}
 
-                    <div className="lu-reservation-field">
+                    <div
+                        className="lu-reservation-field"
+                        ref={searchFieldRef}
+                        onBlur={(event) => {
+                            if (
+                                event.relatedTarget &&
+                                !event.currentTarget.contains(event.relatedTarget)
+                            ) {
+                                setIsDropdownOpen(false);
+                            }
+                        }}
+                        onKeyDown={(event) => {
+                            if (event.key === 'Escape' && isDropdownOpen) {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                searchFieldRef.current
+                                    ?.querySelector('input')?.focus();
+                                setIsDropdownOpen(false);
+                            }
+                        }}
+                    >
 
                         <label htmlFor="reservation-book">
                             <BookOpen size={18} aria-hidden="true" />
@@ -258,19 +307,29 @@ export default function BookReservationPage({
                                 autoComplete="off"
                                 placeholder="Type a book title..."
                                 value={query}
+                                aria-controls={
+                                    isDropdownOpen
+                                        ? 'reservation-book-options'
+                                        : undefined
+                                }
+                                onFocus={() => setIsDropdownOpen(true)}
+                                onClick={() => setIsDropdownOpen(true)}
                                 onChange={(event) => {
                                     setQuery(event.target.value);
                                     setSelectedBookId('');
+                                    setIsDropdownOpen(true);
                                     setFeedback(null);
                                 }}
                             />
 
                         </div>
 
-                        {!selectedBookId && (
+                        {isDropdownOpen && (
 
                             <div
+                                id="reservation-book-options"
                                 className="lu-reservation-options"
+                                role="group"
                                 aria-label="Physical books"
                             >
 

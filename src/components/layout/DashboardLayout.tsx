@@ -61,29 +61,6 @@ import { saveSearchHistory, getSearchHistory, clearSearchHistory, removeSearchHi
 import type { LibraryNotification } from '../../types/notification';
 import { getEBookById } from '../../data/ebooks';
 
-import MemberManagementPage from '../../pages/librarian/MemberManagementPage';
-
-import LibraryUserDashboard from '../../pages/library-user/LibraryUserDashboard';
-import SearchBooksPage from '../../pages/library-user/SearchBooksPage';
-import BookCategoriesPage from '../../pages/library-user/BookCategoriesPage';
-import BookDetailsPage from '../../pages/library-user/BookDetailsPage';
-import FavoritesPage from '../../pages/library-user/FavoritesPage';
-import BookReservationPage from '../../pages/library-user/BookReservationPage';
-import MyLibraryPage from '../../pages/library-user/MyLibraryPage';
-import OnlineReaderPage from '../../pages/library-user/OnlineReaderPage';
-import MyHistoryPage from '../../pages/library-user/MyHistoryPage';
-import NotificationsPage from '../../pages/library-user/NotificationsPage';
-
-import LibrarianDashboard from '../../pages/librarian/LibrarianDashboard';
-import BooksManagementPage from '../../pages/librarian/BooksManagementPage';
-import ArchivingPage from '../../pages/librarian/ArchivingPage';
-import BooksCirculationPage from '../../pages/librarian/BooksCirculationPage';
-import BooksReservationPage from '../../pages/librarian/BooksReservationPage';
-import PenaltiesPage from '../../pages/librarian/PenaltiesPage';
-import CatalogingPage from '../../pages/librarian/CatalogingPage';
-import PersonnelManagementPage from '../../pages/head-librarian/PersonnelManagementPage';
-import PolicySettingsPage from '../../pages/head-librarian/PolicySettingsPage';
-
 /* Shared styles are available even while a lazy page is loading. */
 import '../../styles/library-user.css';
 import '../../styles/head-librarian-dashboard.css';
@@ -94,7 +71,89 @@ import '../../styles/dashboard.css';
 ======================================== */
 // Level 1 — Library Users
 
+const LibraryUserDashboard = lazy(
+    () => import('../../pages/library-user/LibraryUserDashboard')
+);
+
+const SearchBooksPage = lazy(
+    () => import('../../pages/library-user/SearchBooksPage')
+);
+
+const BookCategoriesPage = lazy(
+    () => import('../../pages/library-user/BookCategoriesPage')
+);
+
+const BookDetailsPage = lazy(
+    () => import('../../pages/library-user/BookDetailsPage')
+);
+
+const FavoritesPage = lazy(
+    () => import('../../pages/library-user/FavoritesPage')
+);
+
+const BookReservationPage = lazy(
+    () => import('../../pages/library-user/BookReservationPage')
+);
+
+const MyLibraryPage = lazy(
+    () => import('../../pages/library-user/MyLibraryPage')
+);
+
+const OnlineReaderPage = lazy(
+    () => import('../../pages/library-user/OnlineReaderPage')
+);
+
+const MyHistoryPage = lazy(
+    () => import('../../pages/library-user/MyHistoryPage')
+);
+
+const NotificationsPage = lazy(
+    () => import('../../pages/library-user/NotificationsPage')
+);
+
+// Level 2 — Librarian and Library Staff
+
+const MemberManagementPage = lazy(
+    () => import('../../pages/librarian/MemberManagementPage')
+);
+
+const LibrarianDashboard = lazy(
+    () => import('../../pages/librarian/LibrarianDashboard')
+);
+
+const BooksManagementPage = lazy(
+    () => import('../../pages/librarian/BooksManagementPage')
+);
+
+const ArchivingPage = lazy(
+    () => import('../../pages/librarian/ArchivingPage')
+);
+
+const BooksCirculationPage = lazy(
+    () => import('../../pages/librarian/BooksCirculationPage')
+);
+
+const BooksReservationPage = lazy(
+    () => import('../../pages/librarian/BooksReservationPage')
+);
+
+const PenaltiesPage = lazy(
+    () => import('../../pages/librarian/PenaltiesPage')
+);
+
+const CatalogingPage = lazy(
+    () => import('../../pages/librarian/CatalogingPage')
+);
+
 // Level 3 — Head Librarian
+
+const PersonnelManagementPage = lazy(
+    () => import('../../pages/head-librarian/PersonnelManagementPage')
+);
+
+const PolicySettingsPage = lazy(
+    () => import('../../pages/head-librarian/PolicySettingsPage')
+);
 
 const HeadLibrarianDashboard = lazy(
     () => import('../../pages/head-librarian/HeadLibrarianDashboard')
@@ -1370,12 +1429,26 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
         // Level 1 dashboard
         if (activePage === homePage && user.accessLevel === 1) {
             return (
-                <LibraryUserDashboard user={user}
-                    onNavigate={navigateTo} onViewBook={viewBook}
-                    reservedBookIds={reservationData.reservedBookIds}
+                <LibraryUserDashboard
+                    user={user}
+                    onNavigate={navigateTo}
+                    onViewBook={viewBook}
+
+                    reservedBookIds={
+                        reservationData.reservedBookIds
+                    }
+
+                    borrowedBookIds={
+                        loanData.borrowedBookIds
+                    }
+
                     reservationCount={reservationCount}
                     unpaidFines={unpaidFines}
-                    borrowedBookIds={loanData.borrowedBookIds}
+
+                    loans={loanData.loans}
+                    loanLoadError={loanData.loadError}
+                    reservationLoadError={reservationData.loadError}
+                    loanClock={loanClock}
                 />
             );
         }
@@ -1582,12 +1655,11 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                 </nav>
             </aside>
 
-   {/* Main dashboard */}
-      <div className="ls-main">
-        {/* Page content */}
-        <main className="ls-content">
+            {/* Main dashboard */}
+            <div className="ls-main">
+                <main className="ls-content">
                     <header className="ls-topbar ls-layout-header">
-                        {/* Title and mobile navigation */}
+                        {/* Mobile navigation and brand */}
                         <div className="ls-layout-title-group">
                             <button type="button" className="ls-header-menu"
                                 aria-label="Open navigation" aria-expanded={sidebarOpen}
@@ -1604,34 +1676,35 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                             </button>
 
                             <span className="ls-mobile-brand">LibraSense</span>
+                        </div>
 
-                            <div className={`ls-page-heading ${
-                                isHeadLibrarian && (
-                                    activePage === 'Executive Dashboard' ||
-                                    activePage === 'Inventory' ||
-                                    activePage === 'Analytics'
-                                ) ? 'hd-executive-heading' : ''
-                            }`}>
+                        {/* Page title and breadcrumb */}
+                        <div className={`ls-page-heading ${
+                            isHeadLibrarian && (
+                                activePage === 'Executive Dashboard' ||
+                                activePage === 'Inventory' ||
+                                activePage === 'Analytics'
+                            ) ? 'hd-executive-heading' : ''
+                        }`}>
+                            <h1>{selectedBookId !== null ? 'Book Details'
+                                : activePage === 'Search Books' ? 'Search & Availability'
+                                : activePage === 'Book Categories'
+                                    ? selectedCategory || 'All Book Categories'
+                                    : activePage === 'My Profile' ? 'Account'
+                                    : activePage}</h1>
 
-                        <h1>{selectedBookId !== null ? 'Book Details'
-                             : activePage === 'Search Books' ? 'Search & Availability'
-                             : activePage === 'Book Categories'
-                             ? selectedCategory || 'All Book Categories'
-                             : activePage === 'My Profile' ? 'Account'
-                             : activePage}</h1>
+                            <p>
+                                {activePage === 'Book Categories'
+                                    ? `Home / Book Categories${selectedCategory ? ` / ${selectedCategory}` : ''}`
+                                    : `Home / ${activePage === 'My Profile' ? 'Account' : activePage}`}
 
-                                <p>
-                                    {activePage === 'Book Categories'
-                                        ? `Home / Book Categories${selectedCategory ? ` / ${selectedCategory}` : ''}`
-                                        : `Home / ${activePage === 'My Profile' ? 'Account' : activePage}`}
-
-                                    {selectedBookId !== null && ' / Book Details'}
-                                </p>
-                            </div>
+                                {selectedBookId !== null && ' / Book Details'}
+                            </p>
                         </div>
 
                         {/* Profile menu */}
-                        <div className="ls-profile"
+                        <div
+                            className="ls-profile"
                             onKeyDown={(event) => {
                                 if (event.key === 'Escape') setProfileOpen(false);
                             }}
@@ -1639,11 +1712,12 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                 if (!event.currentTarget.contains(event.relatedTarget)) {
                                     setProfileOpen(false);
                                 }
-                            }}>
+                            }}
+                        >
                             <button type="button" className="ls-profile-button"
                                 aria-label={`Open profile for ${user.fullName}`}
                                 aria-expanded={profileOpen} aria-controls="ls-profile-menu"
-                                onClick={() => setProfileOpen(!profileOpen)}>
+                                onClick={() => setProfileOpen((current) => !current)}>
 
                                 <span className="ls-avatar">{initials}</span>
                                 <span className="ls-profile-name">
@@ -1670,8 +1744,7 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
     </button>
 )}
                             {profileOpen && (
-                      
-                        <div id="ls-profile-menu" className="ls-profile-menu">
+                                <div id="ls-profile-menu" className="ls-profile-menu">
                                     <button
                                         type="button"
                                         onClick={() => navigateTo('My Profile')}
@@ -1710,6 +1783,7 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                     </button>
                                 </div>
                             )}
+                        </div>
 
                         </div>
 
@@ -1795,72 +1869,67 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                         }
                                     }}
                                 />
-                                {user.accessLevel === 1 && activePage === 'Dashboard' && searchHistoryOpen && (
-                                    <div className="ls-recent-searches" aria-label="Recent searches">
-                                        <div className="ls-recent-heading">
-                                            <strong>Recent searches</strong>
-                                            {recentSearches.length > 0 && <button type="button" onClick={() => {
-                                                if (clearSearchHistory(user.idNumber)) refreshRecentSearches();
-                                                else window.alert('Unable to clear search history.');
-                                            }}>Clear all</button>}
-                                        </div>
-                                        {recentSearches.length === 0 && <p>No recent searches</p>}
-                                        {recentSearches.slice(0, 8).map((record) => (
-                                            <div className="ls-recent-row" key={record.query}>
-                                                <button type="button" className="ls-recent-query" onClick={() => runRecentSearch(record.query)}>
-                                                    <History size={16} aria-hidden="true" />
-                                                    <span>{record.query}</span>
-                                                </button>
-                                                <button type="button" aria-label={`Remove ${record.query}`} onClick={() => {
-                                                    if (removeSearchHistory(user.idNumber, record.query)) refreshRecentSearches();
-                                                    else window.alert('Unable to remove search.');
-                                                }}>×</button>
-                                            </div>
-                                        ))}
-                                    </div>
+                            </form>
+
+                            <div className="ls-layout-actions">
+                                {/* My Library — page action */}
+                                {activePage === 'My Library' &&
+                                    user.accessLevel === 1 &&
+                                    selectedBookId === null &&
+                                    !loanData.loadError &&
+                                    !reservationData.loadError && (
+                                        <button
+                                            type="button"
+                                            className="lu-primary-button ls-library-borrow-button"
+                                            onClick={() => navigateTo('Book Reservation')}
+                                        >
+                                            <CalendarCheck size={17} aria-hidden="true" />
+                                            Book a Borrow
+                                        </button>
+                                    )}
+
+                                {/* My History — page action */}
+                                {activePage === 'My History' &&
+                                    user.accessLevel === 1 &&
+                                    selectedBookId === null && (
+                                        <div
+                                            className="ls-history-actions"
+                                            ref={setHistoryActionContainer}
+                                        />
+                                    )}
+
+                                {selectedBookId !== null && (
+                                    <button type="button" className="lu-outline-button"
+                                        onClick={closeBookDetails}>
+                                        <ArrowLeft size={16} aria-hidden="true" /> Back
+                                    </button>
+                                )}
+
+                                {/* Head Librarian — View Reports */}
+                                {isHeadLibrarian && activePage === 'Executive Dashboard' && (
+                                    <button
+                                        type="button"
+                                        className="lu-primary-button hd-reports-button"
+                                        onClick={() => navigateTo('Reports')}
+                                    >
+                                        View Reports
+                                    </button>
                                 )}
                             </form>
                             )}
 
-                            {/* My History — page action */}
-                            {activePage === 'My History' &&
-                                user.accessLevel === 1 &&
-                                selectedBookId === null && (
-                                    <div
-                                        className="ls-history-actions"
-                                        ref={setHistoryActionContainer}
-                                    />
+                                {/* Head Librarian — Analytics Export */}
+                                {isHeadLibrarian && activePage === 'Analytics' && (
+                                    <button
+                                        type="submit"
+                                        form="head-analytics-export-form"
+                                        className="lu-outline-button hd-reports-button ha-export-button"
+                                    >
+                                        <Download size={16} aria-hidden="true" />
+                                        Export
+                                    </button>
                                 )}
-
-                            {selectedBookId !== null && (
-                                <button type="button" className="lu-outline-button"
-                                    onClick={closeBookDetails}>
-                                    <ArrowLeft size={16} aria-hidden="true" /> Back
-                                </button>
-                            )}
-
-                            {/* Head Librarian — View Reports */}
-                            {isHeadLibrarian && activePage === 'Executive Dashboard' && (
-                                <button
-                                    type="button"
-                                    className="lu-primary-button hd-reports-button"
-                                    onClick={() => navigateTo('Reports')}
-                                >
-                                    View Reports
-                                </button>
-                            )}
-
-                            {/* Head Librarian — Analytics Export */}
-                            {isHeadLibrarian && activePage === 'Analytics' && (
-                                <button
-                                    type="submit"
-                                    form="head-analytics-export-form"
-                                    className="lu-outline-button hd-reports-button ha-export-button"
-                                >
-                                    <Download size={16} aria-hidden="true" />
-                                    Export
-                                </button>
-                            )}
+                            </div>
                         </div>
                     </header>
 
