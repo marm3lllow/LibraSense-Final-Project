@@ -1274,6 +1274,9 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                         Update Password
                     </button>
 
+
+
+
                 </form>
 
             </section>
@@ -1785,8 +1788,6 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                             )}
                         </div>
 
-                        </div>
-
                         {/* Global search and page-specific actions */}
                         <div className="ls-layout-tools">
                        {activePage !== 'Search Books' &&
@@ -1869,24 +1870,63 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                         }
                                     }}
                                 />
-                            </form>
+                                {user.accessLevel === 1 &&
+    activePage === 'Dashboard' &&
+    searchHistoryOpen && (
+        <div className="ls-recent-searches">
+            <div className="ls-recent-heading">
+                <strong>Recent Searches</strong>
+                <button
+                    type="button"
+                    onClick={() => {
+                        clearSearchHistory(user.idNumber);
+                        refreshRecentSearches();
+                    }}
+                >
+                    Clear all
+                </button>
+            </div>
 
-                            <div className="ls-layout-actions">
-                                {/* My Library — page action */}
-                                {activePage === 'My Library' &&
-                                    user.accessLevel === 1 &&
-                                    selectedBookId === null &&
-                                    !loanData.loadError &&
-                                    !reservationData.loadError && (
-                                        <button
-                                            type="button"
-                                            className="lu-primary-button ls-library-borrow-button"
-                                            onClick={() => navigateTo('Book Reservation')}
-                                        >
-                                            <CalendarCheck size={17} aria-hidden="true" />
-                                            Book a Borrow
-                                        </button>
-                                    )}
+            {recentSearches.length === 0 ? (
+                <p>No recent searches</p>
+            ) : (
+                recentSearches.map((record) => (
+                    <div
+                        className="ls-recent-row"
+                        key={record.query}
+                    >
+                        <button
+                            type="button"
+                            className="ls-recent-query"
+                            onClick={() =>
+                                runRecentSearch(record.query)
+                            }
+                        >
+                            <span>{record.query}</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            aria-label="Remove search"
+                            onClick={() => {
+                                removeSearchHistory(
+                                    user.idNumber,
+                                    record.query
+                                );
+                                refreshRecentSearches();
+                            }}
+                        >
+                            ×
+                        </button>
+                    </div>
+                ))
+            )}
+        </div>
+    )}
+                          </form>
+)}
+
+                                <div className="ls-layout-actions">
 
                                 {/* My History — page action */}
                                 {activePage === 'My History' &&
@@ -1915,8 +1955,6 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                         View Reports
                                     </button>
                                 )}
-                            </form>
-                            )}
 
                                 {/* Head Librarian — Analytics Export */}
                                 {isHeadLibrarian && activePage === 'Analytics' && (
