@@ -8,6 +8,11 @@ import {
 } from 'react';
 
 import {
+    updatePersonalProfile,
+    changePersonalPassword
+} from '../../services/auth.service';
+
+import {
     subscribeCatalog, getCatalogSnapshot, bookCategories
 } from '../../data/books';
 
@@ -52,7 +57,7 @@ import {
     subscribeArchiveDecisions
 } from '../../services/archive-review.service';
 
-import { saveSearchHistory } from '../../services/search-history.service';
+import { saveSearchHistory, getSearchHistory, clearSearchHistory, removeSearchHistory, type SearchHistoryRecord } from '../../services/search-history.service';
 import type { LibraryNotification } from '../../types/notification';
 import { getEBookById } from '../../data/ebooks';
 
@@ -219,8 +224,13 @@ interface DashboardLayoutProps {
 
 // Level 1 navigation
 const libraryUserNavigation = [
-    'Dashboard', 'Search Books', 'Book Categories', 'Online Reader',
-    'Book Reservation', 'My Library', 'Favorites', 'My History', 'Notifications'
+    'Dashboard',
+    'Search Books',
+    'Book Categories',
+    'Online Reader',
+    'Book Reservation',
+    'My Library',
+    'Notifications'
 ];
 
 // Shared Level 2 navigation: Librarian and Library Staff
@@ -329,6 +339,23 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
     // Dashboard states
     const [activePage, setActivePage] = useState(homePage);
     const [searchQuery, setSearchQuery] = useState('');
+    const [recentSearches, setRecentSearches] = useState<SearchHistoryRecord[]>([]);
+    const [searchHistoryOpen, setSearchHistoryOpen] = useState(false);
+
+    function refreshRecentSearches() {
+        try { setRecentSearches(getSearchHistory(user.idNumber)); }
+        catch { setRecentSearches([]); }
+    }
+
+    function runRecentSearch(query: string) {
+        cancelPendingSearch();
+        setSearchQuery(query);
+        saveSearchHistory(user.idNumber, query);
+        setSearchHistoryOpen(false);
+        setSearchCategory('');
+        setSearchRequestId((current) => current + 1);
+        navigateTo('Search Books');
+    }
 
     const [historyActionContainer, setHistoryActionContainer] =
         useState<HTMLDivElement | null>(null);
@@ -490,6 +517,7 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
         flushPendingSearch();
         setSelectedBookId(null);
         setActivePage(page);
+        setSearchHistoryOpen(false);
         setProfileOpen(false);
         setSidebarOpen(false);
 
@@ -1064,21 +1092,198 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
         }
 
         // My Profile
-        if (activePage === 'My Profile') {
-            return (
-                <section className="ls-card">
-                    <h2>Personal Information</h2>
-                    <div className="ls-profile-details">
-                        <p><strong>Full Name:</strong> {user.fullName}</p>
-                        <p><strong>ID Number:</strong> {user.idNumber}</p>
-                        <p><strong>Email:</strong> {user.email}</p>
-                        <p><strong>Role:</strong> {roleName}</p>
-                        <p><strong>Access Level:</strong> {user.accessLevel}</p>
-                        <p><strong>Account Status:</strong> {user.status}</p>
-                    </div>
-                </section>
-            );
-        }
+     if (activePage === 'My Profile') {
+    return (
+        <div className="account-settings-grid">
+
+            {/* PERSONAL INFORMATION */}
+
+            <section className="ls-card account-settings-card">
+
+                <h2>Personal Information</h2>
+
+                <form
+                    className="account-settings-form"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+
+                        const data = new FormData(e.currentTarget);
+
+                        const error = updatePersonalProfile(
+                            user.userId,
+                            String(data.get('fullName') || ''),
+                            String(data.get('email') || ''),
+                            String(data.get('profilePassword') || '')
+                        );
+
+                        if (error) {
+                            window.alert(error);
+                            return;
+                        }
+
+                        window.alert(
+                            'Profile updated successfully. Please log in again.'
+                        );
+
+                        onLogout();
+                    }}
+                >
+
+                    <label>Full Name</label>
+
+                    <input
+                        name="fullName"
+                        defaultValue={user.fullName}
+                        required
+                    />
+
+                    <label>Email Address</label>
+
+                    <input
+                        type="email"
+                        name="email"
+                        defaultValue={user.email}
+                        required
+                    />
+
+                    <label>ID Number</label>
+
+                    <input
+                        value={user.idNumber}
+                        readOnly
+                    />
+
+                    <label>Role</label>
+
+                    <input
+                        value={roleName}
+                        readOnly
+                    />
+
+                    <label>Access Level</label>
+
+                    <input
+                        value={user.accessLevel}
+                        readOnly
+                    />
+
+                    <label>Account Status</label>
+
+                    <input
+                        value={user.status}
+                        readOnly
+                    />
+
+                    <label>Confirm Current Password</label>
+
+                    <input
+                        type="password"
+                        name="profilePassword"
+                        placeholder="Enter your current password"
+                        autoComplete="current-password"
+                        required
+                    />
+
+                    <button
+                        type="submit"
+                        className="lu-primary-button"
+                    >
+                        Save Changes
+                    </button>
+
+                </form>
+
+            </section>
+
+
+            {/* CHANGE PASSWORD */}
+
+            <section className="ls-card account-settings-card">
+
+                <h2>Change Password</h2>
+
+                <form
+                    className="account-settings-form"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+
+                        const form = e.currentTarget;
+                        const data = new FormData(form);
+
+                        const error = changePersonalPassword(
+                            user.userId,
+                            String(data.get('currentPassword') || ''),
+                            String(data.get('newPassword') || ''),
+                            String(data.get('confirmPassword') || '')
+                        );
+
+                        if (error) {
+                            window.alert(error);
+                            return;
+                        }
+
+                        form.reset();
+
+                        window.alert(
+                            'Password updated successfully.'
+                        );
+                    }}
+                >
+
+                    <label>Current Password</label>
+
+                    <input
+                        type="password"
+                        name="currentPassword"
+                        placeholder="Enter current password"
+                        autoComplete="current-password"
+                        required
+                    />
+
+                    <label>New Password</label>
+
+                    <input
+                        type="password"
+                        name="newPassword"
+                        placeholder="Enter new password"
+                        autoComplete="new-password"
+                        minLength={8}
+                        required
+                    />
+
+                    <label>Confirm New Password</label>
+
+                    <input
+                        type="password"
+                        name="confirmPassword"
+                        placeholder="Confirm new password"
+                        autoComplete="new-password"
+                        minLength={8}
+                        required
+                    />
+
+                    <p className="account-password-note">
+                        Password must contain at least
+                        8 characters.
+                    </p>
+
+                    <button
+                        type="submit"
+                        className="lu-primary-button"
+                    >
+                        Update Password
+                    </button>
+
+
+
+
+                </form>
+
+            </section>
+
+        </div>
+    );
+}  
 
        if (activePage === 'Help & Support') {
             return (
@@ -1311,10 +1516,13 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
             }
 
             return (
-                <MyLibraryPage loans={loanData.loans}
-                    reservations={reservationData.reservations}
-                    onNavigate={navigateTo} onViewBook={viewBook}
-                />
+                <MyLibraryPage
+    loans={loanData.loans}
+    reservations={reservationData.reservations}
+    onNavigate={navigateTo}
+    onViewBook={viewBook}
+    favoriteBookIds={favoriteBookIds}
+/>
             );
         }
 
@@ -1380,8 +1588,10 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
 
                 <nav id="ls-navigation" aria-label="Dashboard navigation"
                     className={`ls-navigation ${sidebarOpen ? 'is-open' : ''}`}>
-
-                    {navigation.map((page) => {
+                {navigation.filter((page) =>
+                    !(user.accessLevel === 1 &&
+                        (page === 'Notifications' || page === 'Online Reader'))
+                ).map((page) => {
                         const Icon = navigationIcons[page] || LayoutDashboard;
                         const isCategoryMenu = page === 'Book Categories' && user.accessLevel === 1;
 
@@ -1392,32 +1602,19 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                     aria-current={activePage === page ? 'page' : undefined}
                                     aria-expanded={isCategoryMenu ? categoriesOpen : undefined}
                                     aria-controls={isCategoryMenu ? 'ls-category-submenu' : undefined}
-                                    onClick={() => {
-                                        if (isCategoryMenu) {
-                                            flushPendingSearch();
-                                            setSelectedBookId(null);
-                                            setProfileOpen(false);
-
-                                            if (
-                                                activePage !== 'Book Categories' ||
-                                                selectedCategory !== '' ||
-                                                selectedBookId !== null
-                                            ) {
-                                                setActivePage('Book Categories');
-                                                setSelectedCategory('');
-                                                setCategoriesOpen(true);
-                                            } else {
-                                                setCategoriesOpen((current) => !current);
-                                            }
-                                        } else {
-                                            navigateTo(page);
-                                        }
-                                    }}>
+                            onClick={() => {
+    if (isCategoryMenu) {
+        setProfileOpen(false);
+        setCategoriesOpen((current) => !current);
+    } else {
+        navigateTo(page);
+    }
+}}>
 
                                     <Icon className="ls-nav-icon"
                                         size={19} strokeWidth={1.8} aria-hidden="true" />
 
-                                    <span className="ls-nav-label">{page}</span>
+                            <span className="ls-nav-label">{page === 'Search Books' ? 'Book Availability' : page}</span>
 
                                     {page === 'Notifications' && (
                                         user.accessLevel === 1 || isHeadLibrarian) && sidebarUnreadCount > 0 && (
@@ -1532,6 +1729,23 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                 </span>
                             </button>
 
+                            {user.accessLevel === 1 && (
+    <button
+        type="button"
+        className="ls-header-notification"
+        aria-label="Notifications"
+        title="Notifications"
+        onClick={() => navigateTo('Notifications')}
+    >
+        <Bell size={24} strokeWidth={1.8} />
+
+        {sidebarUnreadCount > 0 && (
+            <span className="ls-header-notification-count">
+                {sidebarUnreadCount}
+            </span>
+        )}
+    </button>
+)}
                             {profileOpen && (
                                 <div id="ls-profile-menu" className="ls-profile-menu">
                                     <button
@@ -1576,8 +1790,20 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
 
                         {/* Global search and page-specific actions */}
                         <div className="ls-layout-tools">
-                            <form className="ls-global-search" onSubmit={(event) => {
+                       {activePage !== 'Search Books' &&
+                        activePage !== 'Book Reservation' &&
+                        activePage !== 'My Library' &&
+                        activePage !== 'My Profile' && (
+                            <form className="ls-global-search"
+                                onBlur={(event) => {
+                                    if (!event.currentTarget.contains(event.relatedTarget)) setSearchHistoryOpen(false);
+                                }}
+                                onKeyDown={(event) => {
+                                    if (event.key === 'Escape') setSearchHistoryOpen(false);
+                                }}
+                                onSubmit={(event) => {
                                 event.preventDefault();
+                                setSearchHistoryOpen(false);
 
                                 if (isLibraryOperator) {
                                     if (
@@ -1612,15 +1838,28 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                 navigateTo('Search Books');
                             }}>
 
+                                <Search className="ls-search-icon" size={20} aria-hidden="true" />
                                 <input type="search"
                                     placeholder={
                                         activePage === 'Members'
                                             ? 'Search name, ID or email...'
                                             : activePage === 'Search Books'
                                                 ? 'Search books...'
-                                                : 'What do you want to find?'
+                                                : 'Search by title, author, call number or year....'
                                     }
                                     aria-label="Global search" value={searchQuery}
+                                    onFocus={() => {
+                                        if (user.accessLevel === 1 && activePage === 'Dashboard') {
+                                            refreshRecentSearches();
+                                            setSearchHistoryOpen(true);
+                                        }
+                                    }}
+                                    onClick={() => {
+                                        if (user.accessLevel === 1 && activePage === 'Dashboard') {
+                                            refreshRecentSearches();
+                                            setSearchHistoryOpen(true);
+                                        }
+                                    }}
                                     onChange={(event) => {
                                         const query = event.target.value;
 
@@ -1631,24 +1870,63 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                                         }
                                     }}
                                 />
-                            </form>
+                                {user.accessLevel === 1 &&
+    activePage === 'Dashboard' &&
+    searchHistoryOpen && (
+        <div className="ls-recent-searches">
+            <div className="ls-recent-heading">
+                <strong>Recent Searches</strong>
+                <button
+                    type="button"
+                    onClick={() => {
+                        clearSearchHistory(user.idNumber);
+                        refreshRecentSearches();
+                    }}
+                >
+                    Clear all
+                </button>
+            </div>
 
-                            <div className="ls-layout-actions">
-                                {/* My Library — page action */}
-                                {activePage === 'My Library' &&
-                                    user.accessLevel === 1 &&
-                                    selectedBookId === null &&
-                                    !loanData.loadError &&
-                                    !reservationData.loadError && (
-                                        <button
-                                            type="button"
-                                            className="lu-primary-button ls-library-borrow-button"
-                                            onClick={() => navigateTo('Book Reservation')}
-                                        >
-                                            <CalendarCheck size={17} aria-hidden="true" />
-                                            Book a Borrow
-                                        </button>
-                                    )}
+            {recentSearches.length === 0 ? (
+                <p>No recent searches</p>
+            ) : (
+                recentSearches.map((record) => (
+                    <div
+                        className="ls-recent-row"
+                        key={record.query}
+                    >
+                        <button
+                            type="button"
+                            className="ls-recent-query"
+                            onClick={() =>
+                                runRecentSearch(record.query)
+                            }
+                        >
+                            <span>{record.query}</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            aria-label="Remove search"
+                            onClick={() => {
+                                removeSearchHistory(
+                                    user.idNumber,
+                                    record.query
+                                );
+                                refreshRecentSearches();
+                            }}
+                        >
+                            ×
+                        </button>
+                    </div>
+                ))
+            )}
+        </div>
+    )}
+                          </form>
+)}
+
+                                <div className="ls-layout-actions">
 
                                 {/* My History — page action */}
                                 {activePage === 'My History' &&

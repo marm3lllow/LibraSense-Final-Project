@@ -580,3 +580,131 @@
         font-size: 0.85rem;
     }
 }
+/* ========================================
+   NEW MY LIBRARY DESIGN
+======================================== */
+
+.ml-new-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    width: 100%;
+    align-items: start;
+}
+
+.ml-new-card {
+    background: #ffffff;
+    border: 1px solid #e0e2ec;
+    border-radius: 12px;
+    padding: 22px;
+    min-height: 340px;
+    box-sizing: border-box;
+}
+
+.ml-new-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.ml-new-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.ml-new-header h2 svg {
+    color: #4b4694;
+}
+
+.ml-new-count {
+    background: #eeedfa;
+    color: #4b4694;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ml-new-empty {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    min-height: 250px;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.ml-new-empty svg {
+    color: #9295bd;
+    margin-bottom: 18px;
+}
+
+.ml-new-empty h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0 0 12px;
+}
+
+.ml-new-empty p {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.ml-new-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 18px;
+}
+
+.ml-new-book {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #f8f8fc;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.ml-new-book:hover {
+    background: #eeedfa;
+}
+
+.ml-new-book svg {
+    color: #4b4694;
+    flex-shrink: 0;
+}
+
+.ml-new-book strong {
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.ml-new-book p {
+    color: #64748b;
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+@media (max-width: 768px) {
+    .ml-new-grid {
+        grid-template-columns: 1fr;
+    }
+}

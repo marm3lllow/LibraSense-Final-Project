@@ -377,6 +377,11 @@
     }
 
 
+    .ls-content {
+        margin-top: 0;
+        padding-left: 1.5rem; 
+        padding-right: 1.5rem;
+    }
 }
 
 /* ========================================
@@ -1478,12 +1483,186 @@
 
 @media (max-width: 350px) {
 
-    .ls-content {
-        padding: .75rem .75rem 1.5rem;
-    }
-
     .ls-layout-header .ls-page-heading h1 {
-        font-size: 1.2rem;
+    font-size: 1.2rem;
+    white-space: nowrap;
+}
+}
+
+/* Keep the shared header inside the page content. */
+@media (min-width: 768px) {
+    .ls-dashboard .ls-main > .ls-content {
+        margin-top: 0;
+        padding-top: 1.25rem;
+    }
+}
+
+/* Dashboard recent search dropdown */
+.ls-layout-header .ls-global-search { position: relative; }
+.ls-recent-searches { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 60; background: #fff; border: 1px solid #dce2ee; border-radius: 10px; box-shadow: 0 8px 24px #25254a22; padding: 8px; color: #252939; }
+.ls-recent-heading, .ls-recent-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ls-recent-heading { padding: 6px 8px; font-size: .8rem; border-bottom: 1px solid #eceefa; }
+.ls-recent-searches button { background: transparent; border: 0; color: #494991; cursor: pointer; padding: 8px; font: inherit; }
+.ls-recent-row:hover, .ls-recent-searches button:focus-visible { background: #edeefa; border-radius: 6px; }
+.ls-recent-searches .ls-recent-query { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; text-align: left; color: #252939; font-size: .875rem; }
+.ls-recent-query span { overflow-wrap: anywhere; }
+.ls-recent-query svg { flex-shrink: 0; }
+.ls-recent-searches p { padding: 8px; font-size: .8rem; color: #697386; }
+/* Long horizontal search bar for desktop */
+@media (min-width: 768px) {
+    .ls-layout-tools {
+        width: 100%;
     }
 
+    .ls-layout-header .ls-global-search {
+        width: 50vw !important;
+        max-width: 100% !important;
+        flex: 0 0 auto !important;
+    }
+
+    .ls-global-search input {
+        width: 100% !important;
+        max-width: none !important;
+        height: 40px;
+        box-sizing: border-box;
+    }
+}
+/* Search icon inside the search bar */
+.ls-global-search {
+    position: relative;
+}
+
+.ls-global-search .ls-search-icon {
+    position: absolute;
+    left: 14px;
+    top: 10px;
+    color: #494993;
+    pointer-events: none;
+}
+
+.ls-global-search input {
+    padding-left: 44px !important;
+}
+/* Notification bell beside profile */
+.ls-profile {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.ls-header-notification {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: #494993;
+    cursor: pointer;
+}
+
+.ls-header-notification:hover {
+    background: #dfe3f9;
+}
+
+.ls-header-notification-count {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: #dc2626;
+    color: white;
+    font-size: 10px;
+    border-radius: 50%;
+    min-width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+/* Move notification bell to the left of profile */
+.ls-profile .ls-header-notification {
+    order: -1;
+}
+
+.ls-profile {
+    gap: 8px;
+}
+/* ACCOUNT SETTINGS PAGE */
+
+.account-settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+}
+
+.account-settings-card {
+    padding: 24px;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.account-settings-card h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #494997;
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.account-settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.account-settings-form label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #344054;
+}
+
+.account-settings-form input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid #d9dce5;
+    border-radius: 7px;
+    font-size: 14px;
+    background: #ffffff;
+    color: #1f2937;
+    outline: none;
+}
+
+.account-settings-form input:focus {
+    border-color: #494997;
+    box-shadow: 0 0 0 3px rgba(73, 73, 151, 0.1);
+}
+
+.account-settings-form input[readonly] {
+    background: #f3f4f9;
+    color: #667085;
+    cursor: not-allowed;
+}
+
+.account-settings-form button {
+    margin-top: 12px;
+    align-self: flex-end;
+    padding: 12px 22px;
+}
+
+.account-password-note {
+    font-size: 13px;
+    color: #667085;
+    line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+    .account-settings-grid {
+        grid-template-columns: 1fr;
+    }
 }
