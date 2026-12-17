@@ -7,7 +7,7 @@ import {
 import {
     getBookById,
     getEffectiveBookStatus,
-    isBookArchived
+    isBookArchived, getBookSubjects
 } from '../../data/books';
 
 import { getEBookById } from '../../data/ebooks';
@@ -147,7 +147,7 @@ export default function BookDetailsPage({
 
                         <p>Author: {book.author}</p>
 
-                        <p>Category: {book.category}</p>
+                        <p>Category: {getBookSubjects(book).join(', ')}</p>
 
                         <p>
                             Publication year: {

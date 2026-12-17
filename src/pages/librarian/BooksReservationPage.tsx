@@ -66,7 +66,6 @@ interface ReviewTarget {
 export default function BooksReservationPage({
     user,
     searchQuery,
-    onSearchChange,
     onTransactionChange
 }: BooksReservationPageProps) {
 
@@ -687,19 +686,6 @@ export default function BooksReservationPage({
                 <div className="bm-heading">
 
                     <h2>Reservation Records</h2>
-
-                    <input
-                        type="search"
-                        className="bm-search"
-                        placeholder="Search by book or member"
-                        aria-label="Search reservation records"
-                        value={searchQuery}
-                        onChange={(event) =>
-                            onSearchChange(
-                                event.target.value
-                            )
-                        }
-                    />
 
                 </div>
 

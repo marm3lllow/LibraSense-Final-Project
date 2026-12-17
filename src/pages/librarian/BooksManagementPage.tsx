@@ -1,25 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import {
-    Pencil,
     Archive,
     Search,
     X
 } from 'lucide-react';
 
 import {
-    bookCatalog,
+    bookCatalog, subscribeCatalog, getCatalogSnapshot,
     getEffectiveBookStatus,
     requestArchiveBooks,
-    isBookPendingArchive,
-    getStaffNotifications
+    getStaffNotifications, getBookSubjects
 } from '../../data/books';
 
 import type { ArchiveReason } from '../../data/books';
+import type { User } from '../../types/user';
 
 import ArchiveBookDialog from './ArchiveBookDialog';
-
-import EditBookDialog from './EditBookDialog';
+import CatalogingPage from './CatalogingPage';
 
 import '../../styles/library-user.css';
 import '../../styles/books-management.css';
@@ -29,6 +28,7 @@ import '../../styles/books-management.css';
 ======================================== */
 
 interface BooksManagementPageProps {
+    user: User;
     searchQuery: string;
     onSearchChange: (query: string) => void;
     reservedBookIds: string[];
@@ -56,21 +56,39 @@ const bookColors = [
 
 function getBookViews(book: CatalogBook): number {
     const raw = (book as unknown as Record<string, unknown>).views;
+
     if (typeof raw === 'number' && !Number.isNaN(raw)) {
         return raw;
     }
-    const num = Number.parseInt(book.id.replace(/\D+/g, ''), 10) || 1;
+
+    const num = Number.parseInt(
+        book.id.replace(/\D+/g, ''),
+        10
+    ) || 1;
+
     return ((num * 37) % 180) + 15;
 }
 
 function getBookUploadDate(book: CatalogBook): string {
     const raw = (book as unknown as Record<string, unknown>).uploadDate;
+
     if (typeof raw === 'string' && raw.trim()) {
         return raw.trim();
     }
-    const num = Number.parseInt(book.id.replace(/\D+/g, ''), 10) || 1;
-    const day = String(((num * 3) % 27) + 1).padStart(2, '0');
-    const month = String(((num - 1) % 11) + 1).padStart(2, '0');
+
+    const num = Number.parseInt(
+        book.id.replace(/\D+/g, ''),
+        10
+    ) || 1;
+
+    const day = String(
+        ((num * 3) % 27) + 1
+    ).padStart(2, '0');
+
+    const month = String(
+        ((num - 1) % 11) + 1
+    ).padStart(2, '0');
+
     return `2026-${month}-${day}`;
 }
 
@@ -102,6 +120,7 @@ function BookInitial({ book }: { book: CatalogBook }) {
 
 export default function BooksManagementPage({
 
+    user,
     searchQuery,
     onSearchChange,
     reservedBookIds,
@@ -109,6 +128,10 @@ export default function BooksManagementPage({
     loadError = false
 
 }: BooksManagementPageProps) {
+    const books = useSyncExternalStore(subscribeCatalog, getCatalogSnapshot);
+
+    const [activeTab, setActiveTab] =
+        useState<'books' | 'cataloging'>('books');
 
     const [sortBy, setSortBy] =
         useState<SortOption>('title');
@@ -118,9 +141,6 @@ export default function BooksManagementPage({
 
     const [selectedBookId, setSelectedBookId] =
         useState<string | null>(null);
-
-    const [editingBook, setEditingBook] =
-        useState<CatalogBook | null>(null);
 
     const [editFeedback, setEditFeedback] =
         useState('');
@@ -147,13 +167,13 @@ export default function BooksManagementPage({
     }
 
     /* ========================================
-       LIVE SEARCH AND MULTI-MODE SORTING
+       LIVE SEARCH AND SORTING
     ======================================== */
 
     const term =
         searchQuery.trim().toLowerCase();
 
-    const filteredBooks = bookCatalog
+    const filteredBooks = books
 
         .filter((book) => {
 
@@ -161,7 +181,7 @@ export default function BooksManagementPage({
                 book.title,
                 book.author,
                 book.id,
-                book.category,
+                ...getBookSubjects(book),
                 book.callNumber,
                 book.shelfLocation
             ];
@@ -177,17 +197,29 @@ export default function BooksManagementPage({
         })
 
         .sort((first, second) => {
+
             if (sortBy === 'views') {
-                const diff = getBookViews(second) - getBookViews(first);
+                const diff =
+                    getBookViews(second) -
+                    getBookViews(first);
+
                 return diff !== 0
                     ? diff
                     : first.title.localeCompare(second.title);
             }
 
             if (sortBy === 'uploadDate') {
-                const firstTime = new Date(getBookUploadDate(first)).getTime();
-                const secondTime = new Date(getBookUploadDate(second)).getTime();
+
+                const firstTime = new Date(
+                    getBookUploadDate(first)
+                ).getTime();
+
+                const secondTime = new Date(
+                    getBookUploadDate(second)
+                ).getTime();
+
                 const diff = secondTime - firstTime;
+
                 return diff !== 0
                     ? diff
                     : first.title.localeCompare(second.title);
@@ -216,13 +248,8 @@ export default function BooksManagementPage({
     function toggleSelection(bookId: string) {
 
         setSelectedIds((current) =>
-
             current.includes(bookId)
-
-                ? current.filter(
-                    (id) => id !== bookId
-                )
-
+                ? current.filter((id) => id !== bookId)
                 : [...current, bookId]
         );
     }
@@ -234,13 +261,10 @@ export default function BooksManagementPage({
         );
 
         setSelectedIds((current) =>
-
             allSelected
-
                 ? current.filter(
                     (id) => !visibleIds.includes(id)
                 )
-
                 : [...new Set([
                     ...current,
                     ...visibleIds
@@ -252,7 +276,7 @@ export default function BooksManagementPage({
        BOOK DETAILS MODAL
     ======================================== */
 
-    const selectedBook = bookCatalog.find(
+    const selectedBook = books.find(
         (book) => book.id === selectedBookId
     );
 
@@ -267,19 +291,18 @@ export default function BooksManagementPage({
     }, [selectedBookId]);
 
     function closeDetails() {
-
         dialogRef.current?.close();
     }
 
     /* ========================================
-    OPEN ARCHIVE REQUEST CONFIRMATION
+       OPEN ARCHIVE REQUEST CONFIRMATION
     ======================================== */
 
     function openArchiveDialog(
         bookIds: readonly string[]
     ) {
 
-        const targets = bookCatalog.filter(
+        const targets = books.filter(
             (book) => bookIds.includes(book.id)
         );
 
@@ -288,12 +311,11 @@ export default function BooksManagementPage({
         }
 
         setEditFeedback('');
-
         setArchiveTargets(targets);
     }
 
     /* ========================================
-    SUBMIT SINGLE OR BULK ARCHIVE REQUEST
+       SUBMIT BULK ARCHIVE REQUEST
     ======================================== */
 
     function handleArchiveBooks(
@@ -305,27 +327,21 @@ export default function BooksManagementPage({
         );
 
         const result = requestArchiveBooks(
-
             bookIds,
-
             {
                 reservedBookIds,
                 borrowedBookIds,
                 loadError
             },
-
             reason
-
         );
 
         if (result.success) {
 
             setSelectedIds((current) =>
-
                 current.filter(
                     (id) => !bookIds.includes(id)
                 )
-
             );
 
             setEditFeedback(result.message);
@@ -334,574 +350,508 @@ export default function BooksManagementPage({
         return result;
     }
 
-    function renderActions(book: CatalogBook) {
-        const pendingArchive = isBookPendingArchive(book.id);
-
-        return (
-
-            <div className="bm-actions">
-
-                <button
-                    type="button"
-                    className="bm-action bm-edit"
-                    aria-label={`Edit ${book.title}`}
-                    title="Edit book"
-                    onClick={() => {
-
-                        setEditFeedback('');
-
-                        setEditingBook(book);
-
-                    }}
-                >
-                    <Pencil size={14} />
-                </button>
-
-                <button
-                    type="button"
-                    className="bm-action bm-archive"
-                    aria-label={
-                        pendingArchive
-                            ? `${book.title} pending Head Librarian approval`
-                            : `Request archive for ${book.title}`
-                    }
-                    title={
-                        pendingArchive
-                            ? 'Pending Head Librarian approval'
-                            : 'Request archive (requires Head Librarian approval)'
-                    }
-                    disabled={pendingArchive}
-                    style={
-                        pendingArchive
-                            ? { opacity: 0.5, cursor: 'not-allowed' }
-                            : undefined
-                    }
-                    onClick={() =>
-                        openArchiveDialog([book.id])
-                    }
-                >
-                    <Archive size={14} />
-                </button>
-
-            </div>
-        );
-    }
-
-    const latestNotice = getStaffNotifications('librarian')[0];
+    const latestNotice =
+        getStaffNotifications('librarian')[0];
 
     return (
 
         <div className="bm-page">
 
-            {editFeedback && (
+            {/* ========================================
+                ALL BOOKS AND CATALOGING TABS
+            ======================================== */}
 
-                <div
-                    className="bm-edit-success"
-                    role="status"
+            <div className="bm-tabs">
+
+                <button
+                    type="button"
+                    className={`bm-tab ${
+                        activeTab === 'books' ? 'is-active' : ''
+                    }`}
+                    aria-pressed={activeTab === 'books'}
+                    onClick={() => setActiveTab('books')}
                 >
+                    All Books
+                </button>
 
-                    <span>{editFeedback}</span>
-
-                    <button
-                        type="button"
-                        aria-label="Dismiss message"
-                        onClick={() => setEditFeedback('')}
-                    >
-
-                        <X size={17} />
-
-                    </button>
-
-                </div>
-
-            )}
-
-            {latestNotice && !editFeedback && (
-
-                <div
-                    className="bm-edit-success"
-                    role="status"
+                <button
+                    type="button"
+                    className={`bm-tab ${
+                        activeTab === 'cataloging' ? 'is-active' : ''
+                    }`}
+                    aria-pressed={activeTab === 'cataloging'}
+                    onClick={() => setActiveTab('cataloging')}
                 >
+                    Cataloging
+                </button>
 
-                    <span>
-                        <strong>{latestNotice.title}:</strong> {latestNotice.message}
-                    </span>
+            </div>
 
-                </div>
+            {activeTab === 'cataloging' ? (
 
-            )}
+               <CatalogingPage
+    user={user}
+    searchQuery={searchQuery}
+    onSearchChange={onSearchChange}
+    reservedBookIds={reservedBookIds}
+    borrowedBookIds={borrowedBookIds}
+    loadError={loadError}
+/>
 
-            <section className="bm-panel">
+            ) : (
 
-                {/* ========================================
-                    ALL BOOKS HEADER
-                ======================================== */}
+                <>
 
-                <div className="bm-heading">
+                    {editFeedback && (
 
-                    <h2>All Books</h2>
+                        <div
+                            className="bm-edit-success"
+                            role="status"
+                        >
 
-                    <input
-                        type="search"
-                        id="bm-search"
-                        name="book-inventory-search"
-                        className="bm-search"
-                        placeholder="Search by name or id"
-                        aria-label="Search books by name or ID"
-                        value={searchQuery}
-                        onChange={(event) =>
-                            onSearchChange(event.target.value)
-                        }
-                    />
-
-                </div>
-
-                {/* ========================================
-                    SORTING BUTTONS
-                ======================================== */}
-
-                <div className="bm-sort">
-
-                    <span className="bm-sort-label">
-                        Sort by:
-                    </span>
-
-                    <button
-                        type="button"
-                        className={`bm-sort-button ${sortBy === 'title' ? 'is-active' : ''}`}
-                        aria-pressed={sortBy === 'title'}
-                        onClick={() => setSortBy('title')}
-                    >
-                        Alphabetical (Title A–Z)
-                    </button>
-
-                    <button
-                        type="button"
-                        className={`bm-sort-button ${sortBy === 'views' ? 'is-active' : ''}`}
-                        aria-pressed={sortBy === 'views'}
-                        onClick={() => setSortBy('views')}
-                    >
-                        Most Viewed (High to Low)
-                    </button>
-
-                    <button
-                        type="button"
-                        className={`bm-sort-button ${sortBy === 'uploadDate' ? 'is-active' : ''}`}
-                        aria-pressed={sortBy === 'uploadDate'}
-                        onClick={() => setSortBy('uploadDate')}
-                    >
-                        Upload Date (Newest first)
-                    </button>
-
-                </div>
-
-                <div className="bm-sort-note">
-
-                    <span>
-                        {sortNoteText}
-                    </span>
-
-                    {selectedIds.length > 0 && (
-
-                        <div className="bm-selection-actions">
-
-                            <span className="bm-selected-count">
-
-                                {selectedIds.length} selected
-
-                            </span>
+                            <span>{editFeedback}</span>
 
                             <button
                                 type="button"
-                                className="bm-clear-selection"
-                                onClick={() => setSelectedIds([])}
+                                aria-label="Dismiss message"
+                                onClick={() => setEditFeedback('')}
                             >
-
-                                Clear
-
-                            </button>
-
-                            <button
-                                type="button"
-                                className="bm-bulk-archive"
-                                onClick={() =>
-                                    openArchiveDialog(selectedIds)
-                                }
-                            >
-
-                                <Archive size={14} />
-
-                                Archive Selected
-
+                                <X size={17} />
                             </button>
 
                         </div>
 
                     )}
 
-                </div>
+                    {latestNotice && !editFeedback && (
 
-                {/* ========================================
-                    EMPTY SEARCH RESULTS
-                ======================================== */}
-
-                {filteredBooks.length === 0 ? (
-
-                    <div className="bm-empty">
-
-                        <Search
-                            size={35}
-                            strokeWidth={1.5}
-                        />
-
-                        <h3>No matching books</h3>
-
-                        <p>Try another title or book ID.</p>
-
-                        <button
-                            type="button"
-                            className="lu-outline-button"
-                            onClick={() => onSearchChange('')}
+                        <div
+                            className="bm-edit-success"
+                            role="status"
                         >
-                            Clear Search
-                        </button>
 
-                    </div>
+                            <span>
+                                <strong>{latestNotice.title}:</strong>
+                                {' '}{latestNotice.message}
+                            </span>
 
-                ) : (
+                        </div>
 
-                    <>
+                    )}
+
+                    <section className="bm-panel">
 
                         {/* ========================================
-                            DESKTOP BOOK TABLE
+                            ALL BOOKS HEADER
                         ======================================== */}
+                        <div className="bm-heading">
 
-                        <div className="bm-table-wrapper">
-
-                            <table className="bm-table">
-
-                                <thead>
-
-                                    <tr>
-
-                                        <th scope="col">
-
-                                            <input
-                                                type="checkbox"
-                                                checked={allSelected}
-                                                onChange={toggleAll}
-                                                aria-label="Select all visible books"
-                                            />
-
-                                        </th>
-
-                                        <th scope="col">No.</th>
-                                        <th scope="col">Title</th>
-                                        <th scope="col">Author</th>
-                                        <th scope="col">Book ID</th>
-                                        <th scope="col">Subject</th>
-                                        <th scope="col">Views</th>
-                                        <th scope="col">Upload Date</th>
-                                        <th scope="col">Action</th>
-
-                                    </tr>
-
-                                </thead>
-
-                                <tbody>
-
-                                    {filteredBooks.map(
-                                        (book, index) => (
-
-                                            <tr
-                                                key={book.id}
-                                                className={
-                                                    selectedIds.includes(book.id)
-                                                        ? 'is-selected'
-                                                        : ''
-                                                }
-                                            >
-
-                                                <td>
-
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={
-                                                            selectedIds.includes(book.id)
-                                                        }
-                                                        onChange={() =>
-                                                            toggleSelection(book.id)
-                                                        }
-                                                        aria-label={`Select ${book.title}`}
-                                                    />
-
-                                                </td>
-
-                                                <td>{index + 1}</td>
-
-                                                <td>
-
-                                                    <button
-                                                        type="button"
-                                                        className="bm-title-button"
-                                                        onClick={() =>
-                                                            setSelectedBookId(book.id)
-                                                        }
-                                                    >
-
-                                                        <BookInitial book={book} />
-
-                                                        <span>
-                                                            {book.title}
-                                                        </span>
-
-                                                    </button>
-
-                                                </td>
-
-                                                <td>{book.author}</td>
-
-                                                <td>{book.id}</td>
-
-                                                <td>{book.category}</td>
-
-                                                <td>{getBookViews(book)}</td>
-
-                                                <td>{getBookUploadDate(book)}</td>
-
-                                                <td>
-
-                                                    {renderActions(book)}
-
-                                                </td>
-
-                                            </tr>
-
-                                        )
-                                    )}
-
-                                </tbody>
-
-                            </table>
+                            <h2>All Books</h2>
 
                         </div>
 
                         {/* ========================================
-                            MOBILE BOOK LIST
+                            SORTING BUTTONS
                         ======================================== */}
 
-                        <div className="bm-mobile-list">
+                        <div className="bm-sort">
 
-                            {filteredBooks.map((book) => (
-
-                                <article
-                                    key={book.id}
-                                    className={`bm-mobile-record ${
-                                        selectedIds.includes(book.id)
-                                            ? 'is-selected'
-                                            : ''
-                                    }`}
-                                >
-
-                                    <input
-                                        type="checkbox"
-                                        checked={
-                                            selectedIds.includes(book.id)
-                                        }
-                                        onChange={() =>
-                                            toggleSelection(book.id)
-                                        }
-                                        aria-label={`Select ${book.title}`}
-                                    />
-
-                                    <BookInitial book={book} />
-
-                                    <div className="bm-mobile-info">
-
-                                        <button
-                                            type="button"
-                                            className="bm-mobile-title"
-                                            onClick={() =>
-                                                setSelectedBookId(book.id)
-                                            }
-                                        >
-                                            {book.title}
-                                        </button>
-
-                                        <p>{book.author}</p>
-
-                                        <p>{book.id}</p>
-
-                                        <p>{book.category}</p>
-
-                                        <p>{book.format}</p>
-
-                                        <span
-                                            className={`lu-book-status status-${
-                                                getStatus(book)
-                                                    .toLowerCase()
-                                                    .replace(/\s+/g, '-')
-                                            }`}
-                                        >
-                                            {getStatus(book)}
-                                        </span>
-
-                                        {renderActions(book)}
-
-                                    </div>
-
-                                </article>
-
-                            ))}
-
-                        </div>
-
-                    </>
-
-                )}
-
-            </section>
-
-            {/* ========================================
-                BOOK DETAILS MODAL
-            ======================================== */}
-
-            <dialog
-                ref={dialogRef}
-                className="bm-dialog"
-                aria-labelledby="bm-dialog-title"
-                onClose={() => setSelectedBookId(null)}
-            >
-
-                {selectedBook && (
-
-                    <div className="bm-dialog-content">
-
-                        <div className="bm-dialog-heading">
-
-                            <h2 id="bm-dialog-title">
-                                Book Details
-                            </h2>
+                            <span className="bm-sort-label">
+                                Sort by:
+                            </span>
 
                             <button
                                 type="button"
-                                className="bm-close"
-                                aria-label="Close book details"
-                                onClick={closeDetails}
+                                className={`bm-sort-button ${
+                                    sortBy === 'title' ? 'is-active' : ''
+                                }`}
+                                aria-pressed={sortBy === 'title'}
+                                onClick={() => setSortBy('title')}
                             >
-                                <X size={20} />
+                                Alphabetical (Title A–Z)
+                            </button>
+
+                            <button
+                                type="button"
+                                className={`bm-sort-button ${
+                                    sortBy === 'views' ? 'is-active' : ''
+                                }`}
+                                aria-pressed={sortBy === 'views'}
+                                onClick={() => setSortBy('views')}
+                            >
+                                Most Viewed (High to Low)
+                            </button>
+
+                            <button
+                                type="button"
+                                className={`bm-sort-button ${
+                                    sortBy === 'uploadDate' ? 'is-active' : ''
+                                }`}
+                                aria-pressed={sortBy === 'uploadDate'}
+                                onClick={() => setSortBy('uploadDate')}
+                            >
+                                Upload Date (Newest first)
                             </button>
 
                         </div>
 
-                        <div className="bm-dialog-book">
+                        <div className="bm-sort-note">
 
-                            <BookInitial book={selectedBook} />
+                            <span>{sortNoteText}</span>
 
-                            <div>
+                            {selectedIds.length > 0 && (
 
-                                <h3>{selectedBook.title}</h3>
+                                <div className="bm-selection-actions">
 
-                                <p>{selectedBook.author}</p>
+                                    <span className="bm-selected-count">
+                                        {selectedIds.length} selected
+                                    </span>
 
-                                <span
-                                    className={`lu-book-status status-${
-                                        getStatus(selectedBook)
-                                            .toLowerCase()
-                                            .replace(/\s+/g, '-')
-                                    }`}
-                                >
-                                    {getStatus(selectedBook)}
-                                </span>
+                                    <button
+                                        type="button"
+                                        className="bm-clear-selection"
+                                        onClick={() => setSelectedIds([])}
+                                    >
+                                        Clear
+                                    </button>
 
-                            </div>
-
-                        </div>
-
-                        <dl className="bm-metadata">
-
-                            {[
-                                ['Book ID', selectedBook.id],
-                                ['Subject', selectedBook.category],
-                                ['Format', selectedBook.format],
-                                ['Publication Year', selectedBook.year ?? 'Not recorded'],
-                                ['Call Number', selectedBook.callNumber],
-                                ['Shelf Location', selectedBook.shelfLocation],
-                                ['Views', String(getBookViews(selectedBook))],
-                                ['Upload Date', getBookUploadDate(selectedBook)]
-
-                            ].map(([label, value]) => (
-
-                                <div key={label}>
-
-                                    <dt>{label}</dt>
-
-                                    <dd>{value}</dd>
+                                    <button
+                                        type="button"
+                                        className="bm-bulk-archive"
+                                        onClick={() =>
+                                            openArchiveDialog(selectedIds)
+                                        }
+                                    >
+                                        <Archive size={14} />
+                                        Archive Selected
+                                    </button>
 
                                 </div>
 
-                            ))}
+                            )}
 
-                        </dl>
+                        </div>
 
-                        <button
-                            type="button"
-                            className="lu-outline-button"
-                            onClick={closeDetails}
-                        >
-                            Close
-                        </button>
+                        {/* ========================================
+                            EMPTY SEARCH RESULTS
+                        ======================================== */}
 
-                    </div>
+                        {filteredBooks.length === 0 ? (
 
-                )}
+                            <div className="bm-empty">
 
-            </dialog>
+                                <Search
+                                    size={35}
+                                    strokeWidth={1.5}
+                                />
 
-            {/* ========================================
-                EDIT BOOK MODAL
-            ======================================== */}
+                                <h3>No matching books</h3>
 
-            {editingBook && (
+                                <p>Try another title or book ID.</p>
 
-                <EditBookDialog
+                                <button
+                                    type="button"
+                                    className="lu-outline-button"
+                                    onClick={() => onSearchChange('')}
+                                >
+                                    Clear Search
+                                </button>
 
-                    key={editingBook.id}
+                            </div>
 
-                    book={editingBook}
+                        ) : (
 
-                    onClose={() =>
-                        setEditingBook(null)
-                    }
+                            <>
 
-                    onSaved={(message) =>
-                        setEditFeedback(message)
-                    }
+                                {/* ========================================
+                                    DESKTOP BOOK TABLE
+                                ======================================== */}
 
-                />
+                                <div className="bm-table-wrapper">
 
-            )}
+                                    <table className="bm-table">
 
-            {/* ========================================
-                ARCHIVE CONFIRMATION MODAL
-            ======================================== */}
+                                        <thead>
 
-            {archiveTargets.length > 0 && (
+                                            <tr>
 
-                <ArchiveBookDialog
+                                                <th scope="col">
 
-                    books={archiveTargets}
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={allSelected}
+                                                        onChange={toggleAll}
+                                                        aria-label="Select all visible books"
+                                                    />
 
-                    onClose={() =>
-                        setArchiveTargets([])
-                    }
+                                                </th>
 
-                    onConfirm={handleArchiveBooks}
+                                                <th scope="col">No.</th>
+                                                <th scope="col">Title</th>
+                                                <th scope="col">Author</th>
+                                                <th scope="col">Book ID</th>
+                                                <th scope="col">Subject</th>
+                                                <th scope="col">Views</th>
+                                                <th scope="col">Upload Date</th>
 
-                />
+                                            </tr>
+
+                                        </thead>
+
+                                        <tbody>
+
+                                            {filteredBooks.map(
+                                                (book, index) => (
+
+                                                    <tr
+                                                        key={book.id}
+                                                        className={
+                                                            selectedIds.includes(book.id)
+                                                                ? 'is-selected'
+                                                                : ''
+                                                        }
+                                                    >
+
+                                                        <td>
+
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={
+                                                                    selectedIds.includes(book.id)
+                                                                }
+                                                                onChange={() =>
+                                                                    toggleSelection(book.id)
+                                                                }
+                                                                aria-label={`Select ${book.title}`}
+                                                            />
+
+                                                        </td>
+
+                                                        <td>{index + 1}</td>
+
+                                                        <td>
+
+                                                            <button
+                                                                type="button"
+                                                                className="bm-title-button"
+                                                                onClick={() =>
+                                                                    setSelectedBookId(book.id)
+                                                                }
+                                                            >
+
+                                                                <BookInitial book={book} />
+
+                                                                <span>{book.title}</span>
+
+                                                            </button>
+
+                                                        </td>
+
+                                                        <td>{book.author}</td>
+                                                        <td>{book.id}</td>
+                                                        <td>{getBookSubjects(book).join(', ')}</td>
+                                                        <td>{getBookViews(book)}</td>
+                                                        <td>{getBookUploadDate(book)}</td>
+
+                                                    </tr>
+
+                                                )
+                                            )}
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                                {/* ========================================
+                                    MOBILE BOOK LIST
+                                ======================================== */}
+
+                                <div className="bm-mobile-list">
+
+                                    {filteredBooks.map((book) => (
+
+                                        <article
+                                            key={book.id}
+                                            className={`bm-mobile-record ${
+                                                selectedIds.includes(book.id)
+                                                    ? 'is-selected'
+                                                    : ''
+                                            }`}
+                                        >
+
+                                            <input
+                                                type="checkbox"
+                                                checked={
+                                                    selectedIds.includes(book.id)
+                                                }
+                                                onChange={() =>
+                                                    toggleSelection(book.id)
+                                                }
+                                                aria-label={`Select ${book.title}`}
+                                            />
+
+                                            <BookInitial book={book} />
+
+                                            <div className="bm-mobile-info">
+
+                                                <button
+                                                    type="button"
+                                                    className="bm-mobile-title"
+                                                    onClick={() =>
+                                                        setSelectedBookId(book.id)
+                                                    }
+                                                >
+                                                    {book.title}
+                                                </button>
+
+                                                <p>{book.author}</p>
+                                                <p>{book.id}</p>
+                                                <p>{getBookSubjects(book).join(', ')}</p>
+                                                <p>{book.format}</p>
+
+                                                <span
+                                                    className={`lu-book-status status-${
+                                                        getStatus(book)
+                                                            .toLowerCase()
+                                                            .replace(/\s+/g, '-')
+                                                    }`}
+                                                >
+                                                    {getStatus(book)}
+                                                </span>
+
+                                            </div>
+
+                                        </article>
+
+                                    ))}
+
+                                </div>
+
+                            </>
+
+                        )}
+
+                    </section>
+
+                    {/* ========================================
+                        BOOK DETAILS MODAL
+                    ======================================== */}
+
+                    <dialog
+                        ref={dialogRef}
+                        className="bm-dialog"
+                        aria-labelledby="bm-dialog-title"
+                        onClose={() => setSelectedBookId(null)}
+                    >
+
+                        {selectedBook && (
+
+                            <div className="bm-dialog-content">
+
+                                <div className="bm-dialog-heading">
+
+                                    <h2 id="bm-dialog-title">
+                                        Book Details
+                                    </h2>
+
+                                    <button
+                                        type="button"
+                                        className="bm-close"
+                                        aria-label="Close book details"
+                                        onClick={closeDetails}
+                                    >
+                                        <X size={20} />
+                                    </button>
+
+                                </div>
+
+                                <div className="bm-dialog-book">
+
+                                    <BookInitial book={selectedBook} />
+
+                                    <div>
+
+                                        <h3>{selectedBook.title}</h3>
+
+                                        <p>{selectedBook.author}</p>
+
+                                        <span
+                                            className={`lu-book-status status-${
+                                                getStatus(selectedBook)
+                                                    .toLowerCase()
+                                                    .replace(/\s+/g, '-')
+                                            }`}
+                                        >
+                                            {getStatus(selectedBook)}
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                                <dl className="bm-metadata">
+
+                                    {[
+                                        ['Book ID', selectedBook.id],
+                                        ['Subjects', getBookSubjects(selectedBook).join(', ')],
+                                        ['Format', selectedBook.format],
+                                        ['Publication Year', selectedBook.year ?? 'Not recorded'],
+                                        ['Call Number', selectedBook.callNumber],
+                                        ['Shelf Location', selectedBook.shelfLocation],
+                                        ['Views', String(getBookViews(selectedBook))],
+                                        ['Upload Date', getBookUploadDate(selectedBook)]
+
+                                    ].map(([label, value]) => (
+
+                                        <div key={label}>
+
+                                            <dt>{label}</dt>
+
+                                            <dd>{value}</dd>
+
+                                        </div>
+
+                                    ))}
+
+                                </dl>
+
+                                <button
+                                    type="button"
+                                    className="lu-outline-button"
+                                    onClick={closeDetails}
+                                >
+                                    Close
+                                </button>
+
+                            </div>
+
+                        )}
+
+                    </dialog>
+
+                    {/* ========================================
+                        ARCHIVE CONFIRMATION MODAL
+                    ======================================== */}
+
+                    {archiveTargets.length > 0 && (
+
+                        <ArchiveBookDialog
+                            books={archiveTargets}
+                            onClose={() =>
+                                setArchiveTargets([])
+                            }
+                            onConfirm={handleArchiveBooks}
+                        />
+
+                    )}
+
+                </>
 
             )}
 
         </div>
+
     );
 }
