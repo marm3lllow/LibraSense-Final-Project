@@ -141,6 +141,11 @@ const PenaltiesPage = lazy(
     () => import('../../pages/librarian/PenaltiesPage')
 );
 
+const ReportsAnalyticsPage = lazy(
+    () => 
+        import('../../pages/librarian/ReportsAnalyticsPage')
+);
+
 const CatalogingPage = lazy(
     () => import('../../pages/librarian/CatalogingPage')
 );
@@ -239,7 +244,8 @@ const librarianNavigation = [
     'Books Circulation',
     'Books Reservation',
     'Members',
-    'Penalties'
+    'Penalties',
+    'Reports & Analytics'
 ];
 // Level 3 navigation
 const headLibrarianNavigation = [
@@ -267,6 +273,7 @@ const navigationIcons: Record<string, typeof LayoutDashboard> = {
     'Cataloging': ClipboardList,
     'Archiving': Archive,
     'Penalties': Receipt,
+    'Reports & Analytics': ChartNoAxesCombined,
     'Executive Dashboard': LayoutDashboard,
     'Collection Oversight': LibraryBig,
     'Inventory': Package,
@@ -969,7 +976,10 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                 />
             );
         }
-
+   // Shared Level 2: Reports & Analytics
+if (activePage === 'Reports & Analytics' && isLibraryOperator) {
+    return <ReportsAnalyticsPage />;
+}
         // Shared Level 2: Penalties
         if (activePage === 'Penalties' && isLibraryOperator) {
             return (
@@ -1799,6 +1809,7 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                         activePage !== 'Books Reservation' &&
                         activePage !== 'Books' &&
                         activePage !== 'Penalties' &&
+                        activePage !== 'Reports & Analytics' &&
                         activePage !== 'My Library' &&
                         activePage !== 'My Profile' && (
                             <form className="ls-global-search"
