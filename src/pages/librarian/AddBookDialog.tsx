@@ -17,7 +17,8 @@ const roomUseCategories = ['Filipiniana', 'Fiction and Novels', 'Reference Mater
 
 const initialFields = {
     title: '', author: '', category: '', year: '', publisher: '',
-    edition: '', isbn: '', callNumber: '', shelfLocation: '', description: ''
+    edition: '', isbn: '', callNumber: '', shelfLocation: '', description: '',
+    totalCopies: '1'
 };
 
 function validISBN(value: string): boolean {
@@ -83,6 +84,12 @@ export default function AddBookDialog({ user, onClose, onSaved }: AddBookDialogP
         if (!online && (!fields.callNumber.trim() || !fields.shelfLocation.trim())) {
             return 'Enter a call number and shelf location for the physical book.';
         }
+                if (!online && (
+            !Number.isSafeInteger(Number(fields.totalCopies)) ||
+            Number(fields.totalCopies) < 1
+        )) {
+            return 'Enter a valid number of physical copies (at least 1).';
+        }
         if (online && !document) return 'Choose a PDF or EPUB file for the E-book.';
         if (document && (!/\.(pdf|epub)$/i.test(document.name) ||
             document.size > 25 * 1024 * 1024 || document.size === 0)) {
@@ -114,6 +121,7 @@ export default function AddBookDialog({ user, onClose, onSaved }: AddBookDialogP
             additionalSubjects: additionalSubjects.filter((subject) => subject !== fields.category),
             year: fields.year ? Number(fields.year) : null,
             format,
+            totalCopies: online ? undefined : Number(fields.totalCopies),
             status: online ? 'Online' : 'Available',
             callNumber: fields.callNumber.trim() || 'Not assigned',
             shelfLocation: online ? 'E-resource' : fields.shelfLocation.trim(),
@@ -184,6 +192,7 @@ export default function AddBookDialog({ user, onClose, onSaved }: AddBookDialogP
                             ['Publisher', fields.publisher || 'Not provided'], ['Edition', fields.edition || 'Not provided'],
                             ['Call number', fields.callNumber || 'Not assigned'],
                             ['Shelf location', online ? 'E-resource' : fields.shelfLocation],
+                            ['Total physical copies', online ? 'Not applicable' : fields.totalCopies],
                             ['Book file', online ? document?.name : 'Not required'],
                             ['Cover', cover?.name || 'Not provided'],
                             ['Description', fields.description || 'Not provided']
@@ -288,7 +297,22 @@ export default function AddBookDialog({ user, onClose, onSaved }: AddBookDialogP
                                 value={online ? 'E-resource' : fields.shelfLocation} maxLength={150}
                                 onChange={(event) => update('shelfLocation', event.target.value)} placeholder="Enter shelf location" />
                         </label>
-                        {online && <label className="cat-full-field">Book File (PDF or EPUB) *
+                                                {!online && (
+                            <label>Total Physical Copies *
+                                <input
+                                    type="number"
+                                    min={1}
+                                    step={1}
+                                    required
+                                    value={fields.totalCopies}
+                                    onChange={(event) =>
+                                        update('totalCopies', event.target.value)
+                                    }
+                                    placeholder="Enter number of copies"
+                                />
+                            </label>
+                        )}
+                            {online && <label className="cat-full-field">Book File (PDF or EPUB) *
                             <input type="file" accept=".pdf,.epub" required={!document}
                                 onChange={(event) => setDocument(event.target.files?.[0])} />
                             <small>{document?.name || 'Maximum 25 MB'}</small>
