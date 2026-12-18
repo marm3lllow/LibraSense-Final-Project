@@ -103,8 +103,27 @@ export default function BookReservationPage({
 
     const isStudent = user.role === 'student';
 
+    const isFacultyOrStaff =
+    user.role === 'faculty' || user.role === 'staff';
+
     const selectedBook =
         getBookById(selectedBookId);
+
+     const totalCopies = selectedBook?.totalCopies;
+
+        const borrowingPeriod = !selectedBook
+            ? 'Select a book first'
+            : selectedBook.format !== 'Physical Book'
+                ? 'Not applicable'
+                : isStudent
+                    ? 'Overnight'
+                    : isFacultyOrStaff
+                        ? totalCopies == null || totalCopies < 1
+                            ? 'Copy count not recorded'
+                            : totalCopies >= 2
+                                ? '1 Semester'
+                                : '1 Week'
+                        : 'Not applicable';
 
     const activeReservations =
         reservations.filter(isActiveReservation);
@@ -441,28 +460,31 @@ export default function BookReservationPage({
 
                         </div>
 
-                        {/* STUDENT BORROWING POLICIES */}
+                        {/* BORROWING PERIOD */}
 
-                        {isStudent && (
-                            <>
-                                <div className="lu-reservation-field">
+{(isStudent || isFacultyOrStaff) && (
+    <div className="lu-reservation-field">
+        <label htmlFor="reservation-period">
+            <Layers
+                size={18}
+                aria-hidden="true"
+            />
+            Borrowing Period
+        </label>
 
-                                    <label htmlFor="reservation-period">
-                                        <Layers
-                                            size={18}
-                                            aria-hidden="true"
-                                        />
-                                        Borrowing Period (Student)
-                                    </label>
+        <input
+            id="reservation-period"
+            type="text"
+            value={borrowingPeriod}
+            readOnly
+        />
+    </div>
+)}
 
-                                    <input
-                                        id="reservation-period"
-                                        type="text"
-                                        value="Overnight — fixed by policy"
-                                        readOnly
-                                    />
+{/* STUDENT BORROWING POLICIES */}
 
-                                </div>
+{isStudent && (
+    <>
 
                                 <div className="lu-reservation-field">
 
