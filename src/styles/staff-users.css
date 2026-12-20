@@ -366,3 +366,23 @@
         width: calc(100vw - 1rem);
     }
 }
+
+/* Personnel verification review */
+.su-registration-note {
+    display: grid;
+    gap: .4rem;
+    margin: .75rem 0;
+    color: var(--color-text);
+    font-size: .85rem;
+}
+.su-registration-note textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    padding: .65rem;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    resize: vertical;
+}

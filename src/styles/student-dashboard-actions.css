@@ -1,0 +1,96 @@
+/* Clickable student dashboard cards and accessible details dialog only. */
+.lu-dashboard .lu-stat-card.lu-dashboard-stat-action {
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+.lu-dashboard .lu-dashboard-stat-action:hover {
+    border-color: #8996d1;
+    background-color: #fbfcff;
+    box-shadow: 0 4px 14px rgba(63, 81, 157, 0.09);
+}
+.lu-dashboard .lu-dashboard-stat-action:focus-visible {
+    outline: 3px solid #5468b7;
+    outline-offset: 3px;
+}
+.lu-dashboard-stat-arrow {
+    margin-left: auto;
+    flex-shrink: 0;
+    color: #5263a7;
+}
+.lu-dashboard-detail-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(580px, calc(100% - 2rem));
+    max-height: min(85vh, 720px);
+    max-height: min(85dvh, 720px);
+    padding: 0;
+    box-sizing: border-box;
+    border: 1px solid #e1e6f0;
+    border-radius: 14px;
+    background: #fff;
+    color: #222939;
+    box-shadow: 0 18px 60px rgba(25, 35, 70, 0.22);
+    overflow: auto;
+}
+.lu-dashboard-detail-dialog::backdrop {
+    background: rgba(27, 35, 65, 0.52);
+}
+.lu-dashboard-detail-header, .lu-dashboard-detail-footer {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: 1.15rem 1.35rem;
+}
+.lu-dashboard-detail-header { border-bottom: 1px solid #e5e9f3; }
+.lu-dashboard-detail-header h2 {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    margin: 0;
+    font-size: 1.15rem;
+}
+.lu-dashboard-detail-header h2 svg { color: #3f519d; flex-shrink: 0; }
+.lu-dashboard-detail-close {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    background: #f1f3fa;
+    border: 0;
+    color: #3f519d;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.lu-dashboard-detail-close:hover { background: #e4e9f8; }
+.lu-dashboard-detail-content { padding: 1.25rem 1.35rem; display: grid; gap: 1rem; }
+.lu-dashboard-detail-list { display: grid; gap: .8rem; list-style: none; margin: 0; padding: 0; }
+.lu-dashboard-detail-record { border-radius: 10px; border: 1px solid #e5e9f3; padding: 1rem; min-width: 0; }
+.lu-dashboard-detail-record-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: .65rem; }
+.lu-dashboard-detail-record-heading h3 { margin: 0; font-size: .97rem; overflow-wrap: anywhere; }
+.lu-dashboard-detail-status { flex-shrink: 0; padding: .3rem .55rem; border-radius: 6px; background: #e7f0ff; color: #36579a; font-size: .75rem; font-weight: 600; }
+.lu-dashboard-detail-status.is-overdue { background: #fff1dc; color: #955613; }
+.lu-dashboard-detail-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: .8rem 0 0; gap: .75rem; }
+.lu-dashboard-detail-fields dt { color: #68758d; font-size: .75rem; margin-bottom: .25rem; }
+.lu-dashboard-detail-fields dd { margin: 0; color: #222939; font-size: .84rem; overflow-wrap: anywhere; }
+.lu-dashboard-fine-total { background: #eef1fb; border-radius: 10px; padding: 1rem; display: flex; justify-content: space-between; align-items: center; gap: .7rem; flex-wrap: wrap; color: #3f519d; }
+.lu-dashboard-fine-total strong { font-size: 1.4rem; }
+.lu-dashboard-detail-fields .lu-dashboard-fine-amount { font-weight: 700; color: #955613; }
+.lu-dashboard-detail-footer { border-top: 1px solid #e5e9f3; justify-content: flex-end; flex-wrap: wrap; }
+.lu-dashboard-detail-footer button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; width: auto; padding: .65rem 1rem; }
+@media (max-width: 767px) {
+    .lu-dashboard .lu-stat-card.lu-dashboard-stat-action { text-align: center; }
+    .lu-dashboard-stat-arrow { display: none; }
+}
+@media (max-width: 400px) {
+    .lu-dashboard-detail-content, .lu-dashboard-detail-header, .lu-dashboard-detail-footer { padding: 1rem; }
+    .lu-dashboard-detail-fields { grid-template-columns: minmax(0,1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .lu-dashboard .lu-stat-card.lu-dashboard-stat-action { transition: none; }
+}

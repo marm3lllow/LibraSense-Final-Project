@@ -4,6 +4,9 @@ import type {
 } from '../types/notification';
 
 import type { Loan } from '../types/loan';
+import type { User } from '../types/user';
+import { getActiveUser, getLevelOneAccounts } from './auth.service';
+import { getAllReservations } from './reservation.service';
 
 import type {
     Reservation
@@ -15,7 +18,7 @@ import {
 } from '../data/books';
 
 import {
-    getOutstandingFine
+    getOutstandingFine, getAllLoans, getLoanStatus, isCirculatingLoan
 } from './loan.service';
 
 /* ========================================
@@ -215,7 +218,7 @@ function getReservationNotifications(
             const messages: Record<string, string> = {
 
                 Confirmed:
-                    `Your reservation for "${bookTitle}" has been confirmed. Please collect the book on your scheduled pickup date.`,
+                    `Your reservation for "${bookTitle}" has been confirmed. Please collect the book on your scheduled pickup date before 4:00 PM (Philippine time).`,
 
                 Cancelled:
                     `Your reservation for "${bookTitle}" has been cancelled.`,
@@ -224,7 +227,7 @@ function getReservationNotifications(
                     `Your reservation request for "${bookTitle}" was not approved.`,
 
                 Expired:
-                    `Your reservation for "${bookTitle}" has expired.`,
+                    `Your reservation for "${bookTitle}" has expired because its 4:00 PM pickup deadline passed. The book is no longer held for you.`,
 
                 Collected:
                     `Your reserved book "${bookTitle}" has been collected.`
@@ -240,7 +243,7 @@ function getReservationNotifications(
 
                 type: 'reservation',
 
-                title: `Reservation ${status}`,
+                title: `Reservation ${status === 'Rejected' ? 'Declined' : status === 'Collected' ? 'Issued' : status}`,
 
                 message:
                     messages[status] ??
@@ -297,7 +300,7 @@ function getLoanNotifications(
             Number.isFinite(dueTime);
 
         const isActive =
-            loan.returnedAt === null;
+            isCirculatingLoan(loan);
 
         /* ========================================
            BOOK BORROWED
@@ -478,6 +481,153 @@ function getLoanNotifications(
 }
 
 /* ========================================
+   STAFF RESERVATION AND CIRCULATION ALERTS
+======================================== */
+
+type StaffReservationAlert = Omit<LibraryNotification, 'userId' | 'isRead'>;
+
+function memberLabel(members: readonly User[], idNumber: string): string {
+    const member = members.find((item) => item.idNumber === idNumber);
+    return member ? `${member.fullName} (${idNumber})` : `Member ${idNumber}`;
+}
+
+// IDs derive from the saved reservation and event type, never the current clock.
+// This keeps read status stable even when the current reservation status changes.
+export function getStaffReservationAlerts(
+    reservations: readonly Reservation[],
+    members: readonly User[]
+): StaffReservationAlert[] {
+    const alerts: StaffReservationAlert[] = [];
+    for (const reservation of reservations) {
+        const description = `${memberLabel(members, reservation.userId)} requested "${getBookTitle(reservation.bookId)}" for pickup on ${reservation.pickupDate}.`;
+        alerts.push({
+            id: `staff:reservation:${reservation.id}:submitted`,
+            type: 'reservation',
+            title: 'New Reservation Request',
+            message: `${description} Current status: ${reservation.status === 'Collected' ? 'Issued' : reservation.status === 'Rejected' ? 'Declined' : reservation.status}.`,
+            createdAt: reservation.createdAt,
+            bookId: reservation.bookId,
+            relatedPage: 'Books Reservation'
+        });
+        if (reservation.status === 'Expired' || reservation.status === 'Cancelled') {
+            const expired = reservation.status === 'Expired';
+            alerts.push({
+                id: `staff:reservation:${reservation.id}:${reservation.status.toLowerCase()}`,
+                type: 'reservation',
+                title: expired ? 'Reservation Expired' : 'Reservation Cancelled',
+                message: expired
+                    ? `${description} The pickup deadline passed without collection.`
+                    : `${description} The reservation was cancelled.`,
+                createdAt: reservation.updatedAt,
+                bookId: reservation.bookId,
+                relatedPage: 'Books Reservation'
+            });
+        }
+    }
+    return alerts.filter((alert) => Number.isFinite(Date.parse(alert.createdAt)));
+}
+
+export function getBookIssueAlerts(loans: readonly Loan[], members?: readonly User[]): StaffReservationAlert[] {
+    const alerts: StaffReservationAlert[] = [];
+    for (const loan of loans) {
+        for (const issue of loan.bookIssues ?? []) {
+            const subject = members ? `${memberLabel(members,loan.userId)} — "${getBookTitle(loan.bookId)}"` : `"${getBookTitle(loan.bookId)}"`;
+            const relatedPage = members ? 'Books Circulation' : 'My Library';
+            const push = (event: string, title: string, message: string, createdAt: string) => alerts.push({
+                id: `issue:${issue.id}:${event}`, type: 'system', title, message: `${subject}. ${message}`,
+                createdAt, bookId: loan.bookId, relatedPage
+            });
+            push('reported', `${issue.kind} Book Report Submitted`, 'A book condition report was submitted for librarian verification.', issue.reportedAt);
+            if (issue.decision) push('review', issue.status === 'Declined' ? 'Book Issue Declined' : `${issue.kind} Book Confirmed`,
+                issue.status === 'Declined' ? issue.decision.note : `Verified by the librarian. ${issue.decision.note}`, issue.decision.at);
+            if (issue.assessment) push(`assessment:${issue.assessment.at}`, 'Book Issue Charge Assessed', `Charge: ${formatCurrency(issue.assessment.amount)}. ${issue.assessment.note}`, issue.assessment.at);
+            if (issue.settlement) push('resolved', 'Book Issue Resolved', issue.settlement.note, issue.settlement.at);
+            if (members) {
+                if (issue.repair) push('repair', 'Copy Under Repair', issue.repair.note, issue.repair.at);
+                for (const request of issue.withdrawals ?? []) {
+                    push(`withdrawal:${request.id}`, 'Copy Withdrawal Requested', request.requested.note, request.requested.at);
+                    if (request.reviewed) push(`withdrawal:${request.id}:decision`, `Copy Withdrawal ${request.status}`, request.reviewed.note, request.reviewed.at);
+                }
+                if (issue.restoredToStock) push('stock-restored', 'Copy Restored to Stock', issue.restoredToStock.note, issue.restoredToStock.at);
+            }
+        }
+    }
+    return alerts;
+}
+
+export function getLibraryOperatorNotifications(
+    user: User,
+    now: Date = new Date()
+): LibraryNotification[] {
+    const active = getActiveUser(user.userId);
+    if (
+        !active || active.idNumber !== user.idNumber ||
+        active.accessLevel !== 2 ||
+        (active.role !== 'librarian' && active.role !== 'library_staff')
+    ) {
+        throw new Error('Unauthorized staff notification access.');
+    }
+
+    const members = getLevelOneAccounts(active.userId);
+    const alerts: StaffReservationAlert[] = getStaffReservationAlerts(
+        getAllReservations(active.userId), members
+    );
+    const allLoans = getAllLoans();
+    alerts.push(...getBookIssueAlerts(allLoans, members));
+    for (const loan of allLoans) {
+        const description = `${memberLabel(members, loan.userId)} — "${getBookTitle(loan.bookId)}".`;
+        if (getLoanStatus(loan, now) === 'Overdue') {
+            alerts.push({
+                id: `staff:loan:${loan.id}:overdue`,
+                type: 'overdue',
+                title: 'Overdue Book',
+                message: `${description} Due: ${formatDate(loan.dueAt)}.`,
+                createdAt: loan.dueAt,
+                bookId: loan.bookId,
+                relatedPage: 'Books Circulation'
+            });
+        }
+        const closedAt = loan.returnedAt ?? loan.bookIssues?.find(issue => issue.status === 'Resolved')?.settlement?.at;
+        if (closedAt && getOutstandingFine(loan, now) > 0) {
+            alerts.push({
+                id: `staff:loan:${loan.id}:fine`,
+                type: 'fine',
+                title: 'Outstanding Fine',
+                message: `${description} Unpaid: ${formatCurrency(getOutstandingFine(loan, now))}.`,
+                createdAt: closedAt,
+                bookId: loan.bookId,
+                relatedPage: 'Penalties'
+            });
+        }
+    }
+    for (const item of getStaffNotifications('librarian')) {
+        alerts.push({
+            id: item.id,
+            type: 'system',
+            title: item.title,
+            message: item.message,
+            createdAt: item.createdAt,
+            bookId: item.bookId ?? '',
+            relatedPage: 'Books'
+        });
+    }
+
+    const readIds = new Set(getReadNotificationIds(active.idNumber));
+    const unique = new Map<string, LibraryNotification>();
+    for (const alert of alerts) {
+        if (!Number.isFinite(Date.parse(alert.createdAt))) continue;
+        unique.set(alert.id, {
+            ...alert,
+            userId: active.idNumber,
+            isRead: readIds.has(alert.id)
+        });
+    }
+    return [...unique.values()].sort((a, b) =>
+        Date.parse(b.createdAt) - Date.parse(a.createdAt)
+    );
+}
+
+/* ========================================
    GET USER NOTIFICATIONS
 ======================================== */
 
@@ -501,30 +651,10 @@ export function getUserNotifications(
     );
 
  
-  const staffRole =
-        userId.toLowerCase().includes('head')
-            ? ('head_librarian' as const)
-            : userId.toLowerCase().includes('lib')
-                ? ('librarian' as const)
-                : undefined;
-
-    const staffNotifications: LibraryNotification[] =
-        staffRole !== undefined
-            ? getStaffNotifications(staffRole).map((item) => ({
-                  id: item.id,
-                  userId,
-                  type: 'reservation',
-                  title: item.title,
-                  message: item.message,
-                  createdAt: item.createdAt,
-                  isRead: false,
-                  bookId: item.bookId ?? '',
-                  relatedPage: 'Book Reservation'
-              }))
-            : [];
     const notifications = [
-        ...staffNotifications,
-
+        ...getBookIssueAlerts(loans.filter(loan => loan.userId === userId)).map(alert => ({
+            ...alert, userId, isRead: false
+        })),
         ...getReservationNotifications(
             userId,
             reservations

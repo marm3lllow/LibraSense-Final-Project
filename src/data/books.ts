@@ -1,3 +1,5 @@
+import { getUnavailableCopyCount } from '../services/loan.service';
+
 /* ========================================
    LIBRASENSE SHARED BOOK CATALOG
 ======================================== */
@@ -1224,6 +1226,18 @@ export function getOnlineBooks(): Book[] {
    DYNAMIC BOOK AVAILABILITY
 ======================================== */
 
+export function getUsableCopyCount(book: Pick<Book, 'id' | 'format' | 'totalCopies'>): number {
+    if (book.format !== 'Physical Book') return 0;
+    const total = Number.isInteger(book.totalCopies) && (book.totalCopies ?? 0) > 0
+        ? book.totalCopies! : 1;
+    try {
+        return Math.max(0, total - getUnavailableCopyCount(book.id));
+    } catch {
+        // Unreadable condition records must not make a copy appear available.
+        return 0;
+    }
+}
+
 export function getEffectiveBookStatus(
 
     book: Book,
@@ -1237,6 +1251,8 @@ export function getEffectiveBookStatus(
     if (book.format === 'E-book') {
         return book.status;
     }
+
+    if (getUsableCopyCount(book) === 0) return 'In Use';
 
     if (borrowedBookIds.includes(book.id)) {
         return 'Borrowed';

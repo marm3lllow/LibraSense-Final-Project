@@ -1,11 +1,12 @@
 
 import type {
-    ReadingProgress
+    ReadingProgress, ManualReadingRecord, ReadingHistoryRecord
 } from '../types/reading';
 
 import {
     getEBookById
 } from '../data/ebooks';
+import { getBookById, isBookArchived } from '../data/books';
 
 /* ========================================
    READING PROGRESS STORAGE
@@ -20,6 +21,98 @@ function getStorageKey(
 
     return STORAGE_PREFIX +
         encodeURIComponent(userId);
+}
+
+// Manual reading marks never enter the page-progress storage.
+const MANUAL_PREFIX = 'librasense:manual-reading:';
+const READING_EVENT = 'librasense:reading-history-changed';
+
+function manualStorageKey(userId: string): string {
+    return MANUAL_PREFIX + encodeURIComponent(userId);
+}
+
+function announceReadingChange() {
+    if (typeof window !== 'undefined') window.dispatchEvent(new Event(READING_EVENT));
+}
+
+export function subscribeReadingHistory(userId: string, listener: () => void): () => void {
+    function onStorage(event: StorageEvent) {
+        if (event.key === null || event.key === getStorageKey(userId) ||
+            event.key === manualStorageKey(userId)) listener();
+    }
+
+    window.addEventListener(READING_EVENT, listener);
+    window.addEventListener('storage', onStorage);
+    return () => {
+        window.removeEventListener(READING_EVENT, listener);
+        window.removeEventListener('storage', onStorage);
+    };
+}
+
+function isManualReadingRecord(value: unknown): value is ManualReadingRecord {
+    if (!value || typeof value !== 'object') return false;
+    const record = value as Partial<ManualReadingRecord>;
+    return record.source === 'manual' &&
+        typeof record.userId === 'string' &&
+        typeof record.bookId === 'string' &&
+        typeof record.lastReadAt === 'string' &&
+        Number.isFinite(Date.parse(record.lastReadAt));
+}
+
+export function getManualReadingHistory(userId: string): ManualReadingRecord[] {
+    const raw = localStorage.getItem(manualStorageKey(userId));
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed) || !parsed.every(isManualReadingRecord)) {
+        throw new Error('Invalid manual reading history.');
+    }
+    return parsed.filter(record => record.userId === userId);
+}
+
+export function getManualReadingRecord(userId: string, bookId: string): ManualReadingRecord | undefined {
+    return getManualReadingHistory(userId).find(record => record.bookId === bookId);
+}
+
+export function markBookAsRead(userId: string, bookId: string): boolean {
+    try {
+        const book = getBookById(bookId);
+        if (!userId.trim() || !book || book.format !== 'Physical Book' || isBookArchived(bookId)) return false;
+        const records = getManualReadingHistory(userId);
+        // One manual mark per user/book. A repeated click keeps the original date.
+        if (records.some(record => record.bookId === bookId)) return true;
+        const record: ManualReadingRecord = {
+            source: 'manual', userId, bookId, lastReadAt: new Date().toISOString()
+        };
+        localStorage.setItem(manualStorageKey(userId), JSON.stringify([record, ...records]));
+        announceReadingChange();
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+export function removeManualReadingMark(userId: string, bookId: string): boolean {
+    try {
+        const records = getManualReadingHistory(userId).filter(record => record.bookId !== bookId);
+        localStorage.setItem(manualStorageKey(userId), JSON.stringify(records));
+        announceReadingChange();
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+export function getCombinedReadingHistory(userId: string): ReadingHistoryRecord[] {
+    const online: ReadingHistoryRecord[] = getReadingHistory(userId).map(record => ({
+        ...record, source: 'online' as const
+    }));
+    const readings: ReadingHistoryRecord[] = [...online, ...getManualReadingHistory(userId)];
+    readings.sort((first, second) => Date.parse(second.lastReadAt) - Date.parse(first.lastReadAt));
+    const unique = new Map<string, ReadingHistoryRecord>();
+    for (const record of readings) {
+        if (!unique.has(record.bookId)) unique.set(record.bookId, record);
+    }
+    return [...unique.values()];
 }
 
 /* ========================================
@@ -218,6 +311,7 @@ export function saveReadingProgress(
                 updatedRecords
             )
         );
+        announceReadingChange();
 
         return true;
 
@@ -271,6 +365,8 @@ export function clearReadingHistory(
         localStorage.removeItem(
             getStorageKey(userId)
         );
+        localStorage.removeItem(manualStorageKey(userId));
+        announceReadingChange();
 
         return true;
 

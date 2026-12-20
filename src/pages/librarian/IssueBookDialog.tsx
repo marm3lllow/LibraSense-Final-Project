@@ -20,7 +20,7 @@ import type { Reservation } from '../../types/reservation';
 
 import {
     bookCatalog,
-    isBookArchived
+    isBookArchived, getUsableCopyCount
 } from '../../data/books';
 
 import {
@@ -29,7 +29,7 @@ import {
 
 import {
     getAllLoans,
-    isActiveLoan
+    isActiveLoan, isCirculatingLoan
 } from '../../services/loan.service';
 
 import {
@@ -222,6 +222,7 @@ export default function IssueBookDialog({
             if (
                 book.format !== 'Physical Book' ||
                 book.status !== 'Available' ||
+                getUsableCopyCount(book) === 0 ||
                 isBookArchived(book.id)
             ) {
                 return false;
@@ -232,7 +233,7 @@ export default function IssueBookDialog({
             if (
                 data.loans.some(
                     (loan) =>
-                        loan.bookId === book.id
+                        loan.bookId === book.id && isCirculatingLoan(loan)
                 )
             ) {
                 return false;

@@ -28,6 +28,7 @@ import '../../styles/collection-oversight.css';
 interface CollectionOversightPageProps {
 
     searchQuery: string;
+    initialView?: string;
 
     reservedBookIds: string[];
 
@@ -43,7 +44,8 @@ const resourceFilters = [
 
     'All Resources',
     'Physical',
-    'E-Resources'
+    'E-Resources',
+    'No Recent Loans'
 
 ] as const;
 
@@ -57,6 +59,7 @@ type ResourceFilter =
 export default function CollectionOversightPage({
 
     searchQuery,
+    initialView = "",
     reservedBookIds,
     borrowedBookIds,
     reservationLoadError = false,
@@ -72,7 +75,9 @@ export default function CollectionOversightPage({
     );
 
     const [filter, setFilter] =
-        useState<ResourceFilter>('All Resources');
+        useState<ResourceFilter>(initialView === 'Physical' ? 'Physical' : 'All Resources');
+    const [showCategories, setShowCategories] = useState(false);
+    const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
     
     const [now] = useState(() => Date.now());
 
@@ -154,24 +159,28 @@ export default function CollectionOversightPage({
 
         {
             label: 'Physical Books',
+            target: 'Physical' as const,
             value: physicalBooks.length,
             color: 'blue'
         },
 
         {
             label: 'E-Resources',
+            target: 'E-Resources' as const,
             value: electronicResources.length,
             color: 'purple'
         },
 
         {
             label: 'Categories',
+            target: 'Categories' as const,
             value: categories.size,
             color: 'cyan'
         },
 
         {
             label: 'No Recent Loans',
+            target: 'No Recent Loans' as const,
             value: activityLoadError
                 ? '—'
                 : noRecentLoans,
@@ -219,12 +228,15 @@ export default function CollectionOversightPage({
                 (
                     filter === 'E-Resources' &&
                     book.format === 'E-book'
-                );
+                ) ||
+                (filter === 'No Recent Loans' && !activityLoadError &&
+                    book.format === 'Physical Book' && !recentLoanBookIds.has(book.id));
 
             return (
 
                 matchesSearch &&
-                matchesResource
+                matchesResource &&
+                (categoryFilter === null || book.category === categoryFilter)
 
             );
 
@@ -256,9 +268,22 @@ export default function CollectionOversightPage({
 
                 {statistics.map((stat) => (
 
-                    <article
+                    <button
+                        type="button"
                         key={stat.label}
                         className={`hd-stat-card co-stat-card hd-${stat.color}`}
+                        onClick={() => {
+                            setCategoryFilter(null);
+                            if (stat.target === 'Categories') {
+                                setFilter('All Resources');
+                                setShowCategories(!showCategories);
+                            } else {
+                                setShowCategories(false);
+                                setFilter(stat.target);
+                            }
+                        }}
+                        aria-pressed={stat.target === 'Categories' ? showCategories : filter === stat.target && !showCategories}
+                        disabled={stat.target === 'No Recent Loans' && activityLoadError}
                     >
 
                         <strong>
@@ -275,11 +300,30 @@ export default function CollectionOversightPage({
 
                         </span>
 
-                    </article>
+                    </button>
 
                 ))}
 
             </section>
+
+            {showCategories && (
+                <section className="hd-panel hd-detail-panel">
+                    <div className="hd-panel-header">
+                        <h2>Collection categories</h2>
+                        <button type="button" className="hd-detail-link" onClick={() => { setShowCategories(false); setCategoryFilter(null); }}>Close</button>
+                    </div>
+                    {categories.size === 0 ? <p>No categories recorded.</p> : (
+                        <div className="hd-detail-list">
+                            {Array.from(categories).sort().map(category => (
+                                <button type="button" key={category} className="hd-detail-row" aria-pressed={categoryFilter === category} onClick={() => setCategoryFilter(categoryFilter === category ? null : category)}>
+                                    <span>{category || 'Uncategorized'}</span>
+                                    <strong>{catalog.filter(book => book.category === category).length}</strong>
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                </section>
+            )}
 
             {/* ========================================
                 DATA LOADING ERROR
@@ -329,9 +373,12 @@ export default function CollectionOversightPage({
                         aria-pressed={
                             filter === item
                         }
-                        onClick={() =>
-                            setFilter(item)
-                        }
+                        disabled={item === 'No Recent Loans' && activityLoadError}
+                        onClick={() => {
+                            setShowCategories(false);
+                            setCategoryFilter(null);
+                            setFilter(item);
+                        }}
                     >
 
                         {item}
@@ -352,7 +399,7 @@ export default function CollectionOversightPage({
 
                     <h2>
 
-                        Collection Overview
+                        {categoryFilter !== null ? `Collection Overview — ${categoryFilter || "Uncategorized"}` : "Collection Overview"}
 
                     </h2>
 

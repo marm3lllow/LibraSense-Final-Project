@@ -29,6 +29,7 @@ import '../../styles/notifications.css';
 interface NotificationsPageProps {
     notifications: readonly LibraryNotification[];
     loadError?: boolean;
+    isStaff?: boolean;
 
     onMarkRead: (
         notificationId: string
@@ -97,6 +98,7 @@ export default function NotificationsPage({
 
     notifications,
     loadError = false,
+    isStaff = false,
     onMarkRead,
     onMarkAllRead,
     onNavigate
@@ -243,9 +245,9 @@ export default function NotificationsPage({
                         <h2>Library Alerts</h2>
 
                         <p>
-                            Stay updated on your library
-                            activities, reservations,
-                            and borrowing deadlines.
+                            {isStaff
+                                ? 'Stay updated on reservation requests, overdue books, and library activity.'
+                                : 'Stay updated on your library activities, reservations, and borrowing deadlines.'}
                         </p>
 
                     </div>
@@ -449,7 +451,9 @@ export default function NotificationsPage({
 
                                     ? 'You have no unread notifications.'
 
-                                    : 'Updates about your library activities will appear here.'}
+                                    : isStaff
+                                        ? 'New reservation requests and library alerts will appear here.'
+                                        : 'Updates about your library activities will appear here.'}
 
                         </p>
 

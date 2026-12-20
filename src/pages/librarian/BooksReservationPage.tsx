@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
     CalendarCheck,
@@ -9,11 +9,16 @@ import {
 
 import type { User } from '../../types/user';
 import type { Reservation } from '../../types/reservation';
+import type { Loan } from '../../types/loan';
+import { getAllLoans, getLoanStatus, getOverdueDays, getOutstandingFine, hasOpenBookIssue, isCirculatingLoan } from '../../services/loan.service';
+import {
+    canUseDemoRecords, addReservationDemoRecords, removeReservationDemoRecords
+} from '../../services/demo-reservations.service';
 
 import { getBookById } from '../../data/books';
 
 import {
-    issueBook
+    issueBook, returnBook
 } from '../../services/circulation.service';
 
 import {
@@ -30,6 +35,7 @@ import ConfirmActionDialog from './ConfirmActionDialog';
 import '../../styles/books-management.css';
 import '../../styles/archiving.css';
 import '../../styles/books-circulation.css';
+import '../../styles/librarian-card-actions.css';
 
 /* ========================================
    RESERVATION PAGE TYPES
@@ -40,23 +46,58 @@ interface BooksReservationPageProps {
     searchQuery: string;
     onSearchChange: (query: string) => void;
     onTransactionChange: () => void;
+    initialFilter?: 'All' | 'Active';
 }
 
 const filters = [
     'All',
+    'Active',
     'Pending',
     'Confirmed',
-    'Collected',
-    'Rejected',
+    'Issued',
+    'Returned',
+    'Overdue',
+    'Declined',
     'Cancelled',
-    'Expired'
+    'Expired',
+    'Lost',
+    'Damaged',
+    'Resolved'
 ] as const;
 
 type ReservationFilter = (typeof filters)[number];
 
+function findLinkedLoan(reservation: Reservation, loans: Loan[]): Loan | undefined {
+    if (reservation.status !== 'Collected') return undefined;
+    const matching = loans.filter(loan =>
+        loan.userId === reservation.userId && loan.bookId === reservation.bookId
+    );
+    if (reservation.loanId) return matching.find(loan => loan.id === reservation.loanId);
+
+    // Older records did not save a loan ID. Match only a unique loan issued
+    // at the same time as collection; never guess based only on book/member.
+    const collectedAt = Date.parse(reservation.updatedAt);
+    const candidates = matching.filter(loan => {
+        const borrowedAt = Date.parse(loan.borrowedAt);
+        return borrowedAt >= Date.parse(reservation.createdAt) &&
+            borrowedAt <= collectedAt && collectedAt - borrowedAt <= 60000;
+    });
+    return candidates.length === 1 ? candidates[0] : undefined;
+}
+
+function getDisplayStatus(reservation: Reservation, loan: Loan | undefined, now: Date) {
+    if (reservation.status === 'Collected') {
+        if (!loan) return 'Issued';
+        const loanStatus = getLoanStatus(loan, now);
+        return loanStatus === 'Borrowed' ? 'Issued' : loanStatus;
+    }
+    if (reservation.status === 'Rejected') return 'Declined';
+    return reservation.status;
+}
+
 interface ReviewTarget {
     id: string;
-    decision: 'Confirmed' | 'Rejected';
+    decision: 'Confirmed' | 'Rejected' | 'Issued' | 'Returned';
 }
 
 /* ========================================
@@ -66,14 +107,23 @@ interface ReviewTarget {
 export default function BooksReservationPage({
     user,
     searchQuery,
+    onSearchChange,
+    initialFilter = 'All',
     onTransactionChange
 }: BooksReservationPageProps) {
 
     const [filter, setFilter] =
-        useState<ReservationFilter>('All');
+        useState<ReservationFilter>(initialFilter);
 
     const [feedback, setFeedback] =
         useState('');
+    const [demoError, setDemoError] = useState('');
+    const [now, setNow] = useState(() => new Date());
+
+    useEffect(() => {
+        const timer = window.setInterval(() => setNow(new Date()), 15000);
+        return () => window.clearInterval(timer);
+    }, []);
 
     const [reviewTarget, setReviewTarget] =
         useState<ReviewTarget | null>(null);
@@ -84,6 +134,7 @@ export default function BooksReservationPage({
 
     let reservations: Reservation[] = [];
     let members: User[] = [];
+    let loans: Loan[] = [];
     let loadError = false;
 
     try {
@@ -95,6 +146,7 @@ export default function BooksReservationPage({
         members = getLevelOneAccounts(
             user.userId
         );
+        loans = getAllLoans();
 
     } catch {
 
@@ -112,28 +164,32 @@ export default function BooksReservationPage({
             value: reservations.filter(
                 (item) => item.status === 'Pending'
             ).length,
-            icon: Clock
+            icon: Clock,
+            filter: 'Pending' as const
         },
         {
             label: 'Confirmed',
             value: reservations.filter(
                 (item) => item.status === 'Confirmed'
             ).length,
-            icon: CalendarCheck
+            icon: CalendarCheck,
+            filter: 'Confirmed' as const
         },
         {
-            label: 'Collected',
+            label: 'Issued',
             value: reservations.filter(
-                (item) => item.status === 'Collected'
+                (item) => getDisplayStatus(item, findLinkedLoan(item, loans), now) === 'Issued'
             ).length,
-            icon: CheckCircle
+            icon: CheckCircle,
+            filter: 'Issued' as const
         },
         {
-            label: 'Rejected',
+            label: 'Declined',
             value: reservations.filter(
                 (item) => item.status === 'Rejected'
             ).length,
-            icon: XCircle
+            icon: XCircle,
+            filter: 'Declined' as const
         }
     ];
 
@@ -152,8 +208,14 @@ export default function BooksReservationPage({
                 item.idNumber === reservation.userId
         );
 
+        const loan = findLinkedLoan(reservation, loans);
+
         return {
             ...reservation,
+            loan,
+            displayStatus: getDisplayStatus(reservation, loan, now),
+            overdueDays: loan ? getOverdueDays(loan, now) : null,
+            fine: loan ? getOutstandingFine(loan, now) : null,
             title: book?.title ?? 'Book not recorded',
             memberName: member?.fullName ??
                 'Member not recorded'
@@ -167,7 +229,8 @@ export default function BooksReservationPage({
         return (
             (
                 filter === 'All' ||
-                record.status === filter
+                (filter === 'Active' && (record.status === 'Pending' || record.status === 'Confirmed')) ||
+                record.displayStatus === filter
             ) &&
             [
                 record.title,
@@ -192,7 +255,7 @@ export default function BooksReservationPage({
 
     function handleReview(
         id: string,
-        decision: 'Confirmed' | 'Rejected'
+        decision: 'Confirmed' | 'Rejected' | 'Issued' | 'Returned'
     ) {
 
         setFeedback('');
@@ -227,17 +290,15 @@ export default function BooksReservationPage({
         : undefined;
 
     /* ========================================
-       CONFIRM AND ISSUE RESERVED BOOK
+       ISSUE A CONFIRMED RESERVED BOOK
     ======================================== */
 
-    function handleConfirmAndIssue(
+    function handleIssue(
         reservationId: string
     ): {
         success: boolean;
         message: string;
     } {
-
-        let confirmationSaved = false;
 
         try {
 
@@ -271,15 +332,12 @@ export default function BooksReservationPage({
 
             /* Validate reservation status */
 
-            if (
-                reservation.status !== 'Pending' &&
-                reservation.status !== 'Confirmed'
-            ) {
+            if (reservation.status !== 'Confirmed') {
 
                 return {
                     success: false,
                     message:
-                        'This reservation is no longer available for issuance.'
+                        'Only confirmed reservations may be issued.'
                 };
 
             }
@@ -322,39 +380,14 @@ export default function BooksReservationPage({
 
             }
 
-            /* Confirm pending reservation */
-
-            if (reservation.status === 'Pending') {
-
-                const confirmation = reviewReservation(
-                    user.userId,
-                    reservation.id,
-                    'Confirmed'
-                );
-
-                if (!confirmation.success) {
-
-                    return {
-                        success: false,
-                        message: confirmation.message ??
-                            'Unable to confirm the reservation.'
-                    };
-
-                }
-
-                confirmationSaved = true;
-
-            }
-
-            /* ========================================
-               AUTOMATIC BOOK ISSUANCE
-            ======================================== */
+            /* Issue only when the borrower physically picks up the book. */
 
             const result = issueBook(
                 user.userId,
                 {
                     borrowerId: reservation.userId,
-                    bookId: reservation.bookId
+                    bookId: reservation.bookId,
+                    reservationId: reservation.id
                 }
             );
 
@@ -362,13 +395,8 @@ export default function BooksReservationPage({
 
                 return {
                     success: false,
-                    message: confirmationSaved
-                        ? `Reservation confirmed, but issuance failed. ${
-                            result.message ??
-                            'Please try issuing the book again.'
-                        }`
-                        : result.message ??
-                            'Unable to issue the reserved book.'
+                    message: result.message ??
+                        'Unable to issue the reserved book.'
                 };
 
             }
@@ -390,9 +418,7 @@ export default function BooksReservationPage({
 
             return {
                 success: false,
-                message: confirmationSaved
-                    ? 'Reservation confirmed, but issuance could not be completed. Please check the current records.'
-                    : 'Unable to complete the reservation issuance.'
+                message: 'Unable to complete the reservation issuance. Please check the current records.'
             };
 
         } finally {
@@ -418,30 +444,48 @@ export default function BooksReservationPage({
 
         }
 
-        /* Confirm and automatically issue */
+        /* Issuance is a separate action from confirming a reservation. */
 
-        if (reviewTarget.decision === 'Confirmed') {
-
-            return handleConfirmAndIssue(
-                reviewTarget.id
-            );
-
+        if (reviewTarget.decision === 'Issued') {
+            return handleIssue(reviewTarget.id);
         }
 
-        /* Reject reservation */
+        if (reviewTarget.decision === 'Returned') {
+            try {
+                const reservation = getAllReservations(user.userId).find(item => item.id === reviewTarget.id);
+                const loan = reservation && findLinkedLoan(reservation, getAllLoans());
+                if (!loan || !isCirculatingLoan(loan) || hasOpenBookIssue(loan)) {
+                    return { success: false, message: 'An active linked loan could not be found.' };
+                }
+                const result = returnBook(user.userId, loan.id);
+                if (result.success) {
+                    setFeedback(result.message);
+                    setReviewTarget(null);
+                }
+                return result;
+            } catch {
+                return { success: false, message: 'Unable to return the book.' };
+            } finally {
+                onTransactionChange();
+            }
+        }
+
+        /* Confirm or decline the pending reservation. */
 
         try {
 
             const result = reviewReservation(
                 user.userId,
                 reviewTarget.id,
-                'Rejected'
+                reviewTarget.decision
             );
 
             if (result.success) {
 
                 setFeedback(
-                    'Reservation rejected successfully.'
+                    reviewTarget.decision === 'Confirmed'
+                        ? 'Reservation confirmed. Awaiting book pickup.'
+                        : 'Reservation declined successfully.'
                 );
 
                 setReviewTarget(null);
@@ -454,7 +498,7 @@ export default function BooksReservationPage({
 
             return {
                 success: false,
-                message: 'Unable to reject the reservation.'
+                message: 'Unable to review the reservation.'
             };
 
         } finally {
@@ -463,6 +507,19 @@ export default function BooksReservationPage({
 
         }
 
+    }
+
+    function handleDemoRecords(remove: boolean) {
+        if (remove && !window.confirm('Remove only the fictional demo accounts, reservations and loans from this browser?')) return;
+        const result = remove
+            ? removeReservationDemoRecords(user.userId)
+            : addReservationDemoRecords(user.userId);
+        setDemoError(result.success ? '' : result.message);
+        if (result.success) {
+            setFilter('All');
+            setNow(new Date());
+            onTransactionChange();
+        }
     }
 
     /* ========================================
@@ -482,21 +539,29 @@ export default function BooksReservationPage({
                 <ConfirmActionDialog
 
                     variant={
-                        reviewTarget.decision === 'Confirmed'
-                            ? 'confirm'
-                            : 'reject'
+                        reviewTarget.decision === 'Rejected'
+                            ? 'reject'
+                            : 'confirm'
                     }
 
                     title={
-                        reviewTarget.decision === 'Confirmed'
+                        reviewTarget.decision === 'Returned'
+                            ? 'Confirm Book Return'
+                            : reviewTarget.decision === 'Issued'
                             ? 'Confirm Book Issuance'
-                            : 'Reject this reservation?'
+                            : reviewTarget.decision === 'Confirmed'
+                                ? 'Confirm this reservation?'
+                                : 'Decline this reservation?'
                     }
 
                     description={
-                        reviewTarget.decision === 'Confirmed'
+                        reviewTarget.decision === 'Returned'
+                            ? 'Confirm that the borrower has physically returned the book.'
+                            : reviewTarget.decision === 'Issued'
                             ? 'Review the reservation information before issuing the book.'
-                            : 'Review the reservation information before rejecting this request.'
+                            : reviewTarget.decision === 'Confirmed'
+                                ? 'Review the request before confirming the reservation.'
+                                : 'Review the request before declining the reservation.'
                     }
 
                     details={
@@ -569,15 +634,23 @@ export default function BooksReservationPage({
                     }
 
                     notice={
-                        reviewTarget.decision === 'Confirmed'
-                            ? 'Confirm that the borrower has physically received the book. The circulation record and due date will be generated automatically, and the reservation will be marked as collected.'
-                            : 'The reservation will be rejected and the reserved book will be released.'
+                        reviewTarget.decision === 'Returned'
+                            ? 'Record the book return. Any outstanding overdue fee remains in Penalties.'
+                            : reviewTarget.decision === 'Issued'
+                            ? 'Confirm that the borrower has physically received the book. The circulation record and due date will be generated automatically.'
+                            : reviewTarget.decision === 'Confirmed'
+                                ? 'The student will see a confirmation notification. Issue the book only when the student collects it.'
+                                : 'The reservation will be declined and the reserved book will be released.'
                     }
 
                     confirmLabel={
-                        reviewTarget.decision === 'Confirmed'
-                            ? 'Confirm & Issue'
-                            : 'Reject Reservation'
+                        reviewTarget.decision === 'Returned'
+                            ? 'Return Book'
+                            : reviewTarget.decision === 'Issued'
+                            ? 'Issue Book'
+                            : reviewTarget.decision === 'Confirmed'
+                                ? 'Confirm Reservation'
+                                : 'Decline Reservation'
                     }
 
                     onClose={() =>
@@ -608,6 +681,8 @@ export default function BooksReservationPage({
                 </div>
 
             )}
+
+            {demoError && <div className="cc-issue-error" role="alert">{demoError}</div>}
 
             {/* ========================================
                 LOADING ERROR
@@ -641,21 +716,21 @@ export default function BooksReservationPage({
 
                     return (
 
-                        <article
-                            className="ar-stat-card"
-                            key={stat.label}
+                        <button type="button"
+                            className="ar-stat-card staff-stat-action"
+                            key={stat.label} aria-pressed={filter === stat.filter} onClick={() => { onSearchChange(''); setFilter(stat.filter); }}
                         >
 
-                            <div className="ar-stat-icon">
+                            <span className="ar-stat-icon">
 
                                 <Icon
                                     size={22}
                                     aria-hidden="true"
                                 />
 
-                            </div>
+                            </span>
 
-                            <div className="ar-stat-info">
+                            <span className="ar-stat-info">
 
                                 <strong>
 
@@ -667,9 +742,9 @@ export default function BooksReservationPage({
 
                                 <span>{stat.label}</span>
 
-                            </div>
+                            </span>
 
-                        </article>
+                        </button>
 
                     );
 
@@ -686,6 +761,14 @@ export default function BooksReservationPage({
                 <div className="bm-heading">
 
                     <h2>Reservation Records</h2>
+                    {canUseDemoRecords() && (
+                        <div className="cc-record-actions" style={{ flexWrap: 'wrap' }}>
+                            <button type="button" className="lu-outline-button" disabled={loadError}
+                                onClick={() => handleDemoRecords(false)}>Add demo records</button>
+                            <button type="button" className="lu-outline-button" disabled={loadError}
+                                onClick={() => handleDemoRecords(true)}>Remove demo records</button>
+                        </div>
+                    )}
 
                 </div>
 
@@ -753,7 +836,7 @@ export default function BooksReservationPage({
 
                         <table
                             className="cc-table br-table"
-                            style={{ minWidth: '750px' }}
+                            style={{ minWidth: '1000px' }}
                         >
 
                             <thead>
@@ -769,7 +852,8 @@ export default function BooksReservationPage({
                                     </th>
 
                                     <th scope="col">Status</th>
-
+                                    <th scope="col">Days Overdue</th>
+                                    <th scope="col">Outstanding Fee</th>
                                     <th scope="col">Action</th>
 
                                 </tr>
@@ -840,13 +924,19 @@ export default function BooksReservationPage({
 
                                             <span
                                                 className={`cc-status br-${record.status.toLowerCase()}`}
+                                                style={record.displayStatus === 'Overdue'
+                                                    ? { background: '#fee2e2', color: '#b91c1c' }
+                                                    : undefined}
                                             >
 
-                                                {record.status}
+                                                {record.displayStatus}
 
                                             </span>
 
                                         </td>
+
+                                        <td>{record.overdueDays ?? '—'}</td>
+                                        <td>{record.fine === null ? '—' : `₱${record.fine.toFixed(2)}`}</td>
 
                                         {/* ========================================
                                             RESERVATION ACTIONS
@@ -886,7 +976,7 @@ export default function BooksReservationPage({
                                                         }
                                                     >
 
-                                                        Reject
+                                                        Decline
 
                                                     </button>
 
@@ -903,7 +993,7 @@ export default function BooksReservationPage({
                                                         onClick={() =>
                                                             handleReview(
                                                                 record.id,
-                                                                'Confirmed'
+                                                                'Issued'
                                                             )
                                                         }
                                                     >
@@ -914,13 +1004,17 @@ export default function BooksReservationPage({
 
                                                 </div>
 
-                                            ) : record.status === 'Collected' ? (
+                                            ) : record.loan && isCirculatingLoan(record.loan) && !hasOpenBookIssue(record.loan) ? (
 
-                                                <span className="cc-completed">
+                                                <button type="button" className="lu-outline-button"
+                                                    disabled={loadError}
+                                                    onClick={() => handleReview(record.id, 'Returned')}>
+                                                    Return Book
+                                                </button>
 
-                                                    Completed
+                                            ) : record.displayStatus === 'Returned' ? (
 
-                                                </span>
+                                                <span className="cc-completed">Completed</span>
 
                                             ) : (
 

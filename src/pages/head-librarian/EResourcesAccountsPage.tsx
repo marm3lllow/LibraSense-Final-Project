@@ -53,6 +53,7 @@ export default function EResourcesAccountsPage({
     const [activeTab, setActiveTab] =
         useState<OverviewTab>('E-Resources');
 
+    const [statusFilter, setStatusFilter] = useState('');
     const [, refresh] = useState(0);
 
     useEffect(() => {
@@ -78,21 +79,29 @@ export default function EResourcesAccountsPage({
     const statistics = [
         {
             label: 'Published E-Resources',
+            tab: 'E-Resources' as const,
+            target: 'published',
             value: overview?.published ?? '—',
             color: 'blue'
         },
         {
             label: 'Unpublished',
+            tab: 'E-Resources' as const,
+            target: 'unpublished',
             value: overview?.unpublished ?? '—',
             color: 'purple'
         },
         {
             label: 'Accounts Pending',
+            tab: 'Accounts' as const,
+            target: 'pending',
             value: overview?.pending ?? '—',
             color: 'cyan'
         },
         {
             label: 'Public Downloads',
+            tab: null,
+            target: '',
             value: '—',
             color: 'lavender'
         }
@@ -105,6 +114,7 @@ export default function EResourcesAccountsPage({
     const query = searchQuery.trim().toLowerCase();
 
     const filteredRecords = records.filter((record) =>
+        (!statusFilter || record.status.toLowerCase() === statusFilter) &&
         [
             record.id,
             record.item,
@@ -127,9 +137,19 @@ export default function EResourcesAccountsPage({
 
             <section className="hd-statistics" aria-label="Resource and account statistics">
                 {statistics.map((stat) => (
-                    <article
+                    <button
+                        type="button"
                         key={stat.label}
                         className={`hd-stat-card hd-${stat.color}`}
+                        onClick={() => {
+                            if (stat.tab) {
+                                setActiveTab(stat.tab);
+                                setStatusFilter(stat.target);
+                            }
+                        }}
+                        aria-pressed={stat.tab !== null && activeTab === stat.tab && statusFilter === stat.target}
+                        disabled={stat.tab === null}
+                        title={stat.tab === null ? "Public downloads are not tracked in this prototype" : undefined}
                     >
                         <strong>
                             {typeof stat.value === 'number'
@@ -137,7 +157,7 @@ export default function EResourcesAccountsPage({
                                 : stat.value}
                         </strong>
                         <span>{stat.label}</span>
-                    </article>
+                    </button>
                 ))}
             </section>
 
@@ -150,12 +170,19 @@ export default function EResourcesAccountsPage({
                         type="button"
                         className={`er-tab ${activeTab === tab ? 'er-tab-active' : ''}`}
                         aria-pressed={activeTab === tab}
-                        onClick={() => setActiveTab(tab)}
+                        onClick={() => { setActiveTab(tab); setStatusFilter(""); }}
                     >
                         {tab}
                     </button>
                 ))}
             </div>
+
+            {statusFilter && (
+                <div className="hd-filter-summary" role="status">
+                    <span>Showing: {statusFilter} {activeTab.toLowerCase()}</span>
+                    <button type="button" className="hd-detail-link" onClick={() => setStatusFilter('')}>Clear filter</button>
+                </div>
+            )}
 
             {/* RESOURCE AND ACCOUNT RECORDS */}
 

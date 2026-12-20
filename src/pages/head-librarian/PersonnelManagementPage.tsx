@@ -7,8 +7,11 @@ import {
     getLevelOneAccounts,
     getLevelTwoAccounts,
     saveLevelTwoAccount,
-    setLevelTwoAccountStatus
+    setLevelTwoAccountStatus,
+    getLibraryRegistrationRequests,
+    reviewLibraryRegistration
 } from '../../services/auth.service';
+import type { LibraryRegistrationRequest } from '../../services/auth.service';
 
 import '../../styles/head-librarian-dashboard.css';
 import '../../styles/staff-users.css';
@@ -20,7 +23,7 @@ import '../../styles/staff-users.css';
 const roles: Record<User['role'], string> = {
     student: 'Student',
     faculty: 'Faculty',
-    staff: 'Staff',
+    staff: 'University Staff',
     librarian: 'Librarian',
     library_staff: 'Library Staff',
     head_librarian: 'Head Librarian'
@@ -41,7 +44,7 @@ const roleFilters = [
     'library_staff'
 ] as const;
 
-type RoleFilter = 'all' | (typeof roleFilters)[number];
+type RoleFilter = 'all' | 'level2' | (typeof roleFilters)[number];
 type StatusFilter = 'all' | User['status'];
 type PersonnelRole = 'librarian' | 'library_staff';
 
@@ -56,11 +59,13 @@ function loadAccounts(actorId: number) {
             accounts: accounts.sort((first, second) =>
                 first.fullName.localeCompare(second.fullName)
             ),
+            requests: getLibraryRegistrationRequests(actorId),
             error: ''
         };
     } catch {
         return {
             accounts: [] as User[],
+            requests: [] as LibraryRegistrationRequest[],
             error: 'Unable to load library accounts.'
         };
     }
@@ -322,6 +327,110 @@ function AccountModal({
 }
 
 /* ========================================
+   PERSONNEL VERIFICATION REQUEST REVIEW
+======================================== */
+
+const requestStatuses = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' } as const;
+
+function RegistrationRequestModal({
+    actorId, request, onClose, onSaved
+}: {
+    actorId: number;
+    request: LibraryRegistrationRequest;
+    onClose: () => void;
+    onSaved: (message: string) => void;
+}) {
+    const dialog = useRef<HTMLDialogElement>(null);
+    const [note, setNote] = useState('');
+    const [error, setError] = useState('');
+    const [decision, setDecision] = useState<'approved' | 'rejected' | null>(null);
+
+    useEffect(() => {
+        if (dialog.current && !dialog.current.open) dialog.current.showModal();
+    }, []);
+
+    function submit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (!decision || !note.trim()) return;
+        try {
+            const result = reviewLibraryRegistration(actorId, request.id, decision, note);
+            if (result) { setError(result); return; }
+            onSaved(decision === 'approved'
+                ? 'Personnel request approved. The applicant can now sign in as Level 2.'
+                : 'Personnel request rejected. No account or access was granted.');
+        } catch {
+            setError('Unable to save the review. Try again.');
+        }
+    }
+
+    const pending = request.status === 'pending';
+    return (
+        <dialog ref={dialog} className="su-dialog" aria-labelledby="su-request-title"
+            onCancel={event => { event.preventDefault(); onClose(); }} onClose={onClose}>
+            <div className="su-heading">
+                <h2 id="su-request-title">Personnel Verification Request</h2>
+                <button type="button" className="su-close" aria-label="Close request" onClick={onClose}><X size={20} /></button>
+            </div>
+            <form className="su-form" onSubmit={submit}>
+                <div className="su-account-summary">
+                    <span>Requested access: Level 2</span>
+                    <span className={`su-status su-status-${request.status === 'approved' ? 'active' : request.status}`}>
+                        {requestStatuses[request.status]}
+                    </span>
+                </div>
+                <div className="su-fields">
+                    <label>Employee ID<input value={request.idNumber} readOnly /></label>
+                    <label>Full Name<input value={request.fullName} readOnly /></label>
+                    <label>Institutional Email<input value={request.email} readOnly /></label>
+                    <label>Requested Role<input value={roles[request.role]} readOnly /></label>
+                </div>
+                <div className={`hd-notice${request.matchesDemoRoster ? '' : ' hd-error'}`} role="status">
+                    <Info size={17} />
+                    <span>{request.matchesDemoRoster
+                        ? 'Matches an eligible simulated library personnel record. Confirm the applicant before approving.'
+                        : 'No matching eligible simulated library personnel record. Approval is blocked; reject the request if identity cannot be verified.'}</span>
+                </div>
+                {pending ? (
+                    <>
+                        {decision ? (
+                            <div className="su-confirm">
+                                <strong>{decision === 'approved' ? 'Confirm approval and create the Level 2 account?' : 'Confirm rejection of this request?'}</strong>
+                                <label className="su-registration-note">
+                                    {decision === 'approved' ? 'Verification note' : 'Rejection reason'}
+                                    <textarea value={note} onChange={event => setNote(event.target.value)}
+                                        rows={3} maxLength={500} required />
+                                </label>
+                                <div className="su-actions">
+                                    <button type="button" className="lu-outline-button" onClick={() => {setDecision(null);setError('');}}>Cancel</button>
+                                    <button type="submit" className="lu-primary-button" disabled={!note.trim()}>
+                                        Confirm {decision === 'approved' ? 'Approval' : 'Rejection'}
+                                    </button>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="su-actions">
+                                <button type="button" className="lu-outline-button" onClick={() => setDecision('rejected')}>Reject</button>
+                                <button type="button" className="lu-primary-button" disabled={!request.matchesDemoRoster} onClick={() => setDecision('approved')}>Approve</button>
+                            </div>
+                        )}
+                    </>
+                ) : (
+                    <div className="su-confirm">
+                        <strong>Review decision: {requestStatuses[request.status]}</strong>
+                        <p>Reviewed by: {request.reviewedBy ?? 'Not recorded'}</p>
+                        <p>{request.reviewNote ?? 'No review note'}</p>
+                    </div>
+                )}
+                {error && <p className="su-error" role="alert">{error}</p>}
+                <div className="su-footer">
+                    <button type="button" className="lu-outline-button" onClick={onClose}>Close</button>
+                </div>
+            </form>
+        </dialog>
+    );
+}
+
+/* ========================================
    STAFF AND USERS PAGE
 ======================================== */
 
@@ -342,6 +451,8 @@ export default function PersonnelManagementPage({
     const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
     const [modal, setModal] = useState<User | 'add' | null>(null);
     const [feedback, setFeedback] = useState('');
+    const [requestModal, setRequestModal] = useState<LibraryRegistrationRequest | null>(null);
+    const [requestFilter, setRequestFilter] = useState<'pending' | 'all'>('pending');
 
     useEffect(() => {
         function refresh() {
@@ -360,16 +471,18 @@ export default function PersonnelManagementPage({
     const query = searchQuery ?? localQuery;
     const normalizedQuery = query.trim().toLowerCase();
     const accounts = data.accounts;
+    const pendingRequests = data.requests.filter(request => request.status === 'pending');
+    const visibleRequests = requestFilter === 'pending' ? pendingRequests : data.requests;
 
     const statistics = [
-        { label: 'Students', value: accounts.filter((account) => account.role === 'student').length, color: 'blue' },
-        { label: 'Faculty', value: accounts.filter((account) => account.role === 'faculty').length, color: 'purple' },
-        { label: 'Library Staff', value: accounts.filter((account) => account.accessLevel === 2).length, color: 'cyan' },
-        { label: 'Inactive', value: accounts.filter((account) => account.status === 'deactivated').length, color: 'lavender' }
+        { label: 'Students', roleTarget: 'student' as const, statusTarget: 'all' as const, value: accounts.filter((account) => account.role === 'student').length, color: 'blue' },
+        { label: 'Faculty', roleTarget: 'faculty' as const, statusTarget: 'all' as const, value: accounts.filter((account) => account.role === 'faculty').length, color: 'purple' },
+        { label: 'Library Staff', roleTarget: 'level2' as const, statusTarget: 'all' as const, value: accounts.filter((account) => account.accessLevel === 2).length, color: 'cyan' },
+        { label: 'Inactive', roleTarget: 'all' as const, statusTarget: 'deactivated' as const, value: accounts.filter((account) => account.status === 'deactivated').length, color: 'lavender' }
     ];
 
     const filtered = accounts.filter((account) =>
-        (roleFilter === 'all' || account.role === roleFilter) &&
+        (roleFilter === 'all' || (roleFilter === 'level2' ? account.accessLevel === 2 : account.role === roleFilter)) &&
         (statusFilter === 'all' || account.status === statusFilter) &&
         [account.fullName, account.idNumber, account.email, roles[account.role]].some((value) =>
             value.toLowerCase().includes(normalizedQuery)
@@ -378,6 +491,7 @@ export default function PersonnelManagementPage({
 
     function handleSaved(message: string) {
         setModal(null);
+        setRequestModal(null);
         setData(loadAccounts(user.userId));
         setFeedback(message);
     }
@@ -386,15 +500,57 @@ export default function PersonnelManagementPage({
         <div className="hd-page su-page">
             <section className="hd-statistics" aria-label="Account statistics">
                 {statistics.map((stat) => (
-                    <article className={`hd-stat-card hd-${stat.color}`} key={stat.label}>
+                    <button type="button" className={`hd-stat-card hd-${stat.color}`} key={stat.label}
+                        aria-pressed={roleFilter === stat.roleTarget && statusFilter === stat.statusTarget}
+                        onClick={() => { setRoleFilter(stat.roleTarget); setStatusFilter(stat.statusTarget); }}>
                         <strong>{data.error ? '—' : stat.value.toLocaleString('en-PH')}</strong>
                         <span>{stat.label}</span>
-                    </article>
+                    </button>
                 ))}
             </section>
 
             {data.error && <div className="hd-notice hd-error" role="alert"><Info size={17} />{data.error}</div>}
             {feedback && <div className="hd-notice" role="status"><Info size={17} />{feedback}</div>}
+
+            <section className="su-panel">
+                <div className="su-heading">
+                    <h2>Personnel Verification Requests</h2>
+                    <span className="su-note">{pendingRequests.length} pending</span>
+                </div>
+                <div className="su-toolbar">
+                    <div className="su-select-wrapper">
+                        <select aria-label="Filter personnel requests" value={requestFilter}
+                            onChange={event => setRequestFilter(event.target.value as 'pending' | 'all')}>
+                            <option value="pending">Pending requests</option>
+                            <option value="all">All requests / history</option>
+                        </select>
+                        <ChevronDown className="su-chevron" size={16} aria-hidden="true" />
+                    </div>
+                </div>
+                {visibleRequests.length === 0 ? (
+                    <div className="su-empty">
+                        <Users size={32} strokeWidth={1.5} aria-hidden="true" />
+                        <strong>{data.error ? 'Requests unavailable' : 'No matching verification requests'}</strong>
+                        <span>New library personnel applications appear here.</span>
+                    </div>
+                ) : (
+                    <div className="su-table-wrapper">
+                        <table className="su-table">
+                            <thead><tr><th scope="col">Applicant</th><th scope="col">Requested Role</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+                            <tbody>
+                                {visibleRequests.map(request => (
+                                    <tr key={request.id}>
+                                        <td><div className="su-name"><strong>{request.fullName}</strong><small>{request.idNumber}</small></div></td>
+                                        <td>{roles[request.role]}</td>
+                                        <td><span className={`su-status su-status-${request.status === 'approved' ? 'active' : request.status}`}>{requestStatuses[request.status]}</span></td>
+                                        <td><button type="button" className="lu-outline-button" onClick={() => setRequestModal(request)}>{request.status === 'pending' ? 'Review' : 'View'}</button></td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </section>
 
             <section className="su-panel">
                 <div className="su-heading">
@@ -427,6 +583,7 @@ export default function PersonnelManagementPage({
                             onChange={(event) => setRoleFilter(event.target.value as RoleFilter)}
                         >
                             <option value="all">All roles</option>
+                            <option value="level2">All library personnel (Level 2)</option>
                             {roleFilters.map((item) => (
                                 <option value={item} key={item}>{roles[item]}</option>
                             ))}
@@ -506,6 +663,16 @@ export default function PersonnelManagementPage({
                 <Info size={17} />
                 <span>Manage Level 2 personnel and review Level 1 accounts. Account data is stored locally for this prototype.</span>
             </div>
+
+            {requestModal && (
+                <RegistrationRequestModal
+                    key={requestModal.id}
+                    actorId={user.userId}
+                    request={requestModal}
+                    onClose={() => setRequestModal(null)}
+                    onSaved={handleSaved}
+                />
+            )}
 
             {modal !== null && (
                 <AccountModal

@@ -19,6 +19,7 @@ import '../../styles/archive-review.css';
 interface ArchiveReviewPageProps {
     user: User;
     searchQuery: string;
+    onViewArchived: () => void;
 }
 
 const tabs: ReviewStatus[] = ['Pending', 'Approved', 'Rejected'];
@@ -49,7 +50,8 @@ function displayDate(value: string | null): string {
 
 export default function ArchiveReviewPage({
     user,
-    searchQuery
+    searchQuery,
+    onViewArchived
 }: ArchiveReviewPageProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const [data, setData] = useState(() => loadReview(user));
@@ -77,10 +79,10 @@ export default function ArchiveReviewPage({
     }, [user]);
 
     const statistics = [
-        { label: 'Pending Review', value: data.records.filter(record => record.status === 'Pending').length, color: 'blue' },
-        { label: 'Approved', value: data.records.filter(record => record.status === 'Approved').length, color: 'purple' },
-        { label: 'Rejected', value: data.records.filter(record => record.status === 'Rejected').length, color: 'cyan' },
-        { label: 'Archived', value: data.archivedCount, color: 'lavender' }
+        { label: 'Pending Review', target: 'Pending' as const, value: data.records.filter(record => record.status === 'Pending').length, color: 'blue' },
+        { label: 'Approved', target: 'Approved' as const, value: data.records.filter(record => record.status === 'Approved').length, color: 'purple' },
+        { label: 'Rejected', target: 'Rejected' as const, value: data.records.filter(record => record.status === 'Rejected').length, color: 'cyan' },
+        { label: 'Archived', target: 'Archived' as const, value: data.archivedCount, color: 'lavender' }
     ];
 
     const query = searchQuery.trim().toLowerCase();
@@ -151,10 +153,19 @@ export default function ArchiveReviewPage({
 
             <section className="hd-statistics" aria-label="Archive statistics">
                 {statistics.map(stat => (
-                    <article key={stat.label} className={`hd-stat-card hd-${stat.color}`}>
+                    <button type="button" key={stat.label} className={`hd-stat-card hd-${stat.color}`}
+                        aria-pressed={stat.target === 'Archived' ? undefined : activeTab === stat.target}
+                        onClick={() => {
+                            if (stat.target === 'Archived') onViewArchived();
+                            else {
+                                setActiveTab(stat.target);
+                                setSelectedId(null);
+                                setFeedback('');
+                            }
+                        }}>
                         <strong>{data.error ? '—' : stat.value.toLocaleString('en-PH')}</strong>
                         <span>{stat.label}</span>
-                    </article>
+                    </button>
                 ))}
             </section>
 

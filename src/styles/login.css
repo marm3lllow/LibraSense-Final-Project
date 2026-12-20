@@ -436,3 +436,20 @@
         margin-top: 0.5rem;
     }
 }
+
+/* Registration verification guidance */
+.registration-role-hint {
+    color: var(--color-brand);
+    margin: .45rem .25rem 0;
+    font-size: .78rem;
+    line-height: 1.45;
+}
+
+/* Registration requires explicit privacy consent. */
+.register-card .login-button:disabled,
+.register-card .login-button:disabled:hover {
+    background: #b9c5dd;
+    color: #33445f;
+    cursor: not-allowed;
+    box-shadow: none;
+}

@@ -29,3 +29,15 @@ export interface ReadingProgress {
 
     completed: boolean;
 }
+
+// A personal reading mark, independent of digital page progress and loans.
+export interface ManualReadingRecord {
+    source: 'manual';
+    userId: string;
+    bookId: string;
+    lastReadAt: string;
+}
+
+export type ReadingHistoryRecord =
+    | (ReadingProgress & { source: 'online' })
+    | ManualReadingRecord;
