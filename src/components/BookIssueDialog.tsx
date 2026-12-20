@@ -6,7 +6,7 @@ import { getBookById } from '../data/books';
 import { getBookIssue, getIssueLabel, reportBookIssue, reviewBookIssue, assessBookIssue, settleBookIssue, isCirculatingLoan, getUnavailableCopyCondition, latestCopyWithdrawal } from '../services/loan.service';
 import '../styles/book-issues.css';
 
-export const issueMoney = (amount: number) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(amount);
+const issueMoney = (amount: number) => new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(amount);
 
 export default function BookIssueDialog({ user, loan, onClose, onChanged }: {
     user: User; loan: Loan; onClose: () => void; onChanged: () => void;

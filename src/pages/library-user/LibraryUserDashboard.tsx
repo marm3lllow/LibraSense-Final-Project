@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
     BookOpen,
     CalendarCheck,
@@ -84,11 +84,11 @@ export default function LibraryUserDashboard({
     const [detail, setDetail] = useState<DashboardDetail | null>(null);
     const detailDialog = useRef<HTMLDialogElement>(null);
 
-    function openDetails(next: DashboardDetail) {
-        setDetail(next);
+    // Keep dialog refs out of render-time statistics and open after React commits.
+    useEffect(() => {
         const dialog = detailDialog.current;
-        if (dialog && !dialog.open) dialog.showModal();
-    }
+        if (detail !== null && dialog && !dialog.open) dialog.showModal();
+    }, [detail]);
 
     const updatedRecommendedBooks = applyReservationAvailability(
         recommendedBooks,
@@ -126,7 +126,7 @@ export default function LibraryUserDashboard({
                 ? `${activeLoans.length}/1` : activeLoans.length,
             note: isStudent ? 'Borrowing limit: 1 book' : 'Current active loans',
             icon: LibraryBig,
-            action: () => openDetails('borrowed'),
+            action: 'borrowed' as const,
             opensDialog: true
         },
         {
@@ -134,10 +134,7 @@ export default function LibraryUserDashboard({
             value: reservationLoadError ? '—' : reservationCount,
             note: isStudent ? '1 active loan or reservation combined' : 'Active reservations',
             icon: CalendarCheck,
-            action: () => {
-                onNavigate('Book Reservation');
-                window.scrollTo(0, 0);
-            },
+            action: 'reservations' as const,
             opensDialog: false
         },
         {
@@ -147,7 +144,7 @@ export default function LibraryUserDashboard({
             }).format(unpaidFines),
             note: unpaidFines === null ? 'Balance unavailable' : 'Outstanding balance',
             icon: Receipt,
-            action: () => openDetails('fines'),
+            action: 'fines' as const,
             opensDialog: true
         }
     ];
@@ -167,7 +164,15 @@ export default function LibraryUserDashboard({
                     const Icon = stat.icon;
                     return (
                         <button type="button" className="lu-stat-card lu-dashboard-stat-action"
-                            key={stat.label} onClick={stat.action}
+                            key={stat.label}
+                            onClick={() => {
+                                if (stat.action === 'reservations') {
+                                    onNavigate('Book Reservation');
+                                    window.scrollTo(0, 0);
+                                } else {
+                                    setDetail(stat.action);
+                                }
+                            }}
                             aria-haspopup={stat.opensDialog ? 'dialog' : undefined}>
                             <span className="lu-stat-icon">
                                 <Icon size={22} strokeWidth={1.8} aria-hidden="true" />

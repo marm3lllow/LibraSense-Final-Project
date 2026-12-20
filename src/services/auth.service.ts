@@ -367,10 +367,20 @@ function matchesLibraryRoster(request: StoredLibraryRegistrationRequest): boolea
 
 export function getLibraryRegistrationRequests(actorId: number): LibraryRegistrationRequest[] {
     if (!isAuthorizedHeadLibrarian(actorId)) throw new Error('Unauthorized personnel request access.');
-    return getStoredLibraryRequests().map(request => {
-        const { password: _password, ...publicRequest } = request;
-        return { ...publicRequest, matchesDemoRoster: matchesLibraryRoster(request) };
-    }).sort((a, b) => Date.parse(b.requestedAt) - Date.parse(a.requestedAt));
+    // Return only approved public fields. Never return the demo password.
+    return getStoredLibraryRequests().map((request): LibraryRegistrationRequest => ({
+        id: request.id,
+        idNumber: request.idNumber,
+        fullName: request.fullName,
+        email: request.email,
+        role: request.role,
+        status: request.status,
+        requestedAt: request.requestedAt,
+        reviewedAt: request.reviewedAt,
+        reviewedBy: request.reviewedBy,
+        reviewNote: request.reviewNote,
+        matchesDemoRoster: matchesLibraryRoster(request)
+    })).sort((a, b) => Date.parse(b.requestedAt) - Date.parse(a.requestedAt));
 }
 
 export function reviewLibraryRegistration(
