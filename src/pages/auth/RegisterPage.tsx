@@ -78,8 +78,7 @@ export default function RegisterPage({
                             <h2>Registration Successful!</h2>
 
                             <p>
-                                Your account has been successfully
-                                verified and activated.
+                                Your account has been created successfully
                             </p>
 
                             <p>
