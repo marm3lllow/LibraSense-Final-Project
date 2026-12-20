@@ -171,16 +171,6 @@ export function register(
         return 'Please accept the privacy notice.';
     }
 
-    // Verify campus eligibility before creating an account
-    if (!verifyCampusEligibility({
-        idNumber,
-        fullName,
-        email,
-        role: data.role
-    })) {
-        return 'Unable to verify your campus eligibility. Please check your registration details.';
-    }
-
     try {
         const accounts = getAccounts();
 
