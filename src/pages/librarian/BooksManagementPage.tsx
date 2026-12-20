@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import {
@@ -19,6 +18,9 @@ import type { User } from '../../types/user';
 
 import ArchiveBookDialog from './ArchiveBookDialog';
 import CatalogingPage from './CatalogingPage';
+import CopyConditionPanel, { CopyConditionBadges } from '../../components/CopyConditionPanel';
+import { getCopyConditionRecords, summarizeCopyConditions } from '../../services/loan.service';
+import type { CopyConditionRecord } from '../../services/loan.service';
 
 import '../../styles/library-user.css';
 import '../../styles/books-management.css';
@@ -129,6 +131,18 @@ export default function BooksManagementPage({
 
 }: BooksManagementPageProps) {
     const books = useSyncExternalStore(subscribeCatalog, getCatalogSnapshot);
+    const [, setCopyRevision] = useState(0);
+    let copyRecords: CopyConditionRecord[] = [];
+    let copiesUnavailable = loadError;
+    try { copyRecords = getCopyConditionRecords(); } catch { copiesUnavailable = true; }
+    useEffect(() => {
+        const refresh = () => setCopyRevision(value => value + 1);
+        window.addEventListener('storage', refresh);
+        window.addEventListener('focus', refresh);
+        return () => { window.removeEventListener('storage', refresh); window.removeEventListener('focus', refresh); };
+    }, []);
+    const summary = (book: CatalogBook) => summarizeCopyConditions(book, copyRecords);
+    const showCopies = (book: CatalogBook) => book.format === 'Physical Book' && !copiesUnavailable;
 
     const [activeTab, setActiveTab] =
         useState<'books' | 'cataloging'>('books');
@@ -183,7 +197,11 @@ export default function BooksManagementPage({
                 book.id,
                 ...getBookSubjects(book),
                 book.callNumber,
-                book.shelfLocation
+                book.shelfLocation,
+                ...(!copiesUnavailable && book.format === 'Physical Book' ? [
+                    ...copyRecords.filter(record => record.bookId === book.id).map(record => record.condition),
+                    summary(book).usable > 0 ? 'Good' : ''
+                ] : [])
             ];
 
             return (
@@ -450,6 +468,7 @@ export default function BooksManagementPage({
 
                         </div>
 
+                        <p className="cp-note">Select a book title to manage verified damaged or lost copies. Usable copies may already be borrowed or reserved.</p>
                         {/* ========================================
                             SORTING BUTTONS
                         ======================================== */}
@@ -569,7 +588,7 @@ export default function BooksManagementPage({
 
                                 <div className="bm-table-wrapper">
 
-                                    <table className="bm-table">
+                                    <table className="bm-table cp-copy-table">
 
                                         <thead>
 
@@ -591,6 +610,9 @@ export default function BooksManagementPage({
                                                 <th scope="col">Author</th>
                                                 <th scope="col">Book ID</th>
                                                 <th scope="col">Subject</th>
+                                                <th scope="col">Total Copies</th>
+                                                <th scope="col">Usable Copies</th>
+                                                <th scope="col">Condition</th>
                                                 <th scope="col">Views</th>
                                                 <th scope="col">Upload Date</th>
 
@@ -650,6 +672,9 @@ export default function BooksManagementPage({
                                                         <td>{book.author}</td>
                                                         <td>{book.id}</td>
                                                         <td>{getBookSubjects(book).join(', ')}</td>
+                                                        <td className="cp-number">{showCopies(book) ? summary(book).total : '—'}</td>
+                                                        <td className="cp-number">{showCopies(book) ? summary(book).usable : '—'}</td>
+                                                        <td className="cp-condition-cell">{showCopies(book) ? <CopyConditionBadges summary={summary(book)} /> : book.format === 'E-book' ? 'Digital' : 'Unknown'}</td>
                                                         <td>{getBookViews(book)}</td>
                                                         <td>{getBookUploadDate(book)}</td>
 
@@ -710,6 +735,7 @@ export default function BooksManagementPage({
                                                 <p>{book.id}</p>
                                                 <p>{getBookSubjects(book).join(', ')}</p>
                                                 <p>{book.format}</p>
+                                                {showCopies(book) && <div className="cp-mobile-summary"><span>{summary(book).usable}/{summary(book).total} usable copies</span><CopyConditionBadges summary={summary(book)} /></div>}
 
                                                 <span
                                                     className={`lu-book-status status-${
@@ -816,6 +842,12 @@ export default function BooksManagementPage({
                                     ))}
 
                                 </dl>
+
+                                {selectedBook.format === 'Physical Book' && (copiesUnavailable ?
+                                    <p role="alert">Physical copy conditions could not be loaded.</p> :
+                                    <CopyConditionPanel summary={summary(selectedBook)}
+                                        records={copyRecords.filter(record => record.bookId === selectedBook.id)}
+                                        actorId={user.userId} onChanged={() => setCopyRevision(value => value + 1)} />)}
 
                                 <button
                                     type="button"

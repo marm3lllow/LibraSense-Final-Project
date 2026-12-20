@@ -24,6 +24,7 @@ export interface Reservation {
     status: ReservationStatus;
     createdAt: string;
     updatedAt: string;
+    loanId?: string; // Exact circulation record created when the book is issued.
 }
 
 /* ========================================

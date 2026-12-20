@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 
 import type { User } from '../../types/user';
-import type { ReadingProgress } from '../../types/reading';
+import type { ReadingHistoryRecord } from '../../types/reading';
 
 import { getBookById } from '../../data/books';
 import { getEBookById } from '../../data/ebooks';
@@ -26,7 +26,8 @@ import type {
 } from '../../services/search-history.service';
 
 import {
-    getReadingHistory,
+    getCombinedReadingHistory,
+    subscribeReadingHistory,
     getReadingPercentage,
     clearReadingHistory
 } from '../../services/reading.service';
@@ -42,12 +43,13 @@ interface MyHistoryPageProps {
     user: User;
     onNavigate: (page: string) => void;
     onReadOnline: (bookId: string) => void;
+    onViewBook: (bookId: string) => void;
     actionContainer?: HTMLDivElement | null;
 }
 
 interface HistoryData {
     searches: SearchHistoryRecord[];
-    readings: ReadingProgress[];
+    readings: ReadingHistoryRecord[];
     loadError: boolean;
 }
 
@@ -58,7 +60,7 @@ interface HistoryData {
 function loadHistory(userId: string): HistoryData {
 
     let searches: SearchHistoryRecord[] = [];
-    let readings: ReadingProgress[] = [];
+    let readings: ReadingHistoryRecord[] = [];
     let loadError = false;
 
     try {
@@ -72,7 +74,7 @@ function loadHistory(userId: string): HistoryData {
 
     try {
 
-        readings = getReadingHistory(userId);
+        readings = getCombinedReadingHistory(userId);
 
     } catch {
 
@@ -111,6 +113,7 @@ export default function MyHistoryPage({
     user,
     onNavigate,
     onReadOnline,
+    onViewBook,
     actionContainer = null
 }: MyHistoryPageProps) {
 
@@ -118,6 +121,9 @@ export default function MyHistoryPage({
         useState(() =>
             loadHistory(user.idNumber)
         );
+
+    useEffect(() => subscribeReadingHistory(user.idNumber,
+        () => setHistoryData(loadHistory(user.idNumber))), [user.idNumber]);
 
     const [confirmOpen, setConfirmOpen] =
         useState(false);
@@ -475,18 +481,17 @@ export default function MyHistoryPage({
                             <h3>No reading history</h3>
 
                             <p>
-                                Electronic resources you
-                                open will appear here.
+                                Books you read online or mark as read will appear here.
                             </p>
 
                             <button
                                 type="button"
                                 className="lu-outline-button"
                                 onClick={() =>
-                                    onNavigate('Online Reader')
+                                    onNavigate('Search Books')
                                 }
                             >
-                                Browse E-Books
+                                Browse Books
                                 <ArrowRight size={15} />
                             </button>
 
@@ -507,10 +512,9 @@ export default function MyHistoryPage({
                                         record.bookId
                                     );
 
-                                    const percentage =
-                                        getReadingPercentage(
-                                            record
-                                        );
+                                    const percentage = record.source === 'online'
+                                        ? getReadingPercentage(record)
+                                        : null;
 
                                     const canRead =
                                         book?.format === 'E-book' &&
@@ -552,25 +556,16 @@ export default function MyHistoryPage({
                                                             'Author not recorded'}
                                                     </p>
 
-                                                    <p>
-                                                        Last page:
-                                                        {' '}
-                                                        {record.lastPage}
-                                                        {' of '}
-                                                        {record.totalPages}
-                                                    </p>
-
-                                                    <span
-                                                        className={`mh-reading-status ${
-                                                            record.completed
-                                                                ? 'is-completed'
-                                                                : 'is-progress'
-                                                        }`}
-                                                    >
-                                                        {record.completed
-                                                            ? 'Completed'
-                                                            : 'In progress'}
-                                                    </span>
+                                                    {record.source === 'online' ? (
+                                                        <>
+                                                            <p>Last page: {record.lastPage} of {record.totalPages}</p>
+                                                            <span className={`mh-reading-status ${record.completed ? 'is-completed' : 'is-progress'}`}>
+                                                                {record.completed ? 'Completed' : 'In progress'}
+                                                            </span>
+                                                        </>
+                                                    ) : (
+                                                        <span className="mh-reading-status is-completed">Marked as read</span>
+                                                    )}
 
                                                     <time
                                                         dateTime={
@@ -588,6 +583,7 @@ export default function MyHistoryPage({
 
                                             </div>
 
+                                            {percentage !== null && (
                                             <div className="mh-progress">
 
                                                 <div className="mh-progress-label">
@@ -610,25 +606,27 @@ export default function MyHistoryPage({
                                                 />
 
                                             </div>
+                                            )}
 
                                             <button
                                                 type="button"
                                                 className="lu-book-button mh-read-button"
-                                                disabled={!canRead}
-                                                onClick={() =>
-                                                    onReadOnline(
-                                                        record.bookId
-                                                    )
-                                                }
+                                                disabled={record.source === 'manual' ? !book : !canRead}
+                                                onClick={() => {
+                                                    if (record.source === 'manual') onViewBook(record.bookId);
+                                                    else onReadOnline(record.bookId);
+                                                }}
                                             >
 
                                                 <BookOpen size={16} />
 
-                                                {!canRead
-                                                    ? 'Resource Unavailable'
-                                                    : record.completed
-                                                        ? 'Open Again'
-                                                        : 'Continue Reading'}
+                                                {record.source === 'manual'
+                                                    ? 'View Book'
+                                                    : !canRead
+                                                        ? 'Resource Unavailable'
+                                                        : record.completed
+                                                            ? 'Open Again'
+                                                            : 'Continue Reading'}
 
                                             </button>
 

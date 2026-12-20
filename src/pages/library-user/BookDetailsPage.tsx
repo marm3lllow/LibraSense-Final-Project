@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import {
+    CheckCircle,
     BookOpen,
     CalendarCheck,
     Heart
@@ -7,12 +9,15 @@ import {
 import {
     getBookById,
     getEffectiveBookStatus,
-    isBookArchived, getBookSubjects
+    isBookArchived, getBookSubjects, getUsableCopyCount
 } from '../../data/books';
 
 import { getEBookById } from '../../data/ebooks';
 
 import type { User } from '../../types/user';
+import {
+    getManualReadingRecord, markBookAsRead, removeManualReadingMark, subscribeReadingHistory
+} from '../../services/reading.service';
 
 import '../../styles/library-user.css';
 import '../../styles/book-details.css';
@@ -45,6 +50,28 @@ export default function BookDetailsPage({
 }: BookDetailsPageProps) {
 
     const book = getBookById(bookId);
+    const [, refreshReading] = useState(0);
+    const [readingError, setReadingError] = useState('');
+
+    useEffect(() => subscribeReadingHistory(user.idNumber,
+        () => refreshReading(revision => revision + 1)), [user.idNumber]);
+
+    let markedReading: ReturnType<typeof getManualReadingRecord>;
+    let readingUnavailable = false;
+    try {
+        markedReading = getManualReadingRecord(user.idNumber, bookId);
+    } catch {
+        readingUnavailable = true;
+    }
+
+    function handleMarkAsRead() {
+        if (user.accessLevel !== 1) return;
+        setReadingError(markBookAsRead(user.idNumber, bookId) ? '' : 'Unable to save your reading mark. Please try again.');
+    }
+
+    function handleUndoReadMark() {
+        setReadingError(removeManualReadingMark(user.idNumber, bookId) ? '' : 'Unable to remove your reading mark. Please try again.');
+    }
 
     /* ========================================
        BOOK NOT FOUND
@@ -89,8 +116,10 @@ export default function BookDetailsPage({
             borrowedBookIds
         );
 
+    const usableCopies = isPhysical ? getUsableCopyCount(book) : 0;
+
     const canReserve =
-        isPhysical &&
+        isPhysical && usableCopies > 0 &&
         effectiveStatus === 'Available';
 
     const canReadOnline =
@@ -148,6 +177,7 @@ export default function BookDetailsPage({
                         <p>Author: {book.author}</p>
 
                         <p>Category: {getBookSubjects(book).join(', ')}</p>
+                        {isPhysical && <p>Usable physical copies: {usableCopies} (excluding verified unavailable copies)</p>}
 
                         <p>
                             Publication year: {
@@ -162,7 +192,7 @@ export default function BookDetailsPage({
                             <span
                                 className={`lu-book-status status-${statusClass}`}
                             >
-                                {effectiveStatus}
+                                {isPhysical && usableCopies === 0 ? 'Unavailable (Lost/Damaged)' : effectiveStatus}
                             </span>
 
                             <span className="lu-details-format">
@@ -321,6 +351,18 @@ export default function BookDetailsPage({
 
                     )}
 
+                    {isPhysical && user.accessLevel === 1 && (
+                        <button
+                            type="button"
+                            className="lu-outline-button"
+                            disabled={readingUnavailable || Boolean(markedReading)}
+                            onClick={handleMarkAsRead}
+                        >
+                            <CheckCircle size={18} aria-hidden="true" />
+                            {markedReading ? 'Marked as Read' : 'Mark as Read'}
+                        </button>
+                    )}
+
                     {/* ========================================
                         FAVORITES ACTION
                     ======================================== */}
@@ -353,6 +395,24 @@ export default function BookDetailsPage({
                     </button>
 
                 </div>
+
+                {isPhysical && user.accessLevel === 1 && (
+                    <div className="lu-details-note" style={{ marginTop: '0.8rem' }}>
+                        {readingUnavailable ? (
+                            <p role="alert">Reading history could not be loaded.</p>
+                        ) : markedReading ? (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+                                <span role="status">Marked as read on {new Intl.DateTimeFormat('en-US', {
+                                    timeZone: 'Asia/Manila', month: 'short', day: 'numeric', year: 'numeric'
+                                }).format(new Date(markedReading.lastReadAt))}.</span>
+                                <button type="button" className="lu-outline-button" onClick={handleUndoReadMark}>Undo</button>
+                            </div>
+                        ) : (
+                            <p>Mark this book as read after you have finished reading it. This is your personal reading record.</p>
+                        )}
+                        {readingError && <p role="alert">{readingError}</p>}
+                    </div>
+                )}
 
                 <p className="lu-details-note">
                     Catalog information is demonstration data.

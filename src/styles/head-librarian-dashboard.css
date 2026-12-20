@@ -846,3 +846,90 @@
     }
 
 }
+
+/* Head Librarian card drilldowns */
+.hd-page button.hd-stat-card {
+    font-family: inherit;
+    width: 100%;
+}
+.hd-page button.hd-stat-card:not(:disabled):hover,
+.hd-page button.hd-stat-card[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 1px var(--color-brand, #405bb3);
+}
+.hd-page button.hd-stat-card:disabled {
+    cursor: default;
+    opacity: .75;
+    box-shadow: none;
+}
+.hd-page button.hd-stat-card:focus-visible,
+.hd-clickable-row:focus-visible,
+.hd-detail-link:focus-visible,
+button.hd-detail-row:focus-visible {
+    outline: 2px solid var(--color-brand, #405bb3);
+    outline-offset: 3px;
+}
+button.hd-clickable-row {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
+    padding: 4px 0;
+    text-align: left;
+    cursor: pointer;
+}
+button.hd-clickable-row:hover .hd-horizontal-label {
+    color: var(--color-brand, #405bb3);
+    text-decoration: underline;
+}
+.hd-filter-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    flex-wrap: wrap;
+    font-size: .85rem;
+    color: var(--color-text);
+}
+.hd-detail-link {
+    padding: .35rem .6rem;
+    font: inherit;
+    font-size: .8rem;
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+    color: var(--color-brand, #405bb3);
+    background: var(--color-surface);
+    cursor: pointer;
+}
+.hd-detail-panel { gap: .6rem; }
+.hd-detail-panel .hd-panel-header { margin-bottom: 0; }
+.hd-detail-panel p { margin: 0; font-size: .85rem; color: var(--color-muted); }
+.hd-detail-panel h3 { font-size: .9rem; margin: .5rem 0 0; }
+.hd-detail-total { font-size: 1.5rem; color: var(--color-text); }
+.hd-detail-list { display: grid; gap: .35rem; }
+.hd-detail-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .65rem .75rem;
+    font: inherit;
+    font-size: .85rem;
+    text-align: left;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 6px;
+}
+button.hd-detail-row { cursor: pointer; }
+button.hd-detail-row:hover,
+button.hd-detail-row[aria-pressed="true"] {
+    border-color: var(--color-brand, #405bb3);
+}
+.hd-archived-label {
+    display: block;
+    font-size: .75rem;
+    color: var(--color-muted);
+    margin-bottom: .35rem;
+}

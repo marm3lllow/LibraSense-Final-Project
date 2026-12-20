@@ -34,5 +34,9 @@ export interface LibraryNotification {
     relatedPage?:
         | 'Book Reservation'
         | 'My Library'
-        | 'Online Reader';
+        | 'Online Reader'
+        | 'Books Reservation'
+        | 'Books Circulation'
+        | 'Penalties'
+        | 'Books';
 }

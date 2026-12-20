@@ -5,11 +5,13 @@ import { getBookById } from '../../data/books';
 import { getLevelOneAccounts, isAuthorizedLibrarian } from '../../services/auth.service';
 import {
     getAllLoans, getLoanFine, getOutstandingFine, getOverdueDays,
-    recordFinePayment, waiveFine, type PenaltyLoan
+    recordFinePayment, waiveFine, getBookIssue, isActiveLoan, type PenaltyLoan
 } from '../../services/loan.service';
 import '../../styles/books-management.css';
 import '../../styles/archiving.css';
 import '../../styles/books-circulation.css';
+import '../../styles/librarian-card-actions.css';
+import '../../styles/book-issues.css';
 
 interface PenaltiesPageProps {
     user: User;
@@ -32,7 +34,7 @@ function formatDate(value: string): string {
     }).format(new Date(value));
 }
 
-export default function PenaltiesPage({ user, searchQuery, onTransactionChange }: PenaltiesPageProps) {
+export default function PenaltiesPage({ user, searchQuery, onSearchChange, onTransactionChange }: PenaltiesPageProps) {
     const canWaive = isAuthorizedLibrarian(user.userId);
     const [filter, setFilter] = useState<FineFilter>('All');
     const [feedback, setFeedback] = useState('');
@@ -65,10 +67,10 @@ export default function PenaltiesPage({ user, searchQuery, onTransactionChange }
     const paidRecords = records.filter((record) => record.status === 'Paid').length;
     const waivedRecords = records.filter((record) => record.status === 'Waived').length;
     const statistics = [
-        { label: 'Total Penalties', value: records.length, icon: Wallet },
-        { label: 'Unpaid', value: unpaidRecords, icon: Clock },
-        { label: 'Paid', value: paidRecords, icon: CheckCircle },
-        { label: 'Waived', value: waivedRecords, icon: ShieldCheck }
+        { label: 'Total Penalties', value: records.length, icon: Wallet, filter: 'All' as const },
+        { label: 'Unpaid', value: unpaidRecords, icon: Clock, filter: 'Unpaid' as const },
+        { label: 'Paid', value: paidRecords, icon: CheckCircle, filter: 'Paid' as const },
+        { label: 'Waived', value: waivedRecords, icon: ShieldCheck, filter: 'Waived' as const }
     ];
     const term = searchQuery.trim().toLowerCase();
     const filteredRecords = records.filter((record) => {
@@ -136,11 +138,36 @@ export default function PenaltiesPage({ user, searchQuery, onTransactionChange }
             <section className="ar-statistics">
                 {statistics.map((stat) => {
                     const Icon = stat.icon;
-                    return <article className="ar-stat-card" key={stat.label}>
-                        <div className="ar-stat-icon"><Icon size={22} /></div>
-                        <div className="ar-stat-info"><strong>{loadError ? '\u2014' : stat.value}</strong><span>{stat.label}</span></div>
-                    </article>;
+                    return <button type="button" className="ar-stat-card staff-stat-action" key={stat.label} aria-pressed={filter === stat.filter} onClick={() => { onSearchChange(''); setFilter(stat.filter); }}>
+                        <span className="ar-stat-icon"><Icon size={22} /></span>
+                        <span className="ar-stat-info"><strong>{loadError ? '\u2014' : stat.value}</strong><span>{stat.label}</span></span>
+                    </button>;
                 })}
+            </section>
+            <section className="bm-panel">
+                <div className="bm-heading"><h2>Lost / Damaged Book Charges</h2></div>
+                <p className="bi-note">Separate from ordinary overdue fines. Review and settle book issues in Books Circulation → Book Issues.</p>
+                <div style={{overflowX:'auto'}}>
+                  <table className="bm-table">
+                    <thead><tr><th>Member</th><th>Book</th><th>Condition</th><th>Assessed charge</th><th>Settlement</th></tr></thead>
+                    <tbody>{loans.filter(loan => {
+                        const issue = getBookIssue(loan);
+                        return issue?.status === 'Confirmed' || issue?.status === 'Resolved';
+                    }).map(loan => {
+                        const issue = getBookIssue(loan)!;
+                        return <tr key={loan.id}>
+                          <td>{members.find(member => member.idNumber === loan.userId)?.fullName ?? loan.userId}</td>
+                          <td>{getBookById(loan.bookId)?.title ?? loan.bookId}</td>
+                          <td>{issue.kind}</td>
+                          <td>{issue.assessment ? formatMoney(issue.assessment.amount) : 'Pending assessment'}</td>
+                          <td>{issue.status === 'Resolved' ? 'Resolved' : 'Unsettled'}</td>
+                        </tr>;
+                    })}
+                    {!loans.some(loan => ['Confirmed','Resolved'].includes(getBookIssue(loan)?.status ?? '')) &&
+                        <tr><td colSpan={5}>No verified book issue charges.</td></tr>}
+                    </tbody>
+                  </table>
+                </div>
             </section>
             <section className="bm-panel">
                 <div className="bm-heading">
@@ -215,7 +242,8 @@ export default function PenaltiesPage({ user, searchQuery, onTransactionChange }
                                         <small style={{ display: 'block', marginTop: 4 }}>
                                             {record.loan.returnedAt
                                                 ? `Returned ${formatDate(record.loan.returnedAt)}`
-                                                : 'Still unreturned'}
+                                                : getBookIssue(record.loan)?.status === 'Resolved'
+                                                    ? 'Closed by issue resolution' : 'Still unreturned'}
                                         </small>
                                     </td>
                                     <td>
@@ -271,7 +299,7 @@ export default function PenaltiesPage({ user, searchQuery, onTransactionChange }
                                     </td>
                                     <td>
                                         {record.outstanding > 0 ? (
-                                            record.loan.returnedAt === null ? (
+                                            isActiveLoan(record.loan) ? (
                                                 <span>Awaiting return</span>
                                             ) : (
                                                 <div className="cc-record-actions">

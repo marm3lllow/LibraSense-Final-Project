@@ -34,7 +34,7 @@ interface HeadLibrarianDashboardProps {
     pendingArchiveCount: number | null;
     reservedBookIds: string[];
     reservationLoadError?: boolean;
-    onNavigate: (page: string) => void;
+    onNavigate: (page: string, view?: string) => void;
 }
 
 /* ========================================
@@ -189,6 +189,7 @@ export default function HeadLibrarianDashboard({
             label: 'Physical Books',
             value: totalPhysicalBooks,
             page: 'Collection Oversight',
+            view: 'Physical',
             color: 'blue'
         },
         {
@@ -197,6 +198,7 @@ export default function HeadLibrarianDashboard({
                 ? '—'
                 : activeLoans.length,
             page: 'Circulation Oversight',
+            view: 'On Loan',
             color: 'purple'
         },
         {
@@ -205,12 +207,14 @@ export default function HeadLibrarianDashboard({
                 ? '—'
                 : overdueLoans.length,
             page: 'Circulation Oversight',
+            view: 'Overdue',
             color: 'cyan'
         },
         {
             label: 'Archive Requests',
             value: pendingArchiveCount ?? '—',
             page: 'Archive Review',
+            view: '',
             color: 'lavender'
         }
     ];
@@ -274,6 +278,7 @@ export default function HeadLibrarianDashboard({
             title: 'Archive requests to review',
             value: pendingArchiveCount ?? '—',
             page: 'Archive Review',
+            view: '',
             color: 'warning'
         },
         {
@@ -282,12 +287,14 @@ export default function HeadLibrarianDashboard({
                 ? '—'
                 : overdueLoans.length,
             page: 'Circulation Oversight',
+            view: 'Overdue',
             color: 'danger'
         },
         {
             title: 'Inventory discrepancies',
             value: inventoryDiscrepancies,
             page: 'Inventory',
+            view: '',
             color: 'primary'
         }
     ];
@@ -316,7 +323,7 @@ export default function HeadLibrarianDashboard({
                         key={stat.label}
                         className={`hd-stat-card hd-${stat.color}`}
                         onClick={() =>
-                            onNavigate(stat.page)
+                            onNavigate(stat.page, stat.view)
                         }
                     >
 
@@ -409,9 +416,11 @@ export default function HeadLibrarianDashboard({
                                 {circulationSnapshot.map(
                                     (item) => (
 
-                                        <div
-                                            className="hd-horizontal-row"
+                                        <button
+                                            type="button"
+                                            className="hd-horizontal-row hd-clickable-row"
                                             key={item.label}
+                                            onClick={() => onNavigate("Circulation Oversight", item.label === "Borrowed" ? "Borrowed (30 days)" : item.label === "Returned" ? "Returned (30 days)" : item.label === "Reserved" ? "Active Reservations" : "Overdue")}
                                         >
 
                                             <span className="hd-horizontal-label">
@@ -420,9 +429,9 @@ export default function HeadLibrarianDashboard({
 
                                             </span>
 
-                                            <div className="hd-horizontal-track">
+                                            <span className="hd-horizontal-track">
 
-                                                <div
+                                                <span
                                                     className="hd-horizontal-bar"
                                                     style={{
                                                         width: `${
@@ -439,9 +448,9 @@ export default function HeadLibrarianDashboard({
 
                                                 </span>
 
-                                            </div>
+                                            </span>
 
-                                        </div>
+                                        </button>
 
                                     )
                                 )}
@@ -486,7 +495,7 @@ export default function HeadLibrarianDashboard({
                                 key={item.title}
                                 className="hd-attention-item"
                                 onClick={() =>
-                                    onNavigate(item.page)
+                                    onNavigate(item.page, item.view)
                                 }
                             >
 

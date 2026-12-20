@@ -4,6 +4,8 @@ import {
     Archive,
     ArrowRight,
     Bell,
+    CalendarCheck,
+    AlertTriangle,
     Check,
     CheckCheck,
     Clock,
@@ -16,10 +18,39 @@ import {
 import type { User } from '../../types/user';
 
 import { markHeadNotificationsRead } from '../../services/head-notifications.service';
-import type { HeadAlertKind, HeadNotificationData } from '../../services/head-notifications.service';
+import type { HeadAlertKind, HeadNotificationData, HeadNotification } from '../../services/head-notifications.service';
 
 import '../../styles/head-librarian-dashboard.css';
 import '../../styles/head-notifications.css';
+import '../../styles/copy-conditions.css';
+import { reviewCopyWithdrawal } from '../../services/loan.service';
+
+function WithdrawalReview({ user, request, onRefresh }: { user: User; request: NonNullable<HeadNotification['withdrawalReview']>; onRefresh: () => void }) {
+    const [note, setNote] = useState('');
+    const [decision, setDecision] = useState<'Approved' | 'Declined' | null>(null);
+    const [error, setError] = useState('');
+    function submit() {
+        if (!decision || !note.trim()) return;
+        const result = reviewCopyWithdrawal(user.userId, request.loanId, request.issueId, request.requestId, decision, note);
+        if (!result.success) { setError(result.message); return; }
+        onRefresh();
+    }
+    return <section className="cp-review" aria-label="Review copy withdrawal">
+        {!decision ? <div className="cp-actions">
+            <button type="button" className="lu-primary-button" onClick={() => setDecision('Approved')}>Approve Withdrawal</button>
+            <button type="button" className="lu-outline-button" onClick={() => setDecision('Declined')}>Decline Withdrawal</button>
+        </div> : <>
+            <strong>{decision === 'Approved' ? 'Approve permanent withdrawal of one copy?' : 'Decline this withdrawal request?'}</strong>
+            <p className="cp-note">{decision === 'Approved' ? 'The copy will remain unavailable permanently. Other copies and member settlement are not changed.' : 'The copy stays unavailable but can be repaired or recovered later.'}</p>
+            <label>Review note<textarea value={note} onChange={event => setNote(event.target.value)} maxLength={1000} rows={3} /></label>
+            <div className="cp-actions">
+                <button type="button" className="lu-primary-button" disabled={!note.trim()} onClick={submit}>Confirm {decision === 'Approved' ? 'Approval' : 'Decline'}</button>
+                <button type="button" className="lu-outline-button" onClick={() => {setDecision(null);setNote('');setError('');}}>Cancel</button>
+            </div>
+        </>}
+        {error && <p role="alert" className="cp-error">{error}</p>}
+    </section>;
+}
 
 /* ========================================
    PAGE PROPERTIES AND FILTERS
@@ -33,12 +64,14 @@ interface HeadNotificationsPageProps {
     onNavigate: (page: string) => void;
 }
 
-type NotificationTab = 'All' | 'Unread' | 'Archive' | 'System';
+type NotificationTab = 'All' | 'Unread' | 'Reservations' | 'Book Issues' | 'Archive' | 'Account Requests' | 'System';
 
-const tabs: NotificationTab[] = ['All', 'Unread', 'Archive', 'System'];
+const tabs: NotificationTab[] = ['All', 'Unread', 'Reservations', 'Book Issues', 'Archive', 'Account Requests', 'System'];
 
 const alertIcons: Record<HeadAlertKind, typeof Bell> = {
     archive: Archive,
+    reservation: CalendarCheck,
+    incident: AlertTriangle,
     overdue: Clock,
     inventory: Package,
     account: Users,
@@ -74,6 +107,8 @@ export default function HeadNotificationsPage({
     const [feedback, setFeedback] = useState('');
 
     const statistics = [
+        { label: 'Book Issues', value: data.counts.incident, color: 'purple' },
+        { label: 'Pending Reservations', value: data.counts.reservation, color: 'blue' },
         { label: 'Archive Requests', value: data.counts.archive, color: 'blue' },
         { label: 'Overdue Alerts', value: data.counts.overdue, color: 'purple' },
         { label: 'Inventory Alerts', value: data.counts.inventory, color: 'cyan' },
@@ -87,7 +122,10 @@ export default function HeadNotificationsPage({
         const matchesTab = activeTab === 'All' ||
             (activeTab === 'Unread' && !item.read) ||
             (activeTab === 'Archive' && item.kind === 'archive') ||
-            (activeTab === 'System' && item.kind !== 'archive');
+            (activeTab === 'Account Requests' && item.kind === 'account') ||
+            (activeTab === 'Reservations' && item.kind === 'reservation') ||
+            (activeTab === 'Book Issues' && item.kind === 'incident') ||
+            (activeTab === 'System' && item.kind !== 'archive' && item.kind !== 'reservation' && item.kind !== 'incident');
 
         const matchesSearch = [item.title, item.message, item.destination]
             .some((value) => value.toLowerCase().includes(query));
@@ -190,6 +228,7 @@ export default function HeadNotificationsPage({
                                         </h3>
                                         <p>{item.message}</p>
                                         <small>{formatDate(item.occurredAt)}</small>
+                                        {item.withdrawalReview && <WithdrawalReview user={user} request={item.withdrawalReview} onRefresh={onRefresh} />}
                                     </div>
                                     <div className="hn-item-actions">
                                         {!item.read && data.readStateAvailable && (
@@ -202,14 +241,16 @@ export default function HeadNotificationsPage({
                                                 Mark Read
                                             </button>
                                         )}
-                                        <button
-                                            type="button"
-                                            className="lu-outline-button hn-action"
-                                            onClick={() => onNavigate(item.destination)}
-                                        >
-                                            View
-                                            <ArrowRight size={15} aria-hidden="true" />
-                                        </button>
+                                        {item.kind !== 'reservation' && item.kind !== 'incident' && (
+                                            <button
+                                                type="button"
+                                                className="lu-outline-button hn-action"
+                                                onClick={() => onNavigate(item.destination)}
+                                            >
+                                                View
+                                                <ArrowRight size={15} aria-hidden="true" />
+                                            </button>
+                                        )}
                                     </div>
                                 </li>
                             );
@@ -220,7 +261,7 @@ export default function HeadNotificationsPage({
 
             <div className="hd-notice">
                 <Info size={17} aria-hidden="true" />
-                <span>Alerts reflect current records in this browser. Marking an alert as read does not resolve the underlying issue. Resolved issues disappear from the current list. Report alerts reflect saved previews, not scheduled reports.</span>
+                <span>Alerts reflect current records in this browser. Marking an alert as read does not resolve the underlying issue. Reservation and verified book issue notices remain while their saved records exist. Book Issues includes reports forwarded by the librarian, charge assessments, and resolutions. The Book Issues count shows verified unresolved cases and pending copy withdrawal requests. Approve or decline a withdrawal from its request notification, even if it is already marked read. Other resolved issues disappear from the current list. Report alerts reflect saved previews, not scheduled reports.</span>
             </div>
         </div>
     );

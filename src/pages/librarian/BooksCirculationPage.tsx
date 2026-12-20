@@ -13,12 +13,13 @@ import {
 
 import type { User } from '../../types/user';
 import type { Loan } from '../../types/loan';
+import BookIssueDialog from '../../components/BookIssueDialog';
 
 import { getBookById } from '../../data/books';
 import { returnBook } from '../../services/circulation.service';
 
 import {
-    getAllLoans
+    getAllLoans, getBookIssue, getIssueLabel, isCirculatingLoan, hasOpenBookIssue
 } from '../../services/loan.service';
 
 import {
@@ -32,6 +33,7 @@ import '../../styles/library-user.css';
 import '../../styles/books-management.css';
 import '../../styles/archiving.css';
 import '../../styles/books-circulation.css';
+import '../../styles/librarian-card-actions.css';
 
 /* ========================================
    CIRCULATION TYPES
@@ -41,13 +43,19 @@ type CirculationStatus =
     | 'Issued'
     | 'Due'
     | 'Overdue'
-    | 'Returned';
+    | 'Returned'
+    | 'Lost'
+    | 'Damaged'
+    | 'Resolved'
+    | 'Pending Verification';
 
 const circulationFilters = [
     'All',
     'Issued',
     'Returned',
-    'Due and Overdue'
+    'Returned Today',
+    'Due and Overdue',
+    'Book Issues'
 ] as const;
 
 type CirculationFilter =
@@ -61,6 +69,7 @@ interface BooksCirculationPageProps {
     reservedBookIds: string[];
     reservationLoadError?: boolean;
     onTransactionChange: () => void;
+    onOpenReservations: () => void;
 }
 
 /* ========================================
@@ -74,6 +83,10 @@ function getCirculationStatus(
     now: number
 ): CirculationStatus {
 
+    const issue = getBookIssue(loan);
+    if (issue?.status === 'Resolved') return 'Resolved';
+    if (issue?.status === 'Confirmed') return issue.kind;
+    if (issue?.status === 'Pending') return 'Pending Verification';
     if (loan.returnedAt) {
         return 'Returned';
     }
@@ -134,7 +147,8 @@ export default function BooksCirculationPage({
     onSearchChange,
     reservedBookIds,
     reservationLoadError = false,
-    onTransactionChange
+    onTransactionChange,
+    onOpenReservations
 
 }: BooksCirculationPageProps) {
 
@@ -153,6 +167,7 @@ export default function BooksCirculationPage({
     const [issueFeedback, setIssueFeedback] =
         useState('');
 
+    const [issueTarget, setIssueTarget] = useState<Loan | null>(null);
     const [returnTarget, setReturnTarget] =
         useState<Loan | null>(null);
 
@@ -216,7 +231,7 @@ export default function BooksCirculationPage({
     const today = getDateKey(now);
 
     const activeLoans = loans.filter(
-        (loan) => !loan.returnedAt
+        isCirculatingLoan
     );
 
     const dueLoans = activeLoans.filter(
@@ -238,34 +253,48 @@ export default function BooksCirculationPage({
             getDateKey(loan.returnedAt) === today
     );
 
+    function applyCardFilter(next: CirculationFilter) {
+        onSearchChange('');
+        setSelectedIds([]);
+        setFilter(next);
+    }
+
     const statistics = [
         {
             label: 'Issued Books',
             value: loadError
                 ? '—'
                 : activeLoans.length,
-            icon: BookOpen
+            icon: BookOpen,
+            action: () => applyCardFilter('Issued'),
+            selected: filter === 'Issued'
         },
         {
             label: 'Due and Overdue Books',
             value: loadError
                 ? '—'
                 : dueLoans.length,
-            icon: Clock
+            icon: Clock,
+            action: () => applyCardFilter('Due and Overdue'),
+            selected: filter === 'Due and Overdue'
         },
         {
             label: 'Reserved Books',
             value: reservationLoadError
                 ? '—'
                 : new Set(reservedBookIds).size,
-            icon: CalendarCheck
+            icon: CalendarCheck,
+            action: onOpenReservations,
+            selected: undefined
         },
         {
             label: 'Returned Today',
             value: loadError
                 ? '—'
                 : returnedToday.length,
-            icon: CheckCircle
+            icon: CheckCircle,
+            action: () => applyCardFilter('Returned Today'),
+            selected: filter === 'Returned Today'
         }
     ];
 
@@ -327,14 +356,13 @@ export default function BooksCirculationPage({
 
                 filter === 'All' ||
 
-                (
-                    filter === 'Due and Overdue'
-                        ? (
-                            record.status === 'Due' ||
-                            record.status === 'Overdue'
-                        )
-                        : record.status === filter
-                );
+                (filter === 'Issued' && isCirculatingLoan(record.loan)) ||
+                (filter === 'Returned Today' && record.loan.returnedAt !== null &&
+                    getDateKey(record.loan.returnedAt) === today) ||
+                (filter === 'Book Issues' && Boolean(getBookIssue(record.loan))) ||
+                (filter === 'Due and Overdue' &&
+                    (record.status === 'Due' || record.status === 'Overdue')) ||
+                record.status === filter;
 
             return (
                 matchesSearch &&
@@ -407,6 +435,11 @@ export default function BooksCirculationPage({
         status: CirculationStatus
     ) {
 
+        if (getBookIssue(loan) && (hasOpenBookIssue(loan) || status === 'Resolved')) {
+            return <button type="button" className="bi-secondary" disabled={loadError} onClick={() => setIssueTarget(loan)}>
+                {status === 'Resolved' ? 'View Issue' : 'Review Issue'}
+            </button>;
+        }
         if (status === 'Returned') {
 
             return (
@@ -434,6 +467,7 @@ export default function BooksCirculationPage({
                 >
                     Mark Returned
                 </button>
+                <button type="button" className="bi-secondary" disabled={loadError} onClick={() => setIssueTarget(loan)}>Report Issue</button>
 
             </div>
         );
@@ -443,6 +477,8 @@ export default function BooksCirculationPage({
 
         <div className="bm-page cc-page">
 
+            {issueTarget && <BookIssueDialog user={user} loan={issueTarget} onClose={() => setIssueTarget(null)}
+                onChanged={() => { setNow(Date.now()); onTransactionChange(); }} />}
             {returnTarget && (
 
                 <ConfirmActionDialog
@@ -543,21 +579,21 @@ export default function BooksCirculationPage({
 
                     return (
 
-                        <article
-                            className="ar-stat-card"
-                            key={stat.label}
+                        <button type="button"
+                            className="ar-stat-card staff-stat-action"
+                            key={stat.label} onClick={stat.action} aria-pressed={stat.selected}
                         >
 
-                            <div className="ar-stat-icon">
+                            <span className="ar-stat-icon">
 
                                 <Icon
                                     size={22}
                                     aria-hidden="true"
                                 />
 
-                            </div>
+                            </span>
 
-                            <div className="ar-stat-info">
+                            <span className="ar-stat-info">
 
                                 <strong>
                                     {stat.value}
@@ -567,9 +603,9 @@ export default function BooksCirculationPage({
                                     {stat.label}
                                 </span>
 
-                            </div>
+                            </span>
 
-                        </article>
+                        </button>
 
                     );
                 })}
@@ -849,7 +885,7 @@ export default function BooksCirculationPage({
                                                     <span
                                                         className={`cc-status ${record.status.toLowerCase()}`}
                                                     >
-                                                        {record.status}
+                                                        {getIssueLabel(record.loan) ?? record.status}
                                                     </span>
 
                                                 </td>
@@ -921,7 +957,7 @@ export default function BooksCirculationPage({
                                             <span
                                                 className={`cc-status ${record.status.toLowerCase()}`}
                                             >
-                                                {record.status}
+                                                {getIssueLabel(record.loan) ?? record.status}
                                             </span>
 
                                             <dl className="cc-dates">

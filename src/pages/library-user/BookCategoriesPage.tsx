@@ -134,17 +134,60 @@ export default function BookCategoriesPage({
 
                                     <p>{getBookSubjects(book).join(', ')}</p>
 
-                                    {/* Dynamic availability */}
+                                   {/* Dynamic availability and access type */}
 
-                                    <span
-                                        className={`lu-book-status status-${
-                                            book.status
-                                                .toLowerCase()
-                                                .replace(/\s+/g, '-')
-                                        }`}
-                                    >
-                                        {book.status}
-                                    </span>
+<div
+    style={{
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '6px'
+    }}
+>
+    <span
+        className={`lu-book-status status-${
+            book.status
+                .toLowerCase()
+                .replace(/\s+/g, '-')
+        }`}
+    >
+        {book.status}
+    </span>
+
+    {book.format === 'E-book' ? (
+        <span
+            style={{
+                backgroundColor: '#e0e7ff',
+                color: '#3730a3',
+                padding: '5px 8px',
+                borderRadius: '6px',
+                fontSize: '12px',
+                fontWeight: 600
+            }}
+        >
+            Read Online Only
+        </span>
+    ) : (
+        [
+            'Filipiniana',
+            'Fiction and Novels',
+            'Reference Materials'
+        ].includes(book.category) && (
+            <span
+                style={{
+                    backgroundColor: '#fef3c7',
+                    color: '#92400e',
+                    padding: '5px 8px',
+                    borderRadius: '6px',
+                    fontSize: '12px',
+                    fontWeight: 600
+                }}
+            >
+                Room Use Only
+            </span>
+        )
+    )}
+</div>
 
                                 </div>
 

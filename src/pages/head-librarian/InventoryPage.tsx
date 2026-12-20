@@ -30,6 +30,7 @@ import { subscribeArchiveDecisions } from '../../services/archive-review.service
 
 import '../../styles/head-librarian-dashboard.css';
 import '../../styles/inventory.css';
+import { CopyConditionBadges } from '../../components/CopyConditionPanel';
 
 /* ========================================
    INVENTORY PAGE PROPERTIES
@@ -38,6 +39,7 @@ import '../../styles/inventory.css';
 interface InventoryPageProps {
     user: User;
     searchQuery: string;
+    initialView?: string;
     onSearchChange: (query: string) => void;
     reservedBookIds: string[];
     borrowedBookIds: string[];
@@ -54,7 +56,15 @@ const statusFilters = [
     'Good',
     'Damaged',
     'Missing',
-    'Outdated'
+    'Under Repair',
+    'Withdrawn',
+    'Unknown',
+    'Outdated',
+    'Active Titles',
+    'Usable Copies',
+    'Damaged / Repair',
+    'Missing Copies',
+    'Archived Titles'
 ] as const;
 
 type InventoryFilter =
@@ -67,6 +77,7 @@ type InventoryFilter =
 export default function InventoryPage({
 
     searchQuery,
+    initialView = "",
     onSearchChange,
     reservedBookIds,
     borrowedBookIds,
@@ -89,7 +100,7 @@ export default function InventoryPage({
     }, []);
 
     const [activeFilter, setActiveFilter] =
-    useState<InventoryFilter>('All Conditions');
+    useState<InventoryFilter>(initialView === 'Archived Titles' ? 'Archived Titles' : 'All Conditions');
 
     const [feedback, setFeedback] =
         useState('');
@@ -116,6 +127,7 @@ export default function InventoryPage({
                 'Not assigned',
 
             condition: record.condition,
+            copies: record.copies,
 
             archived: record.archived,
 
@@ -135,43 +147,36 @@ export default function InventoryPage({
        INVENTORY STATISTICS
     ======================================== */
 
-    const availableCount = records.filter(
-        (record) =>
-            !record.archived &&
-            record.status === 'Available'
-    ).length;
-
-    const damagedCount = records.filter(
-        (record) =>
-            record.condition === 'Damaged'
-    ).length;
-
-    const missingCount = records.filter(
-        (record) =>
-            record.condition === 'Missing'
-    ).length;
+    const active = records.filter(record => !record.archived);
+    const unknown = active.some(record => !record.copies) || loanLoadError;
+    const totalCopies = active.reduce((sum, record) => sum + (record.copies?.total ?? 0), 0);
+    const usableCopies = active.reduce((sum, record) => sum + (record.copies?.usable ?? 0), 0);
+    const damagedCount = active.reduce((sum, record) => sum + (record.copies ? record.copies.damaged + record.copies.repair : 0), 0);
+    const missingCount = active.reduce((sum, record) => sum + (record.copies?.lost ?? 0), 0);
 
     const statistics = [
         {
             label: 'Total Copies',
-            value: records.length,
+            target: 'Active Titles' as const,
+            value: unknown ? '—' : totalCopies,
             color: 'blue'
         },
         {
-            label: 'Available',
-            value: availabilityLoadError
-                ? '—'
-                : availableCount,
+            label: 'Usable Copies',
+            target: 'Usable Copies' as const,
+            value: unknown ? '—' : usableCopies,
             color: 'purple'
         },
         {
-            label: 'Damaged',
-            value: damagedCount,
+            label: 'Damaged / Repair',
+            target: 'Damaged / Repair' as const,
+            value: unknown ? '—' : damagedCount,
             color: 'cyan'
         },
         {
             label: 'Missing',
-            value: missingCount,
+            target: 'Missing Copies' as const,
+            value: unknown ? '—' : missingCount,
             color: 'lavender'
         }
     ];
@@ -196,9 +201,20 @@ export default function InventoryPage({
                     value.toLowerCase().includes(query)
             );
 
-            const matchesFilter =
-                activeFilter === 'All Conditions' ||
-                record.condition === activeFilter;
+            const counts = record.copies;
+            const matchesFilter = activeFilter === 'All Conditions' ||
+                (activeFilter === 'Archived Titles' ? record.archived :
+                activeFilter === 'Active Titles' ? !record.archived :
+                activeFilter === 'Usable Copies' ? !record.archived && (counts?.usable ?? 0) > 0 :
+                activeFilter === 'Damaged / Repair' ? !record.archived && Boolean(counts && counts.damaged + counts.repair > 0) :
+                activeFilter === 'Missing Copies' ? !record.archived && (counts?.lost ?? 0) > 0 :
+                (counts ?
+                (activeFilter === 'Good' && counts.usable > 0) ||
+                (activeFilter === 'Damaged' && counts.damaged > 0) ||
+                (activeFilter === 'Missing' && counts.lost > 0) ||
+                (activeFilter === 'Under Repair' && counts.repair > 0) ||
+                (activeFilter === 'Withdrawn' && counts.withdrawn > 0)
+                : record.condition === activeFilter));
 
             return matchesSearch && matchesFilter;
         }
@@ -262,9 +278,12 @@ export default function InventoryPage({
 
                 {statistics.map((stat) => (
 
-                    <article
+                    <button
+                        type="button"
                         key={stat.label}
                         className={`hd-stat-card inv-stat-card hd-${stat.color}`}
+                        onClick={() => setActiveFilter(stat.target)}
+                        aria-pressed={activeFilter === stat.target}
                     >
 
                         <strong>
@@ -275,7 +294,7 @@ export default function InventoryPage({
 
                         <span>{stat.label}</span>
 
-                    </article>
+                    </button>
 
                 ))}
 
@@ -332,7 +351,7 @@ export default function InventoryPage({
 
                 <div className="inv-panel-heading">
 
-                    <h2>Inventory Records</h2>
+                    <h2>{activeFilter === "All Conditions" ? "Inventory Records" : `Inventory Records — ${activeFilter}`}</h2>
 
                     <div className="inv-heading-actions">
 
@@ -445,6 +464,8 @@ export default function InventoryPage({
                                     <th scope="col">Book ID</th>
                                     <th scope="col">Book</th>
                                     <th scope="col">Location</th>
+                                    <th scope="col">Total</th>
+                                    <th scope="col">Usable</th>
                                     <th scope="col">Condition</th>
                                 </tr>
 
@@ -468,9 +489,12 @@ export default function InventoryPage({
                                             {record.location}
                                         </td>
 
+                                        <td>{record.copies?.total ?? '—'}</td>
+                                        <td>{record.copies?.usable ?? '—'}</td>
                                         <td>
 
-                                            <span
+                                            {record.archived && <span className="hd-archived-label">Archived</span>}
+                                            {record.copies ? <CopyConditionBadges summary={record.copies} /> : <span
                                                 className={`inv-condition-badge inv-condition-${
                                                     record.condition
                                                         .toLowerCase()
@@ -480,7 +504,7 @@ export default function InventoryPage({
 
                                                 {record.condition}
 
-                                            </span>
+                                            </span>}
 
                                         </td>
 
@@ -505,11 +529,10 @@ export default function InventoryPage({
                 <Info size={17} />
 
                 <span>
-                    Inventory retains the default Good condition until
-                    the Head Librarian approves an archive reason.
-                    Good does not indicate a physical inspection or
-                    borrowing availability. Pending and rejected
-                    withdrawals remain unavailable for borrowing.
+                    Active catalog totals include withdrawn copies for inventory history.
+                    Good means no verified unavailable-copy report; it is not a physical inspection.
+                    Usable does not mean immediately available to borrow. A pending or declined copy withdrawal does not return a lost or damaged copy to stock.
+                    Archived title records remain separate.
                 </span>
 
             </div>

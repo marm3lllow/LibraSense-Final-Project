@@ -3,6 +3,9 @@ import {
     getArchivedBooks
 } from '../data/books';
 
+import { getCopyConditionRecords, summarizeCopyConditions } from './loan.service';
+import type { CopyConditionRecord, CopyConditionSummary } from './loan.service';
+
 import {
     getArchiveDecisionStatus
 } from './archive-review.service';
@@ -16,7 +19,10 @@ export type InventoryCondition =
     | 'Damaged'
     | 'Missing'
     | 'Outdated'
-    | 'Archived';
+    | 'Archived'
+    | 'Under Repair'
+    | 'Withdrawn'
+    | 'Unknown';
 
 type CatalogBook =
     ReturnType<typeof getCatalogSnapshot>[number];
@@ -25,6 +31,7 @@ interface InventoryBook {
     book: CatalogBook;
     condition: InventoryCondition;
     archived: boolean;
+    copies: CopyConditionSummary | null;
 }
 
 /* APPROVED INVENTORY CONDITION */
@@ -84,6 +91,9 @@ export function getInventoryBooks(
         )
     );
 
+    let copyRecords: CopyConditionRecord[] | null = null;
+    try { copyRecords = getCopyConditionRecords(); } catch { /* Keep unknown condition visible. */ }
+
     const activeRecords: InventoryBook[] = catalog
 
         .filter(
@@ -92,11 +102,13 @@ export function getInventoryBooks(
                 !archivedIds.has(book.id)
         )
 
-        .map((book) => ({
-            book,
-            condition: 'Good',
-            archived: false
-        }));
+        .map((book): InventoryBook => {
+            const copies = copyRecords ? summarizeCopyConditions(book, copyRecords) : null;
+            const condition: InventoryCondition = !copies ? 'Unknown' : copies.lost > 0 ? 'Missing' :
+                copies.damaged > 0 ? 'Damaged' : copies.repair > 0 ? 'Under Repair' :
+                copies.withdrawn > 0 ? 'Withdrawn' : 'Good';
+            return { book, condition, archived: false, copies };
+        });
 
         const archivedRecords: InventoryBook[] =
             archivedBooks.map((record) => ({
@@ -109,7 +121,8 @@ export function getInventoryBooks(
                     record.reason
                 ),
 
-                archived: true
+                archived: true,
+                copies: null
 
             }));
 
@@ -133,8 +146,9 @@ export function getInventoryDiscrepancyCount(): number {
         (record) =>
 
             record.condition === 'Damaged' ||
-
-            record.condition === 'Missing'
+            record.condition === 'Missing' ||
+            record.condition === 'Under Repair' ||
+            Boolean(record.copies && (record.copies.lost + record.copies.damaged + record.copies.repair > 0))
 
     ).length;
 
@@ -149,6 +163,7 @@ export interface InventoryExportRow {
     title: string;
     location: string;
     condition: InventoryCondition;
+    copies?: CopyConditionSummary | null;
 }
 
 function escapeCsv(value: string): string {
@@ -170,7 +185,10 @@ export function exportInventoryCsv(
         'Book ID',
         'Book',
         'Location',
-        'Condition'
+        'Condition',
+        'Total Copies',
+        'Usable Copies',
+        'Copy Details'
     ];
 
     const rows = records.map(
@@ -178,7 +196,10 @@ export function exportInventoryCsv(
             record.id,
             record.title,
             record.location,
-            record.condition
+            record.condition,
+            record.copies ? String(record.copies.total) : '',
+            record.copies ? String(record.copies.usable) : '',
+            record.copies ? `Good: ${record.copies.usable}; Damaged: ${record.copies.damaged}; Lost: ${record.copies.lost}; Under Repair: ${record.copies.repair}; Withdrawn: ${record.copies.withdrawn}; Pending Withdrawal: ${record.copies.pendingWithdrawal}` : ''
         ]
     );
 

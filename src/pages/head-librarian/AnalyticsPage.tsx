@@ -78,6 +78,8 @@ export default function AnalyticsPage({
             () => loadAnalytics(user.userId)
         );
 
+    const [selectedMetric, setSelectedMetric] = useState<string | null>(null);
+
     const [feedback, setFeedback] =
         useState('');
 
@@ -258,10 +260,13 @@ export default function AnalyticsPage({
 
                 {statistics.map((stat) => (
 
-                    <article
+                    <button
+                        type="button"
                         key={stat.label}
                         title={stat.hint}
                         className={`hd-stat-card ha-stat-card hd-${stat.color}`}
+                        aria-pressed={selectedMetric === stat.label}
+                        onClick={() => setSelectedMetric(selectedMetric === stat.label ? null : stat.label)}
                     >
 
                         <strong>
@@ -274,11 +279,40 @@ export default function AnalyticsPage({
 
                         <span>{stat.label}</span>
 
-                    </article>
+                    </button>
 
                 ))}
 
             </section>
+
+            {selectedMetric && (
+                <section className="hd-panel hd-detail-panel" aria-label={`${selectedMetric} details`}>
+                    <div className="hd-panel-header">
+                        <h2>{selectedMetric} details</h2>
+                        <button type="button" className="hd-detail-link" onClick={() => setSelectedMetric(null)}>Close</button>
+                    </div>
+                    <p>{statistics.find(stat => stat.label === selectedMetric)?.hint}</p>
+                    <strong className="hd-detail-total">{statistics.find(stat => stat.label === selectedMetric)?.value}</strong>
+                    {!data ? <p>Records are unavailable.</p> : selectedMetric === 'Return Rate' ? (
+                        <p>Returned loans divided by all recorded loans, expressed as a percentage. Total recorded loans: {data.borrowings}. Monthly return rates are not available in the current data.</p>
+                    ) : (
+                        <>
+                            <h3>Latest six months</h3>
+                            {monthlyUsage.length === 0 ? <p>No monthly records available.</p> : (
+                                <div className="hd-detail-list">
+                                    {monthlyUsage.map(month => (
+                                        <div className="hd-detail-row" key={month.key}>
+                                            <span>{month.month}</span>
+                                            <strong>{selectedMetric === 'Online Reads' ? month.reads : selectedMetric === 'Book Searches' ? month.searches : month.borrowings}</strong>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                            <p>Totals may include records outside these six months. Reading and search counts reflect retained records, not complete activity logs.</p>
+                        </>
+                    )}
+                </section>
+            )}
 
             {/* EXPORT FEEDBACK */}
 

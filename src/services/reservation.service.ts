@@ -9,7 +9,7 @@ import type {
 
 import {
     getBookById,
-    isBookArchived
+    isBookArchived, getUsableCopyCount
 } from '../data/books';
 
 import {
@@ -19,7 +19,7 @@ import {
 } from './loan.service';
 
 import {
-    isAuthorizedLibraryOperator
+    isAuthorizedLibraryOperator, getActiveUser
 } from './auth.service';
 
 /* ========================================
@@ -45,7 +45,24 @@ function readReservations(): Reservation[] {
         throw new Error('Invalid reservation records.');
     }
 
-    return parsed as Reservation[];
+    const reservations = parsed as Reservation[];
+    const now = Date.now();
+    let changed = false;
+
+    const updated: Reservation[] = reservations.map(reservation => {
+        if (!isActiveReservation(reservation)) return reservation;
+        const cutoff = Date.parse(`${reservation.pickupDate}T16:00:00+08:00`);
+        if (!Number.isFinite(cutoff) || now < cutoff) return reservation;
+        changed = true;
+        return {
+            ...reservation,
+            status: 'Expired',
+            updatedAt: new Date(cutoff).toISOString()
+        };
+    });
+
+    if (changed) saveReservations(updated);
+    return updated;
 }
 
 function saveReservations(
@@ -103,7 +120,8 @@ function isValidPickupDate(date: string): boolean {
 
     return (
         parsed.toISOString().slice(0, 10) === date &&
-        date >= getTodayDate()
+        date >= getTodayDate() &&
+        Date.now() < Date.parse(`${date}T16:00:00+08:00`)
     );
 }
 
@@ -227,6 +245,7 @@ export function createReservation(
 
         if (
             book.status !== 'Available' ||
+            getUsableCopyCount(book) === 0 ||
             getBorrowedBookIds().includes(book.id)
         ) {
 
@@ -243,7 +262,7 @@ export function createReservation(
             return {
                 success: false,
                 message:
-                    'Please select a valid pickup date.'
+                    'Please select a valid pickup date before its 4:00 PM deadline.'
             };
         }
 
@@ -429,6 +448,15 @@ export function getAllReservations(
 }
 
 
+// Head librarians can inspect reservation records, but cannot issue or review them.
+export function getReservationsForOversight(actorId: number): Reservation[] {
+    const actor = getActiveUser(actorId);
+    if (actor?.role !== 'head_librarian' || actor.accessLevel !== 3) {
+        throw new Error('Unauthorized reservation oversight access.');
+    }
+    return readReservations();
+}
+
 /* ========================================
    COMPLETE A CONFIRMED RESERVATION
 ======================================== */
@@ -501,6 +529,7 @@ export function collectConfirmedReservation(
             ...reservation,
 
             status: 'Collected',
+            loanId,
 
             updatedAt: new Date().toISOString()
 
@@ -590,6 +619,7 @@ export function reviewReservation(
                 isBookArchived(reservation.bookId) ||
                 book.format !== 'Physical Book' ||
                 book.status !== 'Available' ||
+                getUsableCopyCount(book) === 0 ||
                 getBorrowedBookIds().includes(reservation.bookId)
             ) {
                 return {

@@ -33,6 +33,7 @@ import '../../styles/circulation-oversight.css';
 interface CirculationOversightPageProps {
     user: User;
     searchQuery: string;
+    initialView?: string;
 }
 
 const tabs = [
@@ -42,6 +43,11 @@ const tabs = [
 ] as const;
 
 type CirculationTab = (typeof tabs)[number];
+const drilldowns = ['On Loan', 'Overdue', 'Active Reservations', 'Unpaid Fines', 'Borrowed (30 days)', 'Returned (30 days)'] as const;
+type Drilldown = (typeof drilldowns)[number] | '';
+function getDrilldownTab(view: Drilldown): CirculationTab {
+    return view === 'Active Reservations' ? 'Reservations' : view === 'Unpaid Fines' ? 'Fines' : 'Loans';
+}
 
 /* ========================================
    FORMAT HELPERS
@@ -91,12 +97,20 @@ function statusClass(status: string): string {
 export default function CirculationOversightPage({
 
     user,
-    searchQuery
+    searchQuery,
+    initialView = ""
 
 }: CirculationOversightPageProps) {
 
-    const [activeTab, setActiveTab] =
-        useState<CirculationTab>('Loans');
+    const [drilldown, setDrilldown] = useState<Drilldown>(
+        () => drilldowns.find(view => view === initialView) ?? ''
+    );
+    const [activeTab, setActiveTab] = useState<CirculationTab>(() => getDrilldownTab(drilldown));
+
+    function openDrilldown(view: Drilldown) {
+        setDrilldown(view);
+        setActiveTab(getDrilldownTab(view));
+    }
 
     const [now, setNow] =
         useState(() => new Date());
@@ -303,11 +317,13 @@ export default function CirculationOversightPage({
     const statistics = [
         {
             label: 'On Loan',
+            target: 'On Loan' as const,
             value: loanLoadError ? '—' : onLoanCount,
             color: 'blue'
         },
         {
             label: 'Reservations',
+            target: 'Active Reservations' as const,
             value: reservationLoadError || memberLoadError
                 ? '—'
                 : reservationCount,
@@ -315,11 +331,13 @@ export default function CirculationOversightPage({
         },
         {
             label: 'Overdue',
+            target: 'Overdue' as const,
             value: loanLoadError ? '—' : overdueCount,
             color: 'cyan'
         },
         {
             label: 'Unpaid Fines',
+            target: 'Unpaid Fines' as const,
             value: loanLoadError
                 ? '—'
                 : formatMoney(unpaidFines),
@@ -355,14 +373,21 @@ export default function CirculationOversightPage({
 
     }
 
-    const filteredLoans =
-        loanRecords.filter(matchesSearch);
+    const periodStart = now.getTime() - 30 * 24 * 60 * 60 * 1000;
+    const inPeriod = (date: string | null) => date !== null &&
+        Date.parse(date) >= periodStart && Date.parse(date) <= now.getTime();
 
-    const filteredReservations =
-        reservationRecords.filter(matchesSearch);
+    const filteredLoans = loanRecords.filter(record => matchesSearch(record) &&
+        (drilldown === 'On Loan' ? !record.returnedAt :
+            drilldown === 'Overdue' ? record.status === 'Overdue' :
+            drilldown === 'Borrowed (30 days)' ? inPeriod(record.borrowedAt) :
+            drilldown === 'Returned (30 days)' ? inPeriod(record.returnedAt) : true));
 
-    const filteredFines =
-        fineRecords.filter(matchesSearch);
+    const filteredReservations = reservationRecords.filter(record => matchesSearch(record) &&
+        (drilldown !== 'Active Reservations' || record.status === 'Pending' || record.status === 'Confirmed'));
+
+    const filteredFines = fineRecords.filter(record => matchesSearch(record) &&
+        (drilldown !== 'Unpaid Fines' || record.outstanding > 0));
 
     /* ========================================
        ACTIVE TAB INFORMATION
@@ -417,16 +442,19 @@ export default function CirculationOversightPage({
 
                 {statistics.map((stat) => (
 
-                    <article
+                    <button
+                        type="button"
                         key={stat.label}
                         className={`hd-stat-card cov-stat-card hd-${stat.color}`}
+                        onClick={() => openDrilldown(stat.target)}
+                        aria-pressed={drilldown === stat.target}
                     >
 
                         <strong>{stat.value}</strong>
 
                         <span>{stat.label}</span>
 
-                    </article>
+                    </button>
 
                 ))}
 
@@ -471,7 +499,7 @@ export default function CirculationOversightPage({
                                 : ''
                         }`}
                         aria-pressed={activeTab === tab}
-                        onClick={() => setActiveTab(tab)}
+                        onClick={() => { setDrilldown(""); setActiveTab(tab); }}
                     >
 
                         {tab}
@@ -482,13 +510,20 @@ export default function CirculationOversightPage({
 
             </div>
 
+            {drilldown && (
+                <div className="hd-filter-summary" role="status">
+                    <span>Showing: {drilldown}{drilldown === 'Active Reservations' ? ' (individual reservations)' : ''}</span>
+                    <button type="button" className="hd-detail-link" onClick={() => setDrilldown('')}>Clear filter</button>
+                </div>
+            )}
+
             {/* RECORDS PANEL */}
 
             <section className="cov-panel">
 
                 <div className="cov-panel-heading">
 
-                    <h2>{panelTitle}</h2>
+                    <h2>{drilldown || panelTitle}</h2>
 
                     <span>
 
@@ -542,6 +577,8 @@ export default function CirculationOversightPage({
                                     <tr>
                                         <th>Member</th>
                                         <th>Book</th>
+                                        {drilldown === 'Borrowed (30 days)' && <th>Date Borrowed</th>}
+                                        {drilldown === 'Returned (30 days)' && <th>Date Returned</th>}
                                         <th>Due Date</th>
                                         <th>Status</th>
                                     </tr>
@@ -572,6 +609,8 @@ export default function CirculationOversightPage({
 
                                             </td>
 
+                                            {drilldown === 'Borrowed (30 days)' && <td>{formatDate(record.borrowedAt)}</td>}
+                                            {drilldown === 'Returned (30 days)' && <td>{formatDate(record.returnedAt)}</td>}
                                             <td>
                                                 {formatDate(record.dueAt)}
                                             </td>

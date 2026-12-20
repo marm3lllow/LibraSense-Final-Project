@@ -3,7 +3,7 @@ import type { Loan } from '../types/loan';
 
 import {
     getBookById,
-    isBookArchived
+    isBookArchived, getUsableCopyCount
 } from '../data/books';
 
 import {
@@ -14,7 +14,7 @@ import {
 import {
     getAllLoans,
     saveLoanRecords,
-    isActiveLoan,
+    isActiveLoan, isCirculatingLoan, hasOpenBookIssue,
     getOutstandingFine
 } from './loan.service';
 
@@ -33,6 +33,7 @@ export interface IssueBookInput {
     borrowerId: string;
 
     bookId: string;
+    reservationId?: string;
 }
 
 export type CirculationResult =
@@ -241,7 +242,7 @@ export function issueBook(
         const alreadyBorrowed =
             activeLoans.some(
                 (loan) =>
-                    loan.bookId === book.id
+                    loan.bookId === book.id && isCirculatingLoan(loan)
             );
 
         if (alreadyBorrowed) {
@@ -255,7 +256,7 @@ export function issueBook(
 
         /* Check original catalog availability */
 
-        if (book.status !== 'Available') {
+        if (book.status !== 'Available' || getUsableCopyCount(book) === 0) {
 
             return {
                 success: false,
@@ -285,6 +286,15 @@ export function issueBook(
 
         const reservation =
             bookReservations[0];
+
+        // Reservation-page requests must still refer to a live, matching
+        // reservation. Never silently turn an expired request into a walk-in.
+        if (input.reservationId && reservation?.id !== input.reservationId) {
+            return {
+                success: false,
+                message: 'The reservation is no longer active. Refresh the records.'
+            };
+        }
 
         /* Protect another member's reservation */
 
@@ -498,6 +508,10 @@ export function returnBook(
                 success: false,
                 message: 'Loan record not found.'
             };
+        }
+
+        if (hasOpenBookIssue(loan) || !isActiveLoan(loan)) {
+            return { success: false, message: 'Review or resolve the book issue in Books Circulation before processing a normal return.' };
         }
 
         /* Prevent duplicate returns */

@@ -4,7 +4,8 @@ import type { FormEvent } from 'react';
 import campus from '../../assets/campus.png';
 import logo from '../../assets/msun-logo.png';
 
-import { register } from '../../services/auth.service';
+import { register, beginRegistrationVerification, cancelRegistrationVerification } from '../../services/auth.service';
+import type { RegistrationData, RegistrationRole } from '../../services/auth.service';
 
 import '../../styles/login.css';
 
@@ -16,8 +17,14 @@ export default function RegisterPage({
     onBack
 }: RegisterPageProps) {
     const [message, setMessage] = useState('');
-    const [success, setSuccess] = useState(false);
+    const [success, setSuccess] = useState<'account' | 'request' | null>(null);
+    const [role, setRole] = useState<RegistrationRole>('student');
+    const [pending, setPending] = useState<RegistrationData | null>(null);
+    const [demoCode, setDemoCode] = useState('');
+    const [enteredCode, setEnteredCode] = useState('');
+    const libraryRequest = role === 'librarian' || role === 'library_staff';
     const [showPassword, setShowPassword] = useState(false);
+    const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
 
     function handleRegister(
         event: FormEvent<HTMLFormElement>
@@ -25,6 +32,7 @@ export default function RegisterPage({
         event.preventDefault();
 
         setMessage('');
+        if (!acceptedPrivacy) return;
 
         const form = new FormData(event.currentTarget);
 
@@ -38,22 +46,56 @@ export default function RegisterPage({
             return;
         }
 
-        const error = register({
+        const data: RegistrationData = {
             idNumber: String(form.get('idNumber')),
             fullName: String(form.get('fullName')),
             email: String(form.get('email')),
             password,
-            role: String(form.get('role')) as
-                'student' | 'faculty' | 'staff',
+            role,
             acceptedPrivacy: form.has('privacy')
-        });
+        };
 
+        const result = beginRegistrationVerification(data);
+        if (!result.success) {
+            setMessage(result.message);
+            return;
+        }
+        setPending(data);
+        setDemoCode(result.code);
+        setEnteredCode('');
+    }
+
+    function verifyAndRegister(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (!pending) return;
+        setMessage('');
+        const error = register(pending, enteredCode);
         if (error) {
             setMessage(error);
             return;
         }
+        setSuccess(pending.role === 'librarian' || pending.role === 'library_staff' ? 'request' : 'account');
+        setPending(null);
+        setDemoCode('');
+        setEnteredCode('');
+    }
 
-        setSuccess(true);
+    function renewDemoCode() {
+        if (!pending) return;
+        const result = beginRegistrationVerification(pending);
+        if (!result.success) { setMessage(result.message); return; }
+        setDemoCode(result.code);
+        setEnteredCode('');
+        setMessage('');
+    }
+
+    function backToDetails() {
+        cancelRegistrationVerification();
+        setAcceptedPrivacy(false);
+        setPending(null);
+        setDemoCode('');
+        setEnteredCode('');
+        setMessage('');
     }
 
     return (
@@ -75,15 +117,18 @@ export default function RegisterPage({
                     {success ? (
                         <div className="registration-success">
 
-                            <h2>Registration Successful!</h2>
+                            <h2>{success === 'request' ? 'Verification Request Submitted' : 'Registration Successful!'}</h2>
 
                             <p>
-                                Your account has been created successfully
+                                {success === 'request'
+                                    ? 'Your request is pending Head Librarian review.'
+                                    : 'Your account has been created successfully.'}
                             </p>
 
                             <p>
-                                You may now log in and access
-                                LibraSense library services.
+                                {success === 'request'
+                                    ? 'You cannot log in as library personnel until the Head Librarian approves your request.'
+                                    : 'You may now log in and access LibraSense library services.'}
                             </p>
 
                             <button
@@ -95,6 +140,29 @@ export default function RegisterPage({
                             </button>
 
                         </div>
+                    ) : pending ? (
+                        <form onSubmit={verifyAndRegister}>
+                            <div className="privacy-notice">
+                                <strong>Confirm institutional email (Demo)</strong>
+                                <p>Account: {pending.email}</p>
+                                <p>This prototype does not send a real email. Use the displayed code to simulate email verification.</p>
+                                <p><strong>Demo code: {demoCode}</strong> · expires in 5 minutes.</p>
+                            </div>
+                            <div className="form-group">
+                                <label htmlFor="registrationCode">Verification Code</label>
+                                <input id="registrationCode" inputMode="numeric" autoComplete="one-time-code"
+                                    value={enteredCode} onChange={event => setEnteredCode(event.target.value)}
+                                    pattern="[0-9]{6}" maxLength={6} placeholder="Enter the 6-digit code" required />
+                            </div>
+                            {message && <p className="login-message" role="alert">{message}</p>}
+                            <button type="submit" className="login-button">
+                                {pending.role === 'librarian' || pending.role === 'library_staff' ? 'Verify & Submit Request' : 'Verify & Create Account'}
+                            </button>
+                            <div className="auth-links register-links">
+                                <button type="button" onClick={renewDemoCode}>Get New Demo Code</button>
+                                <button type="button" onClick={backToDetails}>Back to Registration</button>
+                            </div>
+                        </form>
                     ) : (
                         <form onSubmit={handleRegister}>
                             <div className="form-group">
@@ -102,7 +170,7 @@ export default function RegisterPage({
                                     Account Type
                                 </label>
 
-                                <select id="role" name="role" required>
+                                <select id="role" name="role" required value={role} onChange={event => { setRole(event.target.value as RegistrationRole); setMessage(''); }}>
                                     <option value="student">
                                         Student
                                     </option>
@@ -110,9 +178,16 @@ export default function RegisterPage({
                                         Faculty
                                     </option>
                                     <option value="staff">
-                                        Staff
+                                        University Staff
                                     </option>
+                                    <option value="librarian">Librarian</option>
+                                    <option value="library_staff">Library Staff</option>
                                 </select>
+                                <p className="registration-role-hint">
+                                    {libraryRequest
+                                        ? 'Access Level 2 · Requires Head Librarian verification and approval.'
+                                        : 'Access Level 1 · Your ID, name, email, and account type must match an eligible campus record.'}
+                                </p>
                             </div>
 
                             <div className="form-group">
@@ -124,7 +199,7 @@ export default function RegisterPage({
                                     id="registerId"
                                     name="idNumber"
                                     type="text"
-                                    placeholder="Enter your ID number"
+                                    placeholder={role === 'student' ? 'Enter your 7-digit student ID' : 'Enter your employee ID'}
                                     required
                                 />
                             </div>
@@ -215,6 +290,8 @@ export default function RegisterPage({
                                 <input
                                     type="checkbox"
                                     name="privacy"
+                                    checked={acceptedPrivacy}
+                                    onChange={event => setAcceptedPrivacy(event.target.checked)}
                                     required
                                 />
                                 I accept the privacy notice.
@@ -232,8 +309,9 @@ export default function RegisterPage({
                             <button
                                 type="submit"
                                 className="login-button"
+                                disabled={!acceptedPrivacy}
                             >
-                                Sign Up
+                                Continue to Verification
                             </button>
 
                             <div className="auth-links register-links">

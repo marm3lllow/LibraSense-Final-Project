@@ -45,7 +45,7 @@ import {
 } from '../../services/favorites.service';
 
 import {
-    getUserNotifications, getUnreadNotificationCount,
+    getUserNotifications, getLibraryOperatorNotifications, getUnreadNotificationCount,
     markNotificationAsRead, markAllNotificationsAsRead
 } from '../../services/notification.service';
 
@@ -245,7 +245,8 @@ const librarianNavigation = [
     'Books Reservation',
     'Members',
     'Penalties',
-    'Reports & Analytics'
+    'Reports & Analytics',
+    'Notifications'
 ];
 // Level 3 navigation
 const headLibrarianNavigation = [
@@ -347,6 +348,21 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
 
     // Dashboard states
     const [activePage, setActivePage] = useState(homePage);
+    // Head Librarian overview pages use their own filters, not the global book search.
+    const hideHeadGlobalSearch = isHeadLibrarian && [
+        'Collection Oversight',
+        'Inventory',
+        'Circulation Oversight',
+        'Analytics',
+        'Reports',
+        'Archive Review',
+        'Staff & Users',
+        'E-Resources & Accounts',
+        'Audit History',
+        'Policy Settings'
+    ].includes(activePage);
+    const [headView, setHeadView] = useState("");
+    const [staffReservationFilter, setStaffReservationFilter] = useState<'All' | 'Active'>('All');
     const [searchQuery, setSearchQuery] = useState('');
     const [recentSearches, setRecentSearches] = useState<SearchHistoryRecord[]>([]);
     const [searchHistoryOpen, setSearchHistoryOpen] = useState(false);
@@ -416,25 +432,27 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
     const [loanClock, setLoanClock] = useState(() => new Date());
 
     useEffect(() => {
-        function refreshLoans() {
+        function refreshLibraryActivity() {
+            setReservationData(loadReservationData(user.idNumber));
             setLoanData(loadLoanData(user.idNumber));
+            setLoanClock(new Date());
         }
 
         function handleStorage(event: StorageEvent) {
-            if (event.key === 'librasense:loans' || event.key === null) {
-                refreshLoans();
+            // Read-state, reservation, loan and account changes in another tab.
+            if (event.key === null || event.key.startsWith('librasense:') || event.key.startsWith('librasense-')) {
+                refreshLibraryActivity();
             }
         }
 
-        const timer = window.setInterval(() => {
-            setLoanClock(new Date());
-        }, 60000);
-
+        const timer = window.setInterval(refreshLibraryActivity, 60000);
         window.addEventListener('storage', handleStorage);
+        window.addEventListener('focus', refreshLibraryActivity);
 
         return () => {
             window.clearInterval(timer);
             window.removeEventListener('storage', handleStorage);
+            window.removeEventListener('focus', refreshLibraryActivity);
         };
     }, [user.idNumber]);
 
@@ -454,12 +472,8 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
         // Includes same-tab archive decisions, cross-tab decisions and focus.
         const unsubscribe = subscribeArchiveDecisions(refreshHeadRecords);
 
-        // Other storage changes (accounts, reports, reservations, etc.).
-        window.addEventListener('storage', refreshHeadRecords);
-
         return () => {
             unsubscribe();
-            window.removeEventListener('storage', refreshHeadRecords);
         };
     }, [isHeadLibrarian, user.idNumber]);
 
@@ -517,7 +531,8 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
         if (
             !navigation.includes(page) &&
             page !== 'My Profile' &&
-            page !== 'Help & Support'
+            page !== 'Help & Support' &&
+            !(user.accessLevel === 1 && (page === 'My History' || page === 'Favorites'))
         ) {
             window.alert('This page is not available for your role.');
             return;
@@ -526,6 +541,9 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
         flushPendingSearch();
         setSelectedBookId(null);
         setActivePage(page);
+        if (isHeadLibrarian) setSearchQuery('');
+        setHeadView("");
+        setStaffReservationFilter('All');
         setSearchHistoryOpen(false);
         setProfileOpen(false);
         setSidebarOpen(false);
@@ -544,6 +562,13 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
             setReaderBookId('');
             setReaderRequestId((current) => current + 1);
         }
+    }
+
+    function navigateHeadTo(page: string, view = '') {
+        if (!isHeadLibrarian || !navigation.includes(page)) return;
+        navigateTo(page);
+        setHeadView(view);
+        setSearchQuery('');
     }
 
     function selectCategory(category: string) {
@@ -652,11 +677,17 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
         notifications: LibraryNotification[];
         loadError: boolean;
     } {
-        if (user.accessLevel !== 1) {
+        if (user.accessLevel !== 1 && !isLibraryOperator) {
             return { notifications: [], loadError: false };
         }
 
         try {
+            if (isLibraryOperator) {
+                return {
+                    notifications: getLibraryOperatorNotifications(user, loanClock),
+                    loadError: false
+                };
+            }
             return {
                 notifications: getUserNotifications(
                     user.idNumber, reservationData.reservations,
@@ -692,7 +723,7 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
         : unreadNotificationCount;
 
     function handleMarkNotificationRead(notificationId: string): boolean {
-        if (user.accessLevel !== 1) return false;
+        if (user.accessLevel !== 1 && !isLibraryOperator) return false;
 
         const exists = notificationData.notifications.some(
             (notification) => notification.id === notificationId
@@ -708,7 +739,7 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
     }
 
     function handleMarkAllNotificationsRead(): boolean {
-        if (user.accessLevel !== 1) return false;
+        if (user.accessLevel !== 1 && !isLibraryOperator) return false;
 
         const success = markAllNotificationsAsRead(
             user.idNumber, notificationData.notifications
@@ -808,6 +839,7 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
             return (
 
                 <ArchiveReviewPage
+                    onViewArchived={() => navigateHeadTo("Inventory", "Archived Titles")}
 
                     user={user}
 
@@ -850,6 +882,8 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
             return (
 
                 <CirculationOversightPage
+                    key={headView}
+                    initialView={headView}
 
                     user={user}
 
@@ -871,6 +905,8 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
             return (
 
                 <InventoryPage
+                    key={headView}
+                    initialView={headView}
 
                     user={user}
 
@@ -910,6 +946,8 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
             return (
 
                 <CollectionOversightPage
+                    key={headView}
+                    initialView={headView}
 
                     searchQuery={searchQuery}
 
@@ -958,7 +996,7 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
                         reservationData.loadError
                     }
 
-                    onNavigate={navigateTo}
+                    onNavigate={navigateHeadTo}
 
                 />
 
@@ -978,7 +1016,7 @@ function DashboardLayoutContent({ user, onLogout }: DashboardLayoutProps) {
         }
    // Shared Level 2: Reports & Analytics
 if (activePage === 'Reports & Analytics' && isLibraryOperator) {
-    return <ReportsAnalyticsPage />;
+    return <ReportsAnalyticsPage user={user} now={loanClock} />;
 }
         // Shared Level 2: Penalties
         if (activePage === 'Penalties' && isLibraryOperator) {
@@ -994,6 +1032,7 @@ if (activePage === 'Reports & Analytics' && isLibraryOperator) {
         if (activePage === 'Books Reservation' && isLibraryOperator) {
             return (
                 <BooksReservationPage user={user} searchQuery={searchQuery}
+                    initialFilter={staffReservationFilter}
                     onSearchChange={setSearchQuery}
                     onTransactionChange={refreshTransactions}
                 />
@@ -1007,6 +1046,12 @@ if (activePage === 'Reports & Analytics' && isLibraryOperator) {
                     onSearchChange={setSearchQuery}
                     reservedBookIds={reservationData.reservedBookIds}
                     reservationLoadError={reservationData.loadError}
+                    onOpenReservations={() => {
+                        setSearchQuery('');
+                        navigateTo('Books Reservation');
+                        setStaffReservationFilter('Active');
+                        window.scrollTo(0, 0);
+                    }}
                     onTransactionChange={refreshTransactions}
                 />
             );
@@ -1058,15 +1103,19 @@ if (activePage === 'Reports & Analytics' && isLibraryOperator) {
             );
         }
 
-        // Level 1 notifications
-        if (activePage === 'Notifications' && user.accessLevel === 1) {
+        // Student and librarian notifications
+        if (activePage === 'Notifications' && (user.accessLevel === 1 || isLibraryOperator)) {
             return (
                 <NotificationsPage
                     notifications={notificationData.notifications}
+                    isStaff={isLibraryOperator}
                     loadError={notificationData.loadError}
                     onMarkRead={handleMarkNotificationRead}
                     onMarkAllRead={handleMarkAllNotificationsRead}
-                    onNavigate={navigateTo}
+                    onNavigate={(page) => {
+                        if (isLibraryOperator) setSearchQuery('');
+                        navigateTo(page);
+                    }}
                 />
             );
         }
@@ -1077,6 +1126,7 @@ if (activePage === 'Reports & Analytics' && isLibraryOperator) {
                     user={user}
                     onNavigate={navigateTo}
                     onReadOnline={openOnlineReader}
+                    onViewBook={viewBook}
                     actionContainer={historyActionContainer}
                 />
             );
@@ -1531,12 +1581,17 @@ if (activePage === 'Reports & Analytics' && isLibraryOperator) {
 
             return (
                 <MyLibraryPage
-    loans={loanData.loans}
-    reservations={reservationData.reservations}
-    onNavigate={navigateTo}
-    onViewBook={viewBook}
-    favoriteBookIds={favoriteBookIds}
-/>
+                    user={user}
+                    onTransactionChange={refreshTransactions}
+                    userId={user.idNumber}
+                    loans={loanData.loans}
+                    now={loanClock}
+                    onNavigate={navigateTo}
+                    onViewBook={viewBook}
+                    onReadOnline={openOnlineReader}
+                    onToggleFavorite={toggleFavorite}
+                    favoriteBookIds={favoriteBookIds}
+                />
             );
         }
 
@@ -1603,8 +1658,8 @@ if (activePage === 'Reports & Analytics' && isLibraryOperator) {
                 <nav id="ls-navigation" aria-label="Dashboard navigation"
                     className={`ls-navigation ${sidebarOpen ? 'is-open' : ''}`}>
                 {navigation.filter((page) =>
-                    !(user.accessLevel === 1 &&
-                        (page === 'Notifications' || page === 'Online Reader'))
+                    page !== 'Notifications' &&
+                    !(user.accessLevel === 1 && page === 'Online Reader')
                 ).map((page) => {
                         const Icon = navigationIcons[page] || LayoutDashboard;
                         const isCategoryMenu = page === 'Book Categories' && user.accessLevel === 1;
@@ -1629,17 +1684,6 @@ if (activePage === 'Reports & Analytics' && isLibraryOperator) {
                                         size={19} strokeWidth={1.8} aria-hidden="true" />
 
                             <span className="ls-nav-label">{page === 'Search Books' ? 'Book Availability' : page}</span>
-
-                                    {page === 'Notifications' && (
-                                        user.accessLevel === 1 || isHeadLibrarian) && sidebarUnreadCount > 0 && (
-                                        
-                                        <span
-                                            className="ls-notification-count"
-                                            aria-label={`${sidebarUnreadCount} unread notifications`}
-                                        >
-                                            {sidebarUnreadCount > 99 ? '99+' : sidebarUnreadCount}
-                                        </span>
-                                    )}
 
                                     {isCategoryMenu && (
                                         <ChevronDown size={16}
@@ -1696,6 +1740,22 @@ if (activePage === 'Reports & Analytics' && isLibraryOperator) {
                         </div>
 
                         {/* Page title and breadcrumb */}
+                        {hideHeadGlobalSearch && activePage === 'Analytics' ? (
+                            <div className="ls-page-heading hd-executive-heading">
+                                <div>
+                                    <h1>Analytics</h1>
+                                    <p>Home / Analytics</p>
+                                </div>
+                                <button
+                                    type="submit"
+                                    form="head-analytics-export-form"
+                                    className="lu-outline-button hd-reports-button ha-export-button"
+                                >
+                                    <Download size={16} aria-hidden="true" />
+                                    Export
+                                </button>
+                            </div>
+                        ) : (
                         <div className={`ls-page-heading ${
                             isHeadLibrarian && (
                                 activePage === 'Executive Dashboard' ||
@@ -1718,6 +1778,7 @@ if (activePage === 'Reports & Analytics' && isLibraryOperator) {
                                 {selectedBookId !== null && ' / Book Details'}
                             </p>
                         </div>
+                        )}
 
                         {/* Profile menu */}
                         <div
@@ -1743,19 +1804,22 @@ if (activePage === 'Reports & Analytics' && isLibraryOperator) {
                                 </span>
                             </button>
 
-                            {user.accessLevel === 1 && (
+                            {(user.accessLevel === 1 || isLibraryOperator || isHeadLibrarian) && (
     <button
         type="button"
         className="ls-header-notification"
-        aria-label="Notifications"
+        aria-label={sidebarUnreadCount > 0 ? `Notifications, ${sidebarUnreadCount} unread` : 'Notifications'}
         title="Notifications"
-        onClick={() => navigateTo('Notifications')}
+        onClick={() => {
+            setSearchQuery('');
+            navigateTo('Notifications');
+        }}
     >
-        <Bell size={24} strokeWidth={1.8} />
+        <Bell size={24} strokeWidth={1.8} aria-hidden="true" />
 
         {sidebarUnreadCount > 0 && (
             <span className="ls-header-notification-count">
-                {sidebarUnreadCount}
+                {sidebarUnreadCount > 99 ? '99+' : sidebarUnreadCount}
             </span>
         )}
     </button>
@@ -1803,6 +1867,7 @@ if (activePage === 'Reports & Analytics' && isLibraryOperator) {
                         </div>
 
                         {/* Global search and page-specific actions */}
+                        {!hideHeadGlobalSearch && (
                         <div className="ls-layout-tools">
                        {activePage !== 'Search Books' &&
                         activePage !== 'Book Reservation' &&
@@ -1811,7 +1876,8 @@ if (activePage === 'Reports & Analytics' && isLibraryOperator) {
                         activePage !== 'Penalties' &&
                         activePage !== 'Reports & Analytics' &&
                         activePage !== 'My Library' &&
-                        activePage !== 'My Profile' && (
+                        activePage !== 'My Profile' &&
+                        !(isLibraryOperator && activePage === 'Notifications') && (
                             <form className="ls-global-search"
                                 onBlur={(event) => {
                                     if (!event.currentTarget.contains(event.relatedTarget)) setSearchHistoryOpen(false);
@@ -1974,19 +2040,9 @@ if (activePage === 'Reports & Analytics' && isLibraryOperator) {
                                     </button>
                                 )}
 
-                                {/* Head Librarian — Analytics Export */}
-                                {isHeadLibrarian && activePage === 'Analytics' && (
-                                    <button
-                                        type="submit"
-                                        form="head-analytics-export-form"
-                                        className="lu-outline-button hd-reports-button ha-export-button"
-                                    >
-                                        <Download size={16} aria-hidden="true" />
-                                        Export
-                                    </button>
-                                )}
                             </div>
                         </div>
+                        )}
                     </header>
 
                     {/* Preserve previous page state */}
@@ -2000,6 +2056,7 @@ if (activePage === 'Reports & Analytics' && isLibraryOperator) {
                     {selectedBookId !== null && user.accessLevel === 1 && (
                         <Suspense fallback={<PageLoading />}>
                             <BookDetailsPage
+                                key={selectedBookId}
                                 bookId={selectedBookId}
                                 user={user}
                                 isFavorite={favoriteBookIds.includes(selectedBookId)}
